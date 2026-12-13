@@ -3,6 +3,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { HistoryHypocaustShort, HR_HYPOCAUST_TOTAL } from "./videos/history/HistoryHypocaustShort";
+import { HRCharTest } from "./videos/history/CharTest";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
 
 const V = { width: 1080, height: 1920, fps: 30 } as const;
@@ -10,5 +11,6 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="HistoryHypocaustShort" component={HistoryHypocaustShort} durationInFrames={HR_HYPOCAUST_TOTAL} {...V} />
     <Composition id="HistoryYakhchalShort" component={HistoryYakhchalShort} durationInFrames={HR_YAKHCHAL_TOTAL} {...V} />
+    <Composition id="HRCharTest" component={HRCharTest} durationInFrames={40} {...V} />
   </>
 );

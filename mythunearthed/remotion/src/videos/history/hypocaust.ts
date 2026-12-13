@@ -166,8 +166,8 @@ export class HypocaustStage extends HRStage {
   sandals(q: Figure, on: boolean) {
     let s = q.userData.sand as THREE.Object3D[] | undefined;
     if (!s) {
-      const hip = q.children[0] as THREE.Group, legs = hip.children.filter((c) => c.type === "Group" && Math.abs(Math.abs(c.position.x) - 0.1) < 1e-3 && Math.abs(c.position.y) < 1e-3);
-      s = legs.map((l) => { const b = mesh(new THREE.BoxGeometry(0.14, 0.1, 0.3), this.M.sole, [0, -0.93, 0.05]); l.add(b); return b; }); q.userData.sand = s;
+      const P = q.userData.parts as { footL: THREE.Group; footR: THREE.Group };   // wooden soles under each foot (they follow the knee/ankle)
+      s = [P.footL, P.footR].map((l) => { const b = mesh(new THREE.BoxGeometry(0.13, 0.07, 0.28), this.M.sole, [0, -0.085, 0.045]); l.add(b); return b; }); q.userData.sand = s;
     }
     s.forEach((b) => (b.visible = on));
   }

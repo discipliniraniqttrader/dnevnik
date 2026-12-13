@@ -62,109 +62,193 @@ export const autoCaps = (W: Word[]) => {
 };
 
 // ---------------- people ----------------
+// Layered low-poly figures: jointed arms (shoulder/elbow/hand with thumb) and legs (hip/knee/foot with sandal straps); a face with
+// eye whites, irises, highlights, brows that follow the expression, ears, nose, cheeks; clothing in layers (tunic body + sleeves,
+// flared skirt with a hem band and folds, collar trim, belt with buckle, sash/toga drape, cape with clasps); detailed hats and props.
 export type PersonOpts = {
   tunic: string; legs?: string; robe?: boolean; skin?: string; hair?: string; beard?: string;
   hat?: "laurel" | "persian" | "turban" | "roman" | "headband" | "hood" | "none"; hatCol?: string;
   sash?: string; belt?: string; cape?: string; shield?: string;
 };
 export type Figure = THREE.Group;
-type Parts = { hip: THREE.Group; legL: THREE.Group; legR: THREE.Group; torso: THREE.Group; armL: THREE.Group; armR: THREE.Group; head: THREE.Group; hand: THREE.Group; mouths: Record<string, THREE.Object3D>; held: Record<string, THREE.Object3D> };
-const LEG = 0.9;
-const M_ = { dark: new THREE.MeshStandardMaterial({ color: "#1a1410", roughness: 0.6 }), white: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.5 }) };
-const mat = (c: string, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+type Parts = {
+  hip: THREE.Group; legL: THREE.Group; legR: THREE.Group; kneeL: THREE.Group; kneeR: THREE.Group; footL: THREE.Group; footR: THREE.Group;
+  torso: THREE.Group; armL: THREE.Group; armR: THREE.Group; elbL: THREE.Group; elbR: THREE.Group; head: THREE.Group; hand: THREE.Group;
+  mouths: Record<string, THREE.Object3D>; brows: THREE.Mesh[]; eyes: THREE.Group[]; held: Record<string, THREE.Object3D>; skirt: THREE.Mesh;
+};
+const THIGH = 0.44, SHIN = 0.42, FOOT = 0.06, LEG = THIGH + SHIN + FOOT;   // hip height 0.92
+const UPPER = 0.29, FORE = 0.26;
+const MC = new Map<string, THREE.MeshStandardMaterial>();
+const mat = (c: string, r = 0.8, m = 0) => { const k = `${c}|${r}|${m}`; let x = MC.get(k); if (!x) { x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); MC.set(k, x); } return x; };
+const shade = (c: string, k: number) => "#" + new THREE.Color(c).multiplyScalar(k).getHexString();
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const cyl = (r0: number, r1: number, h: number, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n);
-const sph = (r: number, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b);
+const cyl = (r0: number, r1: number, h: number, n = 12) => new THREE.CylinderGeometry(r0, r1, h, n);
+const sph = (r: number, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b);
+const ell = (r: number, sx: number, sy: number, sz: number, m: THREE.Material, p: V3, shadow = true) => { const o = mesh(sph(r), m, p, shadow); o.scale.set(sx, sy, sz); return o; };
+/** a cylinder with soft vertical folds (cloth) */
+const folds = (r0: number, r1: number, h: number, amp = 0.012, k = 9, t0 = 0, tl = Math.PI * 2) => {
+  const g = new THREE.CylinderGeometry(r0, r1, h, 36, 3, true, t0, tl), p = g.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), a = Math.atan2(z, x), w = 1 + (amp / Math.max(0.05, Math.hypot(x, z))) * Math.sin(a * k) * (0.5 - y / h); p.setX(i, x * w); p.setZ(i, z * w); }
+  g.computeVertexNormals(); return g;
+};
+const rx = <T extends THREE.Object3D>(o: T, a: number) => { o.rotation.x = a; return o; };
+const DARK = "#1c1410", WHITE = "#f8f4ec", GOLD = "#d8b040";
 
 const heldItem = (k: string): THREE.Object3D => {
   const g = new THREE.Group();
-  const wood = mat("#8a5a30"), iron = mat("#5a5a60", 0.4), clay = mat("#a0502a");
+  const wood = mat("#8a5a30"), dwood = mat("#5a3a20"), iron = mat("#6a6a70", 0.35, 0.6), clay = mat("#b05a30"), rope = mat("#c8a870", 0.9);
   switch (k) {
-    case "torch": g.add(mesh(cyl(0.025, 0.03, 0.5), wood, [0, 0.1, 0])); g.add(mesh(new THREE.ConeGeometry(0.07, 0.2, 8), glow("#ffa030"), [0, 0.42, 0], false)); break;
-    case "pot": g.add(mesh(cyl(0.16, 0.12, 0.22, 12), clay, [0, -0.05, 0.12])); g.add(mesh(cyl(0.14, 0.14, 0.01, 12), glow("#ff7a20"), [0, 0.07, 0.12], false)); break;
-    case "scroll": g.add(mesh(cyl(0.04, 0.04, 0.3), mat("#f0e0b0"), [0, 0, 0.05])).rotation.z = Math.PI / 2; break;
-    case "pick": { const h = mesh(cyl(0.02, 0.02, 0.7), wood, [0, 0.25, 0]); g.add(h); const t = mesh(box(0.4, 0.05, 0.05), iron, [0, 0.58, 0]); g.add(t); break; }
-    case "basket": g.add(mesh(cyl(0.22, 0.16, 0.22, 12), mat("#c8a060"), [0, 0, 0.18])); break;
-    case "ice": g.add(mesh(box(0.32, 0.22, 0.32), new THREE.MeshStandardMaterial({ color: "#dff4ff", roughness: 0.15, transparent: true, opacity: 0.9 }), [0, 0.05, 0.16])); break;
-    case "cup": g.add(mesh(cyl(0.07, 0.05, 0.1, 10), mat("#3a6ab0"), [0, 0.04, 0.04])); g.add(mesh(sph(0.065), M_.white, [0, 0.1, 0.04])); break;
-    case "bucket": g.add(mesh(cyl(0.14, 0.11, 0.24, 12), wood, [0, -0.12, 0])); break;
-    case "log": { const l = mesh(cyl(0.08, 0.08, 0.7, 8), wood, [0, 0, 0.18]); l.rotation.z = Math.PI / 2; g.add(l); break; }
-    case "saw": g.add(mesh(box(0.03, 0.12, 0.6), iron, [0, 0, 0.3])); break;
-    case "spear": g.add(mesh(cyl(0.02, 0.02, 1.8), wood, [0, 0.4, 0])); g.add(mesh(new THREE.ConeGeometry(0.045, 0.2, 6), iron, [0, 1.38, 0])); break;
+    case "torch": {
+      g.add(mesh(cyl(0.022, 0.03, 0.55, 8), wood, [0, 0.12, 0.02])); g.add(mesh(cyl(0.045, 0.04, 0.1, 10), rope, [0, 0.38, 0.02]));
+      g.add(mesh(new THREE.ConeGeometry(0.075, 0.24, 10), glow("#ff8a20", 0.95), [0, 0.53, 0.02], false)); g.add(mesh(new THREE.ConeGeometry(0.04, 0.16, 8), glow("#fff0a0"), [0, 0.5, 0.02], false));
+      break; }
+    case "pot": {
+      g.add(mesh(cyl(0.13, 0.11, 0.06, 14), clay, [0, -0.17, 0.12])); g.add(ell(0.16, 1, 0.8, 1, clay, [0, -0.05, 0.12]));
+      g.add(rx(mesh(new THREE.TorusGeometry(0.11, 0.02, 6, 16), mat("#8a4020"), [0, 0.07, 0.12]), Math.PI / 2));
+      g.add(mesh(cyl(0.1, 0.1, 0.01, 14), glow("#ff7a20"), [0, 0.07, 0.12], false)); for (let i = 0; i < 4; i++) g.add(mesh(sph(0.03, 6, 5), glow("#ffb040"), [0.05 * Math.cos(i * 1.6), 0.08, 0.12 + 0.05 * Math.sin(i * 1.6)], false));
+      break; }
+    case "scroll": { const r = mesh(cyl(0.04, 0.04, 0.3, 12), mat("#f0e0b0"), [0, 0, 0.05]); r.rotation.z = Math.PI / 2; g.add(r); for (const s of [-1, 1]) { const e = mesh(cyl(0.025, 0.025, 0.05, 8), dwood, [s * 0.17, 0, 0.05]); e.rotation.z = Math.PI / 2; g.add(e); } break; }
+    case "pick": { g.add(mesh(cyl(0.02, 0.022, 0.75, 8), wood, [0, 0.25, 0])); const t = new THREE.Group(); t.position.set(0, 0.6, 0); g.add(t);
+      for (const s of [-1, 1]) { const c = mesh(new THREE.ConeGeometry(0.03, 0.26, 6), iron, [s * 0.13, 0, 0]); c.rotation.z = -s * (Math.PI / 2 + 0.25); t.add(c); } t.add(mesh(box(0.07, 0.07, 0.06), iron)); break; }
+    case "basket": { g.add(mesh(cyl(0.22, 0.16, 0.24, 16), mat("#c8a060", 0.95), [0, 0, 0.18])); for (let i = 0; i < 3; i++) g.add(rx(mesh(new THREE.TorusGeometry(0.17 + i * 0.022, 0.012, 5, 18), mat("#a8803c"), [0, -0.08 + i * 0.08, 0.18]), Math.PI / 2));
+      g.add(ell(0.2, 1, 0.35, 1, mat("#d8c8a8", 1), [0, 0.12, 0.18])); break; }
+    case "ice": { const m = new THREE.MeshStandardMaterial({ color: "#dff4ff", roughness: 0.12, transparent: true, opacity: 0.88 });
+      const b = mesh(box(0.34, 0.24, 0.34), m, [0, 0.06, 0.17]); g.add(b); g.add(mesh(box(0.3, 0.02, 0.3), mat("#ffffff", 0.3), [0, 0.19, 0.17])); g.add(mesh(box(0.36, 0.03, 0.03), rope, [0, 0.06, 0.17])); break; }
+    case "cup": g.add(mesh(cyl(0.07, 0.05, 0.1, 12), mat("#3a6ab0", 0.4), [0, 0.04, 0.04])); g.add(mesh(new THREE.TorusGeometry(0.03, 0.01, 5, 10), mat("#3a6ab0", 0.4), [0.075, 0.04, 0.04])); g.add(ell(0.065, 1, 0.8, 1, mat("#fff6f0", 0.5), [0, 0.1, 0.04])); g.add(mesh(sph(0.02, 6, 5), mat("#e03a4a", 0.4), [0, 0.15, 0.04])); break;
+    case "bucket": { g.add(mesh(cyl(0.14, 0.11, 0.24, 14), wood, [0, -0.2, 0])); for (const y of [-0.28, -0.12]) g.add(rx(mesh(new THREE.TorusGeometry(0.13 + (y + 0.2) * 0.12, 0.01, 5, 18), iron, [0, y, 0]), Math.PI / 2));
+      g.add(mesh(cyl(0.125, 0.125, 0.01, 14), mat("#4a9ac8", 0.1), [0, -0.1, 0])); const h = mesh(new THREE.TorusGeometry(0.14, 0.008, 4, 16, Math.PI), iron, [0, -0.08, 0]); g.add(h); break; }
+    case "log": { const l = mesh(cyl(0.09, 0.085, 0.75, 10), wood, [0, -0.05, 0.2]); l.rotation.z = Math.PI / 2; g.add(l); for (const s of [-1, 1]) { const e = mesh(cyl(0.075, 0.075, 0.01, 10), mat("#d8b080"), [s * 0.376, -0.05, 0.2]); e.rotation.z = Math.PI / 2; g.add(e); } break; }
+    case "saw": { g.add(mesh(box(0.012, 0.13, 0.6), iron, [0, 0, 0.32])); for (let i = 0; i < 12; i++) { const t = mesh(new THREE.ConeGeometry(0.012, 0.03, 4), iron, [0, -0.075, 0.05 + i * 0.05], false); t.rotation.x = Math.PI; g.add(t); } g.add(mesh(box(0.04, 0.12, 0.12), wood, [0, 0.02, 0])); break; }
+    case "spear": g.add(mesh(cyl(0.018, 0.02, 1.9, 8), wood, [0, 0.4, 0])); g.add(mesh(new THREE.ConeGeometry(0.045, 0.24, 6), iron, [0, 1.46, 0])); g.add(mesh(cyl(0.025, 0.025, 0.06, 8), mat(GOLD, 0.4, 0.6), [0, 1.33, 0])); break;
   }
   return g;
 };
 
 export const person = (o: PersonOpts): Figure => {
   const fig = new THREE.Group(); fig.rotation.order = "YXZ";
-  const skin = mat(o.skin ?? skinTone(1), 0.7), tun = mat(o.tunic), legM = mat(o.legs ?? o.skin ?? skinTone(1));
-  const hip = new THREE.Group(); hip.position.y = LEG; fig.add(hip);
-  const legs = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.1, 0, 0); hip.add(g); g.add(mesh(cyl(0.065, 0.055, LEG - 0.06), legM, [0, -(LEG - 0.06) / 2, 0])); g.add(mesh(box(0.12, 0.07, 0.22), M_.dark, [0, -LEG + 0.035, 0.04])); return g; });
-  const torso = new THREE.Group(); hip.add(torso);
-  torso.add(mesh(cyl(0.2, 0.17, 0.62, 12), tun, [0, 0.3, 0]));
-  torso.add(mesh(cyl(0.21, o.robe ? 0.3 : 0.24, o.robe ? 0.85 : 0.3, 12), tun, [0, o.robe ? -0.38 : -0.1, 0]));
-  if (o.belt) torso.add(mesh(cyl(0.205, 0.205, 0.06, 12), mat(o.belt), [0, 0.06, 0]));
-  if (o.sash) { const s = mesh(box(0.08, 0.72, 0.03), mat(o.sash), [0, 0.32, 0.19]); s.rotation.z = 0.6; torso.add(s); const s2 = mesh(box(0.08, 0.72, 0.03), mat(o.sash), [0, 0.32, -0.19]); s2.rotation.z = -0.6; torso.add(s2); }
-  if (o.cape) { const c = mesh(box(0.42, 0.95, 0.03), mat(o.cape), [0, 0.12, -0.2]); c.rotation.x = 0.12; torso.add(c); }
-  const arms = [-1, 1].map((s) => {
-    const g = new THREE.Group(); g.position.set(s * 0.25, 0.56, 0); torso.add(g);
-    g.add(mesh(cyl(0.06, 0.05, 0.55), tun, [0, -0.25, 0])); g.add(mesh(sph(0.06), skin, [0, -0.56, 0])); return g;
+  const skinC = o.skin ?? skinTone(1), skin = mat(skinC, 0.65), tun = mat(o.tunic, 0.85), trim = mat(shade(o.tunic, 0.72), 0.85);
+  const legM = mat(o.legs ?? skinC, o.legs && o.legs !== skinC ? 0.85 : 0.65), leather = mat("#6a4224", 0.7), hairM = mat(o.hair ?? "#2a1e16", 0.9);
+  const hip = new THREE.Group(); hip.position.y = LEG; fig.add(hip);                          // children[0] = hip (episodes rely on it)
+  // legs: hip group (x = +-0.1, y = 0) -> knee -> foot
+  const L = [-1, 1].map((s) => {
+    const g = new THREE.Group(); g.position.set(s * 0.1, 0, 0); hip.add(g);
+    g.add(mesh(cyl(0.075, 0.06, THIGH, 10), legM, [0, -THIGH / 2, 0]));
+    const knee = new THREE.Group(); knee.position.y = -THIGH; g.add(knee); knee.add(mesh(sph(0.062, 10, 8), legM));
+    knee.add(mesh(cyl(0.058, 0.045, SHIN, 10), legM, [0, -SHIN / 2, 0])); knee.add(ell(0.05, 1, 1.2, 0.8, legM, [0, -0.12, -0.02]));   // calf
+    const foot = new THREE.Group(); foot.position.y = -SHIN; knee.add(foot);
+    foot.add(ell(0.05, 1, 0.6, 2.0, skin, [0, -0.025, 0.045])); foot.add(mesh(box(0.11, 0.018, 0.24), leather, [0, -FOOT + 0.009, 0.045]));
+    foot.add(rx(mesh(new THREE.TorusGeometry(0.05, 0.008, 4, 12), leather, [0, -0.02, 0.07]), Math.PI / 2)); foot.add(rx(mesh(new THREE.TorusGeometry(0.05, 0.008, 4, 12), leather, [0, 0.02, 0]), Math.PI / 2));
+    return { g, knee, foot };
   });
-  const hand = new THREE.Group(); hand.position.set(0, -0.58, 0.02); arms[1].add(hand);
-  if (o.shield) { const sh = mesh(cyl(0.3, 0.3, 0.05, 18), mat(o.shield, 0.5), [-0.05, -0.35, 0.12]); sh.rotation.x = Math.PI / 2; arms[0].add(sh); sh.add(mesh(sph(0.06), mat("#8a8a90", 0.3), [0, 0.03, 0])); }
-  const head = new THREE.Group(); head.position.y = 0.78; torso.add(head);
-  head.add(mesh(cyl(0.06, 0.07, 0.12), skin, [0, -0.1, 0]));
-  head.add(mesh(sph(0.15, 16, 12), skin, [0, 0.04, 0]));
-  head.add(mesh(sph(0.025, 6, 6), skin, [0, 0.03, 0.15]));                                   // nose
-  for (const s of [-1, 1]) { head.add(mesh(sph(0.022, 6, 6), M_.dark, [s * 0.055, 0.08, 0.135], false)); head.add(mesh(box(0.06, 0.012, 0.01), M_.dark, [s * 0.055, 0.125, 0.14], false)); }
-  const mouths: Record<string, THREE.Object3D> = {};
-  const arc = (up: number) => { const t = mesh(new THREE.TorusGeometry(0.04, 0.008, 4, 10, Math.PI), M_.dark, [0, -0.03 + (up > 0 ? 0.02 : -0.01), 0.142], false); t.rotation.z = up > 0 ? Math.PI : 0; return t; };
-  mouths.calm = mesh(box(0.06, 0.01, 0.01), M_.dark, [0, -0.03, 0.145], false);
-  mouths.o = mesh(new THREE.CircleGeometry(0.03, 12), M_.dark, [0, -0.04, 0.148], false);
-  mouths.smile = arc(1); mouths.grin = arc(1); mouths.grin.scale.set(1.4, 1.4, 1); mouths.frown = arc(-1);
-  Object.values(mouths).forEach((m) => head.add(m));
-  if (o.hair) head.add(mesh(new THREE.SphereGeometry(0.158, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), mat(o.hair), [0, 0.05, -0.01]));
-  if (o.beard) { head.add(mesh(new THREE.SphereGeometry(0.152, 14, 8, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.55, Math.PI * 0.35), mat(o.beard), [0, 0.03, 0.01])); }
-  const hc = mat(o.hatCol ?? "#c8a060");
-  switch (o.hat) {
-    case "laurel": head.add(mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 16), hc, [0, 0.12, 0])).rotation.x = Math.PI / 2; break;
-    case "persian": head.add(mesh(cyl(0.12, 0.155, 0.34, 14), hc, [0, 0.3, -0.01])); head.add(mesh(sph(0.12, 12, 6), hc, [0, 0.47, -0.01])); break;
-    case "turban": head.add(mesh(new THREE.TorusGeometry(0.12, 0.06, 8, 16), hc, [0, 0.13, 0])).rotation.x = Math.PI / 2; head.add(mesh(sph(0.12), hc, [0, 0.17, 0])); break;
-    case "roman": head.add(mesh(new THREE.SphereGeometry(0.165, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat("#9a9aa0", 0.35), [0, 0.06, 0])); head.add(mesh(box(0.05, 0.12, 0.3), hc, [0, 0.27, 0])); break;
-    case "headband": head.add(mesh(new THREE.TorusGeometry(0.155, 0.018, 6, 16), hc, [0, 0.1, 0])).rotation.x = Math.PI / 2; break;
-    case "hood": head.add(mesh(new THREE.SphereGeometry(0.18, 14, 10, Math.PI * 0.85, Math.PI * 2 - Math.PI * 0.85 * 0 - 1.5, 0, Math.PI * 0.62), hc, [0, 0.04, -0.01])); break;
+  // torso: chest, shoulders, tunic layers
+  const torso = new THREE.Group(); hip.add(torso);
+  const chest = mesh(folds(0.2, 0.17, 0.58, 0.006, 11), tun, [0, 0.31, 0]); chest.scale.z = 0.78; torso.add(chest);
+  torso.add(ell(0.2, 1, 0.55, 0.78, tun, [0, 0.58, 0]));                                    // shoulder line
+  const skirt = mesh(folds(0.19, o.robe ? 0.32 : 0.27, o.robe ? 0.82 : 0.36, o.robe ? 0.02 : 0.014), tun, [0, o.robe ? -0.37 : -0.14, 0]);
+  (skirt.material as THREE.Material).side = THREE.DoubleSide; skirt.scale.z = 0.85; torso.add(skirt);
+  const hemY = o.robe ? -0.78 : -0.32, hemR = o.robe ? 0.32 : 0.27;
+  const hem = mesh(new THREE.TorusGeometry(hemR, 0.014, 5, 28), trim, [0, hemY, 0]); hem.rotation.x = Math.PI / 2; hem.scale.y = 0.85; torso.add(hem);
+  const col = mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 18), trim, [0, 0.62, 0.01]); col.rotation.x = Math.PI / 2 - 0.2; torso.add(col);
+  if (o.belt) { const b = mesh(cyl(0.188, 0.188, 0.055, 18), mat(o.belt, 0.6), [0, 0.04, 0]); b.scale.z = 0.8; torso.add(b); torso.add(mesh(box(0.07, 0.06, 0.02), mat(GOLD, 0.35, 0.7), [0, 0.04, 0.155])); }
+  if (o.sash) {   // toga-style drape: over the left shoulder, across the chest, hanging at the back
+    const sm = mat(o.sash, 0.8); const a = mesh(box(0.12, 0.78, 0.025), sm, [-0.02, 0.3, 0.158]); a.rotation.z = -0.62; torso.add(a);
+    const b = mesh(box(0.12, 0.6, 0.025), sm, [-0.08, 0.32, -0.158]); b.rotation.z = 0.5; torso.add(b);
+    torso.add(ell(0.08, 1.2, 0.6, 1.4, sm, [-0.16, 0.6, 0])); const t = mesh(box(0.11, 0.42, 0.02), sm, [0.13, -0.08, 0.17]); t.rotation.z = 0.08; torso.add(t);
   }
-  fig.userData.parts = { hip, legL: legs[0], legR: legs[1], torso, armL: arms[0], armR: arms[1], head, hand, mouths, held: {} } as Parts;
-  fig.traverse((c) => { if ((c as THREE.Mesh).isMesh) { (c as THREE.Mesh).castShadow = true; } });
+  if (o.cape) { const c = mesh(folds(0.22, 0.36, 1.0, 0.02, 7, Math.PI / 2 + 0.25, Math.PI - 0.5), mat(o.cape, 0.85), [0, 0.1, -0.02]); (c.material as THREE.Material).side = THREE.DoubleSide; c.scale.z = 0.8; torso.add(c);
+    for (const s of [-1, 1]) torso.add(mesh(sph(0.03, 8, 6), mat(GOLD, 0.35, 0.7), [s * 0.15, 0.58, 0.1])); }
+  // arms: shoulder -> elbow -> hand (+thumb); short sleeves in the tunic colour
+  const A = [-1, 1].map((s) => {
+    const g = new THREE.Group(); g.position.set(s * 0.25, 0.55, 0); torso.add(g);
+    g.add(mesh(sph(0.07, 10, 8), tun)); g.add(mesh(cyl(0.072, 0.066, 0.16, 10), tun, [0, -0.07, 0]));         // sleeve
+    g.add(mesh(cyl(0.055, 0.048, UPPER, 10), skin, [0, -UPPER / 2, 0]));
+    const elb = new THREE.Group(); elb.position.y = -UPPER; g.add(elb); elb.add(mesh(sph(0.049, 8, 6), skin));
+    elb.add(mesh(cyl(0.047, 0.038, FORE, 10), skin, [0, -FORE / 2, 0])); if (o.robe) elb.add(rx(mesh(new THREE.TorusGeometry(0.045, 0.008, 4, 10), mat(GOLD, 0.4, 0.6), [0, -FORE + 0.04, 0]), Math.PI / 2));
+    const hand = new THREE.Group(); hand.position.y = -FORE - 0.04; elb.add(hand);
+    hand.add(ell(0.048, 0.8, 1.1, 1, skin, [0, 0, 0.005])); const th = ell(0.018, 1, 1.8, 1, skin, [-s * 0.035, 0.01, 0.03]); th.rotation.z = s * 0.5; hand.add(th);
+    return { g, elb, hand };
+  });
+  if (o.shield) { const sh = new THREE.Group(); sh.position.set(-0.07, -0.12, 0.05); A[0].elb.add(sh); const d = mesh(cyl(0.32, 0.32, 0.05, 24), mat(o.shield, 0.5), [0, 0, 0]); d.rotation.z = Math.PI / 2; sh.add(d);
+    const rim = mesh(new THREE.TorusGeometry(0.32, 0.02, 6, 28), mat("#8a8a90", 0.35, 0.6), [-0.03, 0, 0]); rim.rotation.y = Math.PI / 2; sh.add(rim); sh.add(mesh(sph(0.07, 10, 8), mat(GOLD, 0.3, 0.7), [-0.04, 0, 0])); }
+  // neck + head
+  torso.add(mesh(cyl(0.06, 0.07, 0.14, 10), skin, [0, 0.66, 0]));
+  const head = new THREE.Group(); head.position.y = 0.82; torso.add(head);
+  head.add(ell(0.15, 0.95, 1.06, 1, skin, [0, 0.03, 0]));
+  head.add(ell(0.1, 1.05, 0.7, 0.9, skin, [0, -0.07, 0.035]));                               // jaw
+  for (const s of [-1, 1]) { head.add(ell(0.035, 0.5, 1, 0.8, skin, [s * 0.145, 0.02, -0.005])); head.add(ell(0.032, 1, 0.6, 0.4, mat("#" + new THREE.Color(skinC).lerp(new THREE.Color("#ff7a7a"), 0.35).getHexString(), 0.8), [s * 0.085, -0.03, 0.12], false)); }
+  const nose = ell(0.03, 0.8, 1.1, 1, skin, [0, 0.0, 0.15]); head.add(nose);
+  const eyes = [-1, 1].map((s) => {
+    const e = new THREE.Group(); e.position.set(s * 0.056, 0.05, 0.128); head.add(e);
+    e.add(ell(0.03, 1, 0.85, 0.5, mat(WHITE, 0.4), [0, 0, 0], false)); e.add(mesh(sph(0.018, 10, 8), mat("#3a2414", 0.3), [0, -0.002, 0.012], false));
+    e.add(mesh(sph(0.009, 8, 6), mat("#050505", 0.2), [0, -0.002, 0.022], false)); e.add(mesh(sph(0.004, 6, 4), mat("#ffffff", 0.1), [0.005, 0.006, 0.026], false));
+    return e;
+  });
+  const brows = [-1, 1].map((s) => { const b = mesh(box(0.058, 0.014, 0.014), hairM, [s * 0.058, 0.098, 0.14], false); head.add(b); return b; });
+  const mouths: Record<string, THREE.Object3D> = {}; const lip = mat("#7a2a24", 0.6), inner = mat("#3a0e0c", 0.8), teeth = mat(WHITE, 0.4);
+  const arc = (up: number, w = 0.042) => { const t = mesh(new THREE.TorusGeometry(w, 0.009, 5, 12, Math.PI), lip, [0, up > 0 ? -0.045 : -0.075, 0.14], false); t.rotation.z = up > 0 ? Math.PI : 0; return t; };
+  mouths.calm = mesh(box(0.055, 0.011, 0.012), lip, [0, -0.06, 0.142], false);
+  mouths.smile = arc(1);
+  { const g = new THREE.Group(); g.position.set(0, -0.06, 0.138); const m = mesh(new THREE.CircleGeometry(0.045, 14, Math.PI, Math.PI), inner, [0, 0.012, 0], false); g.add(m); g.add(mesh(box(0.07, 0.014, 0.004), teeth, [0, 0.006, 0.002], false)); mouths.grin = g; }
+  mouths.frown = arc(-1, 0.036);
+  { const g = new THREE.Group(); g.position.set(0, -0.065, 0.14); const m = mesh(new THREE.CircleGeometry(0.026, 14), inner, [0, 0, 0], false); m.scale.y = 1.35; g.add(m); const r = mesh(new THREE.TorusGeometry(0.027, 0.007, 5, 14), lip, [0, 0, 0], false); r.scale.y = 1.35; g.add(r); mouths.o = g; }
+  Object.values(mouths).forEach((m) => head.add(m));
+  if (o.hair) {
+    head.add(mesh(new THREE.SphereGeometry(0.16, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairM, [0, 0.04, -0.012]));
+    head.add(ell(0.15, 1, 0.9, 0.7, hairM, [0, 0.0, -0.06]));                                // back of the head
+    for (const s of [-1, 1]) head.add(ell(0.05, 0.6, 1.2, 1, hairM, [s * 0.135, 0.06, 0.03]));  // sideburns / temples
+    for (let i = 0; i < 5; i++) head.add(ell(0.035, 1.2, 0.7, 1, hairM, [-0.08 + i * 0.04, 0.135, 0.1 - Math.abs(i - 2) * 0.012], false)); // fringe curls
+  }
+  if (o.beard) { const bm = mat(o.beard, 0.95); head.add(ell(0.11, 1.05, 0.75, 0.85, bm, [0, -0.09, 0.04])); for (const s of [-1, 1]) head.add(ell(0.05, 0.9, 1.3, 0.8, bm, [s * 0.1, -0.04, 0.06]));
+    const mu = ell(0.03, 1.8, 0.55, 0.8, bm, [0, -0.035, 0.145], false); head.add(mu); }
+  const hc = mat(o.hatCol ?? "#c8a060", 0.7);
+  switch (o.hat) {
+    case "laurel": for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; if (Math.abs(Math.sin(a / 2)) < 0.12) continue; const l = ell(0.035, 1, 0.45, 1.8, hc, [0.158 * Math.sin(a), 0.1 + 0.012 * Math.sin(i * 2.3), 0.158 * Math.cos(a)], false); l.rotation.set(0.5, a + 0.7, 0); head.add(l); } break;
+    case "persian": { head.add(mesh(folds(0.13, 0.158, 0.34, 0.008, 12), hc, [0, 0.27, -0.01])); head.add(ell(0.13, 1, 0.5, 1, hc, [0, 0.44, -0.01])); head.add(rx(mesh(new THREE.TorusGeometry(0.157, 0.02, 6, 20), mat(GOLD, 0.35, 0.6), [0, 0.12, -0.01]), Math.PI / 2)); break; }
+    case "turban": for (let i = 0; i < 3; i++) { const t = mesh(new THREE.TorusGeometry(0.13 - i * 0.025, 0.055, 8, 18), hc, [0, 0.11 + i * 0.06, 0]); t.rotation.set(Math.PI / 2 + (i - 1) * 0.15, 0, i * 0.3); head.add(t); } head.add(mesh(sph(0.03, 8, 6), mat("#d03a3a", 0.3), [0, 0.16, 0.17])); break;
+    case "roman": { const st = mat("#a8a8b0", 0.3, 0.7); head.add(mesh(new THREE.SphereGeometry(0.168, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), st, [0, 0.05, 0])); head.add(rx(mesh(new THREE.TorusGeometry(0.165, 0.016, 5, 22), st, [0, 0.05, 0]), Math.PI / 2));
+      for (const s of [-1, 1]) head.add(mesh(box(0.012, 0.13, 0.08), st, [s * 0.16, -0.03, 0.04])); head.add(mesh(box(0.035, 0.12, 0.3), hc, [0, 0.26, -0.01])); head.add(mesh(box(0.2, 0.02, 0.06), st, [0, 0.05, -0.16])); break; }
+    case "headband": head.add(rx(mesh(new THREE.TorusGeometry(0.155, 0.02, 6, 20), hc, [0, 0.1, 0]), Math.PI / 2)); { const t = ell(0.025, 1, 2.2, 0.6, hc, [0.02, 0.06, -0.16]); t.rotation.z = 0.4; head.add(t); } break;
+    case "hood": { const h = mesh(new THREE.SphereGeometry(0.185, 16, 10, Math.PI * 0.75, Math.PI * 1.5, 0, Math.PI * 0.65), hc, [0, 0.03, -0.012]); (h.material as THREE.Material).side = THREE.DoubleSide; head.add(h); torso.add(ell(0.2, 1.1, 0.35, 0.9, hc, [0, 0.62, -0.02])); break; }
+  }
+  fig.userData.parts = { hip, legL: L[0].g, legR: L[1].g, kneeL: L[0].knee, kneeR: L[1].knee, footL: L[0].foot, footR: L[1].foot, torso, armL: A[0].g, armR: A[1].g, elbL: A[0].elb, elbR: A[1].elb, head, hand: A[1].hand, mouths, brows, eyes, held: {}, skirt } as Parts;
+  fig.traverse((c) => { if ((c as THREE.Mesh).isMesh && c.castShadow !== false) (c as THREE.Mesh).castShadow = true; });
   return fig;
 };
 
 export type ActO = { face?: string; held?: string; armR?: number; armL?: number; pitch?: number };
-/** pose a figure: pose name + phase (radians-ish, e.g. f * 0.4) */
+/** pose a figure: pose name + phase (e.g. f * 0.4) */
 export const posePerson = (fig: Figure, pose: string, ph: number, o: ActO = {}) => {
   const P = fig.userData.parts as Parts; const s = Math.sin(ph), c = Math.cos(ph);
-  let lL = 0, lR = 0, aL = 0, aR = 0, aLz = 0, aRz = 0, hipY = LEG, lean = 0, bob = 0, headX = 0;
+  let lL = 0, lR = 0, kL = 0, kR = 0, aL = 0, aR = 0, aLz = 0, aRz = 0, eL = -0.15, eR = -0.15, hipY = LEG, lean = 0, bob = 0, headX = 0, headY = 0;
   switch (pose) {
-    case "walk": lL = 0.55 * s; lR = -0.55 * s; aL = -0.45 * s; aR = 0.45 * s; bob = 0.03 * Math.abs(c); break;
-    case "carry": lL = 0.45 * s; lR = -0.45 * s; aL = -1.2; aR = -1.2; bob = 0.02 * Math.abs(c); break;
-    case "stand": aL = 0.05 * Math.sin(ph * 0.3); aR = -0.05 * Math.sin(ph * 0.3); break;
-    case "cheer": aL = -2.8 + 0.2 * s; aR = -2.8 - 0.2 * s; aLz = 0.3; aRz = -0.3; bob = 0.06 * Math.abs(s); break;
-    case "shock": aL = -2.4; aR = -2.4; aLz = 0.6; aRz = -0.6; lean = -0.12; headX = -0.15; break;
-    case "point": aR = -1.5; aL = 0.1; break;
-    case "sit": hipY = 0.45; lL = -1.45; lR = -1.45; aL = -0.5; aR = -0.5; break;
-    case "kneel": hipY = 0.55; lL = -1.4; lR = 0.4; aL = -0.4; aR = -0.6; break;
-    case "stir": aL = -0.9 + 0.2 * s; aR = -0.9 + 0.2 * c; lean = 0.15; break;
-    case "dig": aL = -1.6 - 0.9 * s; aR = -1.6 - 0.9 * s; lean = 0.25 + 0.15 * s; lL = -0.2; lR = 0.2; break;
-    case "climb": aL = -2.6 + 0.5 * s; aR = -2.6 - 0.5 * s; lL = -0.6 * Math.max(0, s); lR = -0.6 * Math.max(0, -s); lean = 0.2; break;
+    case "walk": lL = 0.5 * s; lR = -0.5 * s; kL = 0.7 * Math.max(0, -c); kR = 0.7 * Math.max(0, c); aL = -0.4 * s; aR = 0.4 * s; eL = eR = -0.35; bob = 0.025 * Math.abs(c); lean = 0.05; break;
+    case "carry": lL = 0.4 * s; lR = -0.4 * s; kL = 0.6 * Math.max(0, -c); kR = 0.6 * Math.max(0, c); aL = -0.55; aR = -0.55; eL = eR = -1.05; bob = 0.02 * Math.abs(c); lean = -0.04; break;
+    case "stand": aL = 0.05 * Math.sin(ph * 0.3); aR = -0.05 * Math.sin(ph * 0.3); aLz = 0.06; aRz = -0.06; headY = 0.12 * Math.sin(ph * 0.11); break;
+    case "cheer": aL = -2.7 + 0.2 * s; aR = -2.7 - 0.2 * s; aLz = 0.35; aRz = -0.35; eL = eR = -0.3; bob = 0.06 * Math.abs(s); kL = kR = 0.25 * Math.abs(s); headX = -0.15; break;
+    case "shock": aL = -2.3; aR = -2.3; aLz = 0.55; aRz = -0.55; eL = eR = -0.45; lean = -0.14; headX = -0.12; break;
+    case "point": aR = -1.5; eR = -0.05; aL = 0.1; eL = -0.3; headY = 0; break;
+    case "sit": hipY = 0.47; lL = -1.5; lR = -1.5; kL = 1.5; kR = 1.5; aL = -0.35; aR = -0.35; eL = eR = -0.8; break;
+    case "kneel": hipY = 0.5; lL = -1.45; kL = 1.5; lR = 0.15; kR = 1.55; aL = -0.35; aR = -0.6; eL = -0.6; eR = -0.9; lean = 0.1; break;
+    case "stir": aL = -0.7 + 0.15 * s; aR = -0.7 + 0.15 * c; eL = -0.8 + 0.2 * c; eR = -0.8 + 0.2 * s; lean = 0.15; kL = kR = 0.12; break;
+    case "dig": aL = -1.5 - 0.9 * s; aR = -1.5 - 0.9 * s; eL = eR = -0.35 - 0.3 * Math.max(0, s); lean = 0.25 + 0.15 * s; lL = -0.25; lR = 0.2; kL = 0.35; kR = 0.15; break;
+    case "climb": aL = -2.6 + 0.5 * s; aR = -2.6 - 0.5 * s; eL = eR = -0.4; lL = -0.7 * Math.max(0, s); lR = -0.7 * Math.max(0, -s); kL = 1.2 * Math.max(0, s); kR = 1.2 * Math.max(0, -s); lean = 0.2; break;
   }
-  if (o.armR !== undefined) { aR = o.armR; aRz = 0; }
-  if (o.armL !== undefined) { aL = o.armL; aLz = 0; }
-  if (o.held && o.held !== "none" && o.armR === undefined && ["stand", "walk", "point"].includes(pose)) aR = Math.min(aR, -0.5);
-  P.hip.position.y = hipY + bob; P.legL.rotation.x = lL; P.legR.rotation.x = lR;
-  P.armL.rotation.set(aL, 0, aLz); P.armR.rotation.set(aR, 0, aRz); P.torso.rotation.x = lean; P.head.rotation.x = headX;
+  if (o.armR !== undefined) { aR = o.armR; aRz = 0; eR = -0.2; }
+  if (o.armL !== undefined) { aL = o.armL; aLz = 0; eL = -0.2; }
+  const held = o.held && o.held !== "none" ? o.held : null;
+  if (held && o.armR === undefined && ["stand", "walk", "point"].includes(pose)) { aR = Math.min(aR, -0.35); eR = Math.min(eR, -0.9); }
+  P.hip.position.y = hipY + bob; P.legL.rotation.x = lL; P.legR.rotation.x = lR; P.kneeL.rotation.x = kL; P.kneeR.rotation.x = kR;
+  P.footL.rotation.x = -(lL + kL); P.footR.rotation.x = -(lR + kR);                // keep soles roughly flat
+  P.armL.rotation.set(aL, 0, aLz); P.armR.rotation.set(aR, 0, aRz); P.elbL.rotation.x = eL; P.elbR.rotation.x = eR;
+  P.torso.rotation.x = lean; P.head.rotation.set(headX, headY, 0);
+  P.skirt.scale.x = 1 + 0.12 * Math.abs(lL - lR) * (pose === "sit" ? 0 : 1);
   const face = o.face ?? "calm"; Object.entries(P.mouths).forEach(([k, m]) => (m.visible = k === face));
+  const bro = { calm: [0, 0], smile: [0.01, 0.1], grin: [0.015, 0.15], frown: [-0.012, -0.4], o: [0.025, 0.25] }[face as "calm"] ?? [0, 0];
+  P.brows.forEach((b, i) => { b.position.y = 0.098 + bro[0]; b.rotation.z = (i ? -1 : 1) * bro[1]; });
+  const blink = Math.sin(ph * 0.23 + fig.id) > 0.996 ? 0.15 : face === "o" ? 1.25 : face === "grin" ? 0.8 : 1;
+  P.eyes.forEach((e) => (e.scale.y = blink));
   Object.values(P.held).forEach((h) => (h.visible = false));
-  if (o.held && o.held !== "none") { if (!P.held[o.held]) { const h = heldItem(o.held); P.hand.add(h); P.held[o.held] = h; } P.held[o.held].visible = true; P.held[o.held].rotation.x = -aR; }
+  if (held) { if (!P.held[held]) { const h = heldItem(held); P.hand.add(h); P.held[held] = h; } const h = P.held[held]; h.visible = true; h.rotation.x = -(aR + eR + lean); }
   fig.rotation.x = o.pitch ?? 0;
 };
 
@@ -175,7 +259,7 @@ export const elephant = (): THREE.Group => {
   const body = mesh(sph(1, 20, 14), skin, [0, 2.1, 0]); body.scale.set(1.15, 1.05, 1.7); g.add(body);
   const head = new THREE.Group(); head.position.set(0, 2.55, 1.75); g.add(head);
   head.add(mesh(sph(0.75, 18, 14), skin)); head.children[0].scale.set(0.95, 1, 0.9);
-  for (const s of [-1, 1]) head.add(mesh(sph(0.09, 8, 6), M_.dark, [s * 0.42, 0.18, 0.5], false));
+  for (const s of [-1, 1]) head.add(mesh(sph(0.09, 8, 6), mat(DARK, 0.4), [s * 0.42, 0.18, 0.5], false));
   const ears = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.6, 0.15, -0.15); head.add(e); const m = mesh(new THREE.CircleGeometry(0.75, 16), skin, [s * 0.45, -0.1, 0]); m.rotation.y = Math.PI / 2; m.scale.set(1, 1.15, 1); (m.material as THREE.Material).side = THREE.DoubleSide; e.add(m); return e; });
   const trunk: THREE.Group[] = []; let parent: THREE.Object3D = head; let r = 0.26;
   for (let i = 0; i < 5; i++) { const t = new THREE.Group(); t.position.set(0, i ? -0.36 : -0.25, i ? 0 : 0.62); parent.add(t); t.add(mesh(cyl(r, r * 0.85, 0.38, 10), skin, [0, -0.18, 0])); trunk.push(t); parent = t; r *= 0.85; }
