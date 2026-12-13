@@ -119,6 +119,7 @@ const heldItem = (k: string): THREE.Object3D => {
       g.add(mesh(cyl(0.125, 0.125, 0.01, 14), mat("#4a9ac8", 0.1), [0, -0.1, 0])); const h = mesh(new THREE.TorusGeometry(0.14, 0.008, 4, 16, Math.PI), iron, [0, -0.08, 0]); g.add(h); break; }
     case "log": { const l = mesh(cyl(0.09, 0.085, 0.75, 10), wood, [0, -0.05, 0.2]); l.rotation.z = Math.PI / 2; g.add(l); for (const s of [-1, 1]) { const e = mesh(cyl(0.075, 0.075, 0.01, 10), mat("#d8b080"), [s * 0.376, -0.05, 0.2]); e.rotation.z = Math.PI / 2; g.add(e); } break; }
     case "saw": { g.add(mesh(box(0.012, 0.13, 0.6), iron, [0, 0, 0.32])); for (let i = 0; i < 12; i++) { const t = mesh(new THREE.ConeGeometry(0.012, 0.03, 4), iron, [0, -0.075, 0.05 + i * 0.05], false); t.rotation.x = Math.PI; g.add(t); } g.add(mesh(box(0.04, 0.12, 0.12), wood, [0, 0.02, 0])); break; }
+    case "axe": { g.add(mesh(cyl(0.02, 0.022, 0.8, 8), wood, [0, 0.25, 0])); const hd = mesh(box(0.03, 0.16, 0.2), iron, [0, 0.6, 0.09]); g.add(hd); g.add(mesh(box(0.035, 0.2, 0.03), mat("#c8c8d0", 0.25, 0.8), [0, 0.6, 0.19])); break; }
     case "spear": g.add(mesh(cyl(0.018, 0.02, 1.9, 8), wood, [0, 0.4, 0])); g.add(mesh(new THREE.ConeGeometry(0.045, 0.24, 6), iron, [0, 1.46, 0])); g.add(mesh(cyl(0.025, 0.025, 0.06, 8), mat(GOLD, 0.4, 0.6), [0, 1.33, 0])); break;
   }
   return g;
@@ -254,44 +255,73 @@ export const posePerson = (fig: Figure, pose: string, ph: number, o: ActO = {}) 
 
 // ---------------- the elephant ----------------
 export const elephant = (o: { blanket?: string; trim?: string } = {}): THREE.Group => {
+  // faces +z. Reads as an elephant at small sizes: capsule body, domed head, long curling trunk, white curved tusks,
+  // big floppy ears (pink inside), pillar legs with toenails, thin tail with a tuft.
   const g = new THREE.Group(); g.rotation.order = "YXZ";
-  const skin = mat("#9a948c", 0.92), dskin = mat("#7e7872", 0.95), pink = mat("#c89a92", 0.8), tusk = mat("#f4eee0", 0.35), nail = mat("#e8e0cc", 0.5);
-  const body = ell(1, 1.15, 1.05, 1.7, skin, [0, 2.1, 0]); g.add(body);
-  g.add(ell(0.9, 1.05, 0.95, 0.9, skin, [0, 2.2, 0.9]));                                       // shoulders
-  g.add(ell(0.85, 1.05, 0.95, 0.9, skin, [0, 2.05, -1.0]));                                    // rump
-  g.add(ell(0.55, 1.6, 0.5, 2.6, dskin, [0, 1.35, 0]));                                        // belly shade
+  const skin = mat("#8c8782", 0.92), dskin = mat("#6e6964", 0.95), pink = mat("#d89a94", 0.8), tusk = mat("#fbf6ea", 0.3), nail = mat("#ece4d0", 0.5);
+  const bodyG = new THREE.Group(); g.add(bodyG);                                               // bobs while walking
+  const body = mesh(new THREE.CapsuleGeometry(1.05, 1.55, 8, 20), skin, [0, 2.2, -0.1]); body.rotation.x = Math.PI / 2; body.scale.set(0.95, 1, 1.02); bodyG.add(body);
+  bodyG.add(ell(0.95, 1.0, 0.9, 1.0, skin, [0, 2.45, 0.75]));                                 // shoulders (higher than the rump)
+  bodyG.add(ell(0.9, 1.0, 0.9, 1.0, skin, [0, 2.25, -0.95]));
+  bodyG.add(ell(0.7, 1.2, 0.45, 2.3, dskin, [0, 1.5, -0.05]));                                // belly shadow
   if (o.blanket) { const bl = mat(o.blanket, 0.85), tr = mat(o.trim ?? "#e0b030", 0.5, 0.3);
-    const c = mesh(new THREE.CylinderGeometry(1.2, 1.2, 1.5, 24, 1, true, -Math.PI * 0.62, Math.PI * 1.24), bl, [0, 2.12, 0.1]); c.rotation.z = Math.PI / 2; c.rotation.y = Math.PI / 2; c.scale.set(1.0, 1, 0.98); (c.material as THREE.Material).side = THREE.DoubleSide; g.add(c);
-    for (const s of [-1, 1]) { const t = mesh(box(0.04, 0.08, 1.52), tr, [s * 0.97, 1.42, 0.1]); g.add(t); for (let i = 0; i < 4; i++) g.add(mesh(sph(0.05, 6, 5), tr, [s * 0.99, 1.36, -0.5 + i * 0.4])); }
-    g.add(mesh(box(0.9, 0.12, 0.7), mat("#6a3a1a", 0.6), [0, 3.25, 0.2])); }                      // saddle pad
-  const head = new THREE.Group(); head.position.set(0, 2.6, 1.85); g.add(head);
-  head.add(ell(0.72, 0.95, 1, 0.9, skin, [0, 0, 0])); head.add(ell(0.3, 1.2, 0.7, 1, skin, [0, 0.5, -0.05]));   // dome
-  for (const s of [-1, 1]) { head.add(ell(0.11, 1, 0.8, 0.6, mat("#f4f0e8", 0.4), [s * 0.43, 0.16, 0.5], false)); head.add(mesh(sph(0.06, 8, 6), mat("#1a1410", 0.2), [s * 0.45, 0.15, 0.55], false)); head.add(mesh(sph(0.02, 5, 4), mat("#ffffff", 0.1), [s * 0.47, 0.18, 0.6], false));
-    head.add(rx(mesh(box(0.16, 0.03, 0.05), dskin, [s * 0.43, 0.27, 0.53], false), 0)); }
-  const ears = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.6, 0.15, -0.15); head.add(e);
-    const m = mesh(new THREE.CircleGeometry(0.78, 20), skin, [s * 0.45, -0.12, 0]); m.rotation.y = Math.PI / 2; m.scale.set(1, 1.2, 1); (m.material as THREE.Material).side = THREE.DoubleSide; e.add(m);
-    const inn = mesh(new THREE.CircleGeometry(0.6, 18), pink, [s * 0.45 - s * 0.02, -0.14, 0], false); inn.rotation.y = -s * Math.PI / 2; inn.scale.set(1, 1.15, 1); e.add(inn); return e; });
-  const trunk: THREE.Group[] = []; let parent: THREE.Object3D = head; let r = 0.28;
-  for (let i = 0; i < 6; i++) { const t = new THREE.Group(); t.position.set(0, i ? -0.32 : -0.25, i ? 0 : 0.6); parent.add(t); t.add(mesh(cyl(r, r * 0.86, 0.34, 12), skin, [0, -0.17, 0]));
-    for (let k = 0; k < 2; k++) t.add(rx(mesh(new THREE.TorusGeometry(r * 0.93, 0.012, 4, 14), dskin, [0, -0.08 - k * 0.15, 0], false), Math.PI / 2)); trunk.push(t); parent = t; r *= 0.86; }
-  parent.add(mesh(sph(r * 1.05, 10, 8), skin, [0, -0.34, 0]));
-  head.add(ell(0.16, 1.4, 0.5, 1, skin, [0, -0.5, 0.48]));                                       // lower lip
-  for (const s of [-1, 1]) { const t = mesh(new THREE.ConeGeometry(0.075, 0.8, 10), tusk, [s * 0.3, -0.5, 0.62]); t.rotation.x = 2.1; head.add(t); head.add(mesh(cyl(0.09, 0.09, 0.1, 10), skin, [s * 0.3, -0.28, 0.5])); }
-  const legs = [[-0.6, 1.0], [0.6, 1.0], [-0.6, -1.0], [0.6, -1.0]].map(([x, z]) => { const l = new THREE.Group(); l.position.set(x, 1.65, z); g.add(l);
-    l.add(mesh(cyl(0.32, 0.27, 1.6, 14), skin, [0, -0.8, 0])); l.add(mesh(cyl(0.3, 0.32, 0.12, 14), dskin, [0, -1.6 + 0.06, 0]));
-    for (let k = 0; k < 3; k++) l.add(ell(0.07, 1, 0.7, 0.6, nail, [(k - 1) * 0.14, -1.56, 0.27], false));
-    for (let k = 0; k < 3; k++) l.add(rx(mesh(new THREE.TorusGeometry(0.29, 0.01, 4, 14), dskin, [0, -0.6 - k * 0.08, 0], false), Math.PI / 2)); return l; });
-  const tail = new THREE.Group(); tail.position.set(0, 2.5, -1.95); tail.rotation.x = -0.35; g.add(tail); tail.add(mesh(cyl(0.05, 0.025, 0.9, 6), skin, [0, -0.45, 0])); tail.add(ell(0.06, 1, 2, 1, mat("#2a2420", 0.9), [0, -0.95, 0]));
-  g.userData.el = { ears, trunk, legs, head, tail };
+    const c = mesh(new THREE.CylinderGeometry(1.12, 1.12, 1.45, 28, 1, true, Math.PI * 0.4, Math.PI * 1.2), bl, [0, 2.25, 0.1]); c.rotation.set(0, Math.PI / 2, Math.PI / 2); (c.material as THREE.Material).side = THREE.DoubleSide; bodyG.add(c);
+    for (const s of [-1, 1]) { bodyG.add(mesh(box(0.05, 0.09, 1.47), tr, [s * 0.92, 1.6, 0.1])); for (let i = 0; i < 4; i++) bodyG.add(mesh(sph(0.055, 6, 5), tr, [s * 0.94, 1.52, -0.5 + i * 0.4])); }
+    bodyG.add(mesh(box(0.9, 0.12, 0.7), mat("#6a3a1a", 0.6), [0, 3.36, 0.2])); }
+  // head: big dome + forehead bulge, set low and forward
+  const head = new THREE.Group(); head.position.set(0, 2.75, 1.75); bodyG.add(head);
+  head.add(ell(0.78, 0.92, 1.0, 0.95, skin, [0, 0, 0]));
+  head.add(ell(0.42, 1.25, 0.8, 1, skin, [0, 0.55, 0.1]));                                     // the dome
+  head.add(ell(0.4, 1.1, 1.0, 1, skin, [0, -0.3, 0.42]));                                      // trunk root / upper lip
+  for (const s of [-1, 1]) {
+    head.add(ell(0.075, 1, 0.75, 0.5, mat("#f4f0e8", 0.4), [s * 0.5, 0.1, 0.5], false)); head.add(mesh(sph(0.045, 8, 6), mat("#16100c", 0.2), [s * 0.53, 0.1, 0.53], false));
+    head.add(mesh(sph(0.016, 5, 4), mat("#ffffff", 0.1), [s * 0.55, 0.12, 0.56], false));
+    const lid = mesh(new THREE.TorusGeometry(0.08, 0.014, 4, 10, Math.PI), dskin, [s * 0.52, 0.12, 0.52], false); lid.rotation.y = s * 0.9; head.add(lid);
+  }
+  // ears: a big rounded flap on each side, hinged at the front edge; pink inside, grey outside
+  const earShape = new THREE.Shape(); earShape.moveTo(0, 0.35); earShape.bezierCurveTo(-0.55, 0.75, -1.35, 0.6, -1.3, -0.2); earShape.bezierCurveTo(-1.25, -0.9, -0.7, -1.3, -0.35, -1.25); earShape.bezierCurveTo(-0.1, -1.0, 0.05, -0.6, 0, 0.35);
+  const earG = new THREE.ShapeGeometry(earShape, 16), innG = new THREE.ShapeGeometry(earShape, 16); innG.scale(0.8, 0.8, 1); innG.translate(-0.08, -0.12, 0);
+  const ears = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.62, 0.15, -0.05); head.add(e);
+    const pivot = new THREE.Group(); pivot.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; e.add(pivot);       // shape x -> backwards (-z)
+    const outer = mesh(earG, mat("#8c8782", 0.92), [0, 0, 0]); (outer.material as THREE.Material).side = THREE.DoubleSide; outer.scale.x = s > 0 ? -1 : 1; pivot.add(outer);
+    const inner = mesh(innG, pink, [0, 0, -s * 0.02 * 0], false); inner.scale.x = s > 0 ? -1 : 1; inner.position.x = 0; inner.position.z = s > 0 ? -0.015 : 0.015; pivot.add(inner);
+    if (s > 0) inner.position.z = -0.015; else inner.position.z = 0.015;
+    return e; });
+  // trunk: 10 tapered segments with joint spheres (curl/sway set in poseElephant)
+  const trunk: THREE.Group[] = []; let parent: THREE.Object3D = head; let r = 0.3;
+  for (let i = 0; i < 10; i++) { const t = new THREE.Group(); t.position.set(0, i ? -0.27 : -0.45, i ? 0 : 0.6); parent.add(t);
+    t.add(mesh(cyl(r, r * 0.9, 0.29, 12), skin, [0, -0.135, 0])); t.add(mesh(sph(r * 0.98, 10, 8), skin, [0, 0, 0]));
+    t.add(rx(mesh(new THREE.TorusGeometry(r * 0.95, 0.012, 4, 14), dskin, [0, -0.14, 0], false), Math.PI / 2)); trunk.push(t); parent = t; r *= 0.9; }
+  parent.add(mesh(cyl(r * 1.15, r * 1.05, 0.08, 12), dskin, [0, -0.3, 0]));                  // tip
+  head.add(ell(0.17, 1.3, 0.5, 1, dskin, [0, -0.62, 0.42]));                                   // lower lip
+  // tusks: curved white tubes from the mouth corners, forward and up
+  for (const s of [-1, 1]) { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(s * 0.3, -0.5, 0.45), new THREE.Vector3(s * 0.36, -0.95, 0.75), new THREE.Vector3(s * 0.34, -1.1, 1.2), new THREE.Vector3(s * 0.28, -0.9, 1.55)]);
+    const tg = new THREE.TubeGeometry(c, 16, 0.07, 8, false), pp = tg.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < pp.count; i++) { const u = Math.floor(i / 9) / 16, k = 1 - 0.75 * u, ctr = c.getPoint(Math.min(1, u)), v = new THREE.Vector3().fromBufferAttribute(pp, i).sub(ctr).multiplyScalar(k).add(ctr); pp.setXYZ(i, v.x, v.y, v.z); }
+    tg.computeVertexNormals(); head.add(mesh(tg, tusk)); head.add(mesh(cyl(0.11, 0.1, 0.14, 10), skin, [s * 0.3, -0.48, 0.45])); }
+  // legs: thick pillars, slight knee, flared foot with toenails
+  const legs = [[-0.58, 1.0], [0.58, 1.0], [-0.58, -1.05], [0.58, -1.05]].map(([x, z]) => { const l = new THREE.Group(); l.position.set(x, 1.75, z); g.add(l);
+    l.add(mesh(cyl(0.4, 0.34, 0.95, 14), skin, [0, -0.42, 0])); l.add(mesh(sph(0.34, 12, 8), skin, [0, -0.9, 0.0]));
+    l.add(mesh(cyl(0.33, 0.38, 0.8, 14), skin, [0, -1.33, 0])); l.add(mesh(cyl(0.38, 0.39, 0.06, 14), dskin, [0, -1.72, 0]));
+    for (let k = 0; k < 4; k++) { const a = -0.75 + k * 0.5; l.add(ell(0.075, 1, 0.8, 0.6, nail, [0.34 * Math.sin(a), -1.66, 0.34 * Math.cos(a)], false)); }
+    for (let k = 0; k < 3; k++) l.add(rx(mesh(new THREE.TorusGeometry(0.345, 0.012, 4, 16), dskin, [0, -1.05 - k * 0.08, 0], false), Math.PI / 2)); return l; });
+  const tail = new THREE.Group(); tail.position.set(0, 2.55, -1.95); tail.rotation.x = -0.3; bodyG.add(tail);
+  tail.add(mesh(cyl(0.06, 0.03, 1.0, 6), skin, [0, -0.5, 0])); tail.add(ell(0.07, 1, 2.2, 1, mat("#2a2420", 0.9), [0, -1.05, 0]));
+  g.userData.el = { ears, trunk, legs, head, tail, bodyG };
   return g;
 };
-/** walk = gait phase; curl 0..1 lifts the trunk (negative droops); flap 0..1 opens the ears */
+/** walk = gait phase; curl 0..1 lifts the trunk into a J (negative: hangs limp); flap 0..1 opens the ears */
 export const poseElephant = (g: THREE.Group, walk: number, o: { curl?: number; flap?: number } = {}) => {
-  const U = g.userData.el as { ears: THREE.Group[]; trunk: THREE.Group[]; legs: THREE.Group[]; head: THREE.Group };
-  U.legs.forEach((l, i) => (l.rotation.x = 0.35 * Math.sin(walk + (i === 0 || i === 3 ? 0 : Math.PI))));
-  const curl = o.curl ?? 0.2; U.trunk.forEach((t, i) => (t.rotation.x = i === 0 ? 0.2 - 0.3 * curl : -0.35 * curl + 0.05 * Math.sin(walk * 0.5 + i)));
-  const flap = o.flap ?? 0.5; U.ears.forEach((e, j) => (e.rotation.y = (j ? 1 : -1) * (1.2 - 0.35 * flap) - (j ? 1 : -1) * 1.0));
-  U.head.rotation.x = 0.04 * Math.sin(walk); (U as unknown as { tail: THREE.Group }).tail.rotation.z = 0.25 * Math.sin(walk * 0.7);
+  const U = g.userData.el as { ears: THREE.Group[]; trunk: THREE.Group[]; legs: THREE.Group[]; head: THREE.Group; tail: THREE.Group; bodyG: THREE.Group };
+  U.legs.forEach((l, i) => (l.rotation.x = 0.32 * Math.sin(walk + (i === 0 || i === 3 ? 0 : Math.PI))));
+  U.bodyG.position.y = 0.04 * Math.abs(Math.sin(walk));
+  const curl = o.curl ?? 0.2, n = U.trunk.length;
+  U.trunk.forEach((t, i) => { const u = i / (n - 1);
+    // base angle points the trunk slightly forward; curl bends progressively more toward the tip (negative x = forward/up)
+    t.rotation.x = i === 0 ? -0.15 - 0.5 * Math.max(0, curl) : -(0.05 + 0.32 * Math.max(0, curl) * (0.4 + u)) + 0.06 * Math.min(0, curl) + 0.07 * Math.sin(walk * 0.5 + i * 0.6);
+    t.rotation.z = 0.06 * Math.sin(walk * 0.37 + i * 0.5); });
+  const flap = o.flap ?? 0.5; U.ears.forEach((e, j) => (e.rotation.y = (j ? -1 : 1) * (0.15 + 0.75 * flap)));
+  U.head.rotation.x = 0.05 * Math.sin(walk) - 0.05; U.tail.rotation.z = 0.3 * Math.sin(walk * 0.7);
 };
 
 // ---------------- particles ----------------

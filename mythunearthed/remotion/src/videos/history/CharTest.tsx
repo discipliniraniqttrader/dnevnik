@@ -2,7 +2,7 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { HRShell } from "./HRShell";
-import { HRStage, Cam, PersonOpts, skinTone, side } from "./hrkit";
+import { HRStage, Cam, PersonOpts, skinTone, side, elephant, poseElephant } from "./hrkit";
 
 const CAST: [PersonOpts, string, string, string][] = [
   [{ tunic: "#c22a22", legs: "#c22a22", robe: true, hair: "#4a3020", hat: "laurel", hatCol: "#5a8a2a", sash: "#e8c050", belt: "#e8c050", beard: "#4a3020" }, "stand", "smile", "scroll"],
@@ -27,3 +27,20 @@ class Lineup extends HRStage {
 }
 const make = () => new Lineup();
 export const HRCharTest: React.FC = () => { useCurrentFrame(); return <HRShell make={make} words={[]} fog="#e8dcc0" fogNear={200} fogFar={600} />; };
+
+// elephant check: side, 3/4 front, front, small (30%) and trunk curl variants; frame selects the view
+class Herd extends HRStage {
+  constructor() { super({ skyTop: "#4a8ad8", skyHor: "#e8eef4", sun: [-20, 30, 10], shadow: 30 }); this.groundPlane("#eef2f6", 40); }
+  pose(f: number): Cam {
+    this.reset();
+    for (let i = 0; i < 3; i++) { const g = this.prop("e" + i, () => { const e = elephant({ blanket: ["#5a2a8a", "#a8302a", "#2a5a8a"][i] }); e.scale.setScalar(0.75); return e; });
+      g.position.set(1.7, 0, -6 + i * 6); g.rotation.set(0, 0, 0); poseElephant(g, f * 0.5 + i, { curl: [0.1, 1, -0.6][i], flap: [0.5, 1, 0.2][i] }); }
+    this.finish();
+    const v = f % 5;
+    const views: [number, number, number, number][] = [[0, 9, 0, 1.6], [3, 7, -40, 1.8], [6, 6, -75, 1.8], [0, 30, -10, 2.0], [-6, 7, -20, 1.6]];
+    const [z, d, yaw, y] = views[v];
+    return side(0, 1, { z, y, d, h: 0.4, yaw }, { z, y, d, h: 0.4, yaw })(0);
+  }
+}
+const makeHerd = () => new Herd();
+export const HRElephantTest: React.FC = () => { useCurrentFrame(); return <HRShell make={makeHerd} words={[]} fog="#e8eef4" fogNear={200} fogFar={600} />; };

@@ -130,7 +130,8 @@ const build = (M: Mats, root: THREE.Group) => {
   for (let i = 0; i < 9; i++) { const l = mesh(new THREE.CylinderGeometry(0.2, 0.2, 6, 8), M.wood, [-1.6 + i * 0.4, 0.05, 0]); l.rotation.x = Math.PI / 2; raft.add(l); }
   raft.add(mesh(new THREE.BoxGeometry(3.6, 0.08, 0.3), M.dark, [0, 0.27, 2.4])); raft.add(mesh(new THREE.BoxGeometry(3.6, 0.08, 0.3), M.dark, [0, 0.27, -2.4]));
   const gal = [0, 1].map(() => { const g = galley(M); add(g); return g; });
-  return { rock, whole, halves, cracks, rockMat, pile, logs, flames, fl, raft, gal, water };
+  const pines = [0, 1, 2].map((i) => { const t = add(pineTree(M, 1.0)); t.position.set(2.7 + (i % 2) * 0.6, SY, RZ - 7.0 + i * 1.3); return t; });
+  return { pines, rock, whole, halves, cracks, rockMat, pile, logs, flames, fl, raft, gal, water };
 };
 
 // ---------------- shots ----------------
@@ -146,21 +147,23 @@ const shots: Shot[] = [
   { at: T.mtn, cam: side(T.mtn, T.walk, { z: 4, y: 3.0, d: 15, h: 0.4, yaw: -24 }, { z: 10, y: 7.0, d: 18, h: 0.4, yaw: -16 }) },
   { at: T.walk, cam: side(T.walk, T.slide, { z: 16, y: Hz(16) + 2.2, d: 9.5, h: 0.6, yaw: -16 }, { z: 18, y: Hz(18) + 2.2, d: 8.5, h: 0.6, yaw: -10 }) },
   { at: T.snow, cam: side(T.snow, T.slide, { x: 1.4, z: 18.0, y: Hz(18.0) + 3.0, d: 10.5, h: 0.6, yaw: -22 }, { x: 1.4, z: 18.6, y: Hz(18.6) + 3.0, d: 10, h: 0.6, yaw: -14 }) },
-  { at: T.slide, cam: side(T.slide, T.boulders, { z: 17.5, y: Hz(17.5) - 0.3, d: 15, h: 0.8, yaw: -8 }, { z: 17.5, y: Hz(17.5) - 1.6, d: 15, h: 0.8, yaw: -4 }) },
+  { at: T.slide, cam: side(T.slide, T.boulders, { z: 17.6, y: Hz(17.6) + 0.3, d: 15.5, h: 0.6, yaw: -30 }, { z: 17.6, y: Hz(17.6) + 0.1, d: 15.5, h: 0.6, yaw: -26 }) },
   { at: T.boulders, cam: side(T.boulders, T.climb, { z: 22, y: Hz(22) + 2.6, d: 12, h: 0.6, yaw: -14 }, { z: 22.5, y: Hz(22.5) + 2.6, d: 11, h: 0.6, yaw: -8 }) },
   { at: T.climb, cam: side(T.climb, T.top, { z: 30, y: Hz(30) + 2.4, d: 14, h: 1.0, yaw: -30 }, { z: 36, y: Hz(36) + 2.4, d: 13, h: 1.0, yaw: -24 }) },
   { at: T.top, cam: side(T.top, T.rock, { z: 48, y: SY + 1.6, d: 9.5, h: 0.6, yaw: -18 }, { z: 50, y: SY + 1.8, d: 9.5, h: 0.6, yaw: -10 }) },
   { at: T.rock, cam: side(T.rock, T.smash, { z: 52, y: SY + 2.2, d: 9, h: -0.6, yaw: -10 }, { z: 53, y: SY + 2.6, d: 11, h: -0.8, yaw: -4 }) },
   { at: T.smash, cam: side(T.smash, T.push, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.6, h: 0.3, yaw: -18 }, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.2, h: 0.3, yaw: -10 }) },
-  { at: T.push, cam: side(T.push, T.back, { z: RZ - 3, y: SY + 1.8, d: 9.5, h: 0.4, yaw: -16 }, { z: RZ - 3, y: SY + 1.8, d: 8.5, h: 0.4, yaw: -8 }) },
+  { at: T.push, cam: side(T.push, T.weighs, { z: RZ - 3, y: SY + 1.8, d: 9.5, h: 0.4, yaw: -16 }, { z: RZ - 3, y: SY + 1.8, d: 8.5, h: 0.4, yaw: -8 }) },
+  { at: T.weighs, cam: side(T.weighs, T.back, { x: 0.9, z: RZ - 3.3, y: SY + 1.3, d: 5.2, h: 0.2, yaw: -20 }, { x: 0.9, z: RZ - 3.3, y: SY + 1.3, d: 4.6, h: 0.2, yaw: -12 }) },
   { at: T.back, cam: side(T.back, T.not, { z: 40, y: SY - 0.5, d: 12, h: 2.4, yaw: 22 }, { z: 40, y: SY - 0.5, d: 13, h: 2.6, yaw: 26 }) },
   { at: T.not, cam: side(T.not, T.trees, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 4.2, h: 0.2, yaw: -14 }, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 3.8, h: 0.2, yaw: -8 }) },
-  { at: T.trees, cam: side(T.trees, T.fire, { z: RZ - 2, y: SY + 2.4, d: 12, h: 0.8, yaw: -16 }, { z: RZ - 1, y: SY + 2.4, d: 11, h: 0.8, yaw: -8 }) },
+  { at: T.trees, cam: side(T.trees, T.pile, { x: 1.4, z: RZ - 5.6, y: SY + 1.9, d: 8, h: 0.5, yaw: -22 }, { x: 1.4, z: RZ - 5.2, y: SY + 1.9, d: 7, h: 0.5, yaw: -14 }) },
+  { at: T.pile, cam: side(T.pile, T.fire, { z: RZ - 2, y: SY + 2.4, d: 12, h: 0.8, yaw: -16 }, { z: RZ - 1, y: SY + 2.4, d: 11, h: 0.8, yaw: -8 }) },
   { at: T.fire, cam: side(T.fire, T.fire + 55, { z: RZ, y: SY + 2.6, d: 12, h: 0.4, yaw: -10 }, { z: RZ, y: SY + 3.0, d: 13.5, h: 0.4, yaw: -4 }) },
   { at: T.fire + 55, cam: side(T.fire + 55, T.wine, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 6, h: 0.3, yaw: -24 }, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 5.4, h: 0.3, yaw: -16 }) },
   { at: T.wine, cam: side(T.wine, T.cracks, { z: RZ - 1.5, y: SY + 2.2, d: 10, h: 0.4, yaw: -14 }, { z: RZ - 1.5, y: SY + 2.2, d: 9, h: 0.4, yaw: -8 }) },
   { at: T.cracks, cam: side(T.cracks, T.hack, { z: RZ, y: SY + 2.4, d: 8, h: 0.2, yaw: -6 }, { z: RZ, y: SY + 2.4, d: 7, h: 0.2, yaw: -2 }) },
-  { at: T.hack, cam: side(T.hack, T.walkin, { z: RZ - 1, y: SY + 2.0, d: 10, h: 0.5, yaw: -14 }, { z: RZ - 1, y: SY + 2.0, d: 9.5, h: 0.5, yaw: -8 }) },
+  { at: T.hack, cam: side(T.hack, T.walkin, { x: 1.2, z: RZ - 4.5, y: SY + 2.2, d: 12, h: 0.6, yaw: -38 }, { x: 1.2, z: RZ - 4.5, y: SY + 2.2, d: 11, h: 0.6, yaw: -32 }) },
   { at: T.walkin, cam: side(T.walkin, T.died, { z: RZ + 1, y: SY + 1.6, d: 11, h: 0.6, yaw: -16 }, { z: RZ + 7, y: SY + 1.0, d: 11, h: 0.6, yaw: -10 }) },
   { at: T.died, cam: side(T.died, T.matter, { z: 30, y: Hz(30) + 1.6, d: 10, h: 0.8, yaw: -12 }, { z: 30, y: Hz(30) + 1.6, d: 9, h: 0.8, yaw: -6 }) },
   { at: T.matter, cam: side(T.matter, T.end, { z: 88, y: Hz(88) + 1.6, d: 11, h: 0.6, yaw: -14 }, { z: 89, y: Hz(89) + 1.8, d: 12.5, h: 0.8, yaw: -20 }) },
@@ -264,6 +267,7 @@ export class HannibalStage extends HRStage {
     H.halves[1].position.set(1.2 * split, 0, 2.2 * split); H.halves[1].rotation.x = 0.3 * split;
     H.rock.visible = true; const broken = f >= T.hack + 8; H.whole.visible = !broken; H.halves.forEach((h) => (h.visible = broken));
     // logs + fire
+    H.pines.forEach((t, i) => { const fall = E(f, T.trees + 14 + i * 9, T.trees + 26 + i * 9); t.visible = f < T.pile + 6 * i + 10; t.rotation.set(0, 0, 1.5 * fall * fall); t.position.y = SY + 0.2 * fall; });
     const nLogs = f < T.pile ? 0 : Math.min(H.logs.length, Math.floor((f - T.pile) / 2.5));
     H.pile.visible = f >= T.pile && f < T.walkin;
     H.logs.forEach((l, i) => { l.visible = i < nLogs && f < T.pour + 30; });
@@ -277,7 +281,7 @@ export class HannibalStage extends HRStage {
       if (f >= T.pour && f < T.cracks + 20) this.puffs.column(f, { at: [1.4, SY + 2.0, RZ], t0: T.pour, t1: T.pour + 60, k: 50, life: 40, rise: 6, spread: 3.4, size: [0.8, 2.6], col: "#ffffff", op: 0.85 });
       if (f >= T.cracks && f < T.cracks + 14) this.impact(f, "crack", T.cracks + 2, [0.2, SY + 2.0, RZ], "#ffffff", 1.6);
       // Hannibal's elephant: arrives, faces the rock
-      const elZ = f < T.rock ? lerp(RZ - 12, RZ - 6.5, E(f, T.top, T.rock)) : RZ - 6.5;
+      const elZ = f < T.rock ? lerp(RZ - 12, RZ - 6.5, E(f, T.top, T.rock)) : f >= T.back && f < T.fire ? RZ - 10.5 : RZ - 6.5;
       this.ele("0", 1.7, elZ, SY, f < T.rock ? f * 0.16 : 0, { rider: true, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2, flap: 0.5 + 0.5 * Math.sin(f * 0.2),
         face: f >= T.not && f < T.trees ? "frown" : f >= T.rock && f < T.trees ? "o" : "grin", riderPose: f >= T.not && f < T.trees ? "point" : "sit", armR: f >= T.not && f < T.trees ? -1.5 : undefined });
       for (let i = 1; i < 3; i++) this.ele("" + i, 1.9, RZ - 6.5 - i * 5.0, null, 0, { curl: 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.15 + i), pitch: RZ - 6.5 - i * 5 < SUM0 ? -Math.atan(SY / (SUM0 - P0)) : 0 });
@@ -291,9 +295,13 @@ export class HannibalStage extends HRStage {
       } else if (f < T.back) {                              // push it: nothing moves
         const tired = f >= T.weighs;
         for (let i = 0; i < 5; i++) sw(i, [0.4 + (i % 3) * 0.8, SY, RZ - 2.5 - (tired ? 0.8 : 0)], tired ? "sit" : "carry", { face: tired ? "frown" : "frown", pitch: tired ? 0 : 0.45, armR: tired ? undefined : -1.6, armL: tired ? undefined : -1.6 }, tired ? R : 0);
-      } else if (f < T.wine) {                              // cut trees, pile them, fire
-        for (let i = 0; i < 4; i++) { const k = ((f - T.trees) * 0.04 + i * 0.25) % 1, z = lerp(RZ - 12, RZ - 3.4, k);
-          if (f < T.fire) sw(i, [0.6 + (i % 2) * 1.6, Hz(z), z], "carry", { held: "log", face: "grin" });
+      } else if (f < T.pile) {                              // cut down trees: axes at the pines beside the rock
+        for (let i = 0; i < 3; i++) { const ph = (f + i * 4) % 10 < 5; sw(i, [1.7 + (i % 2) * 0.5, SY, RZ - 7.2 + i * 1.3], ph ? "dig" : "point", { held: "axe", face: "grin", armR: ph ? undefined : -2.5 }, Math.PI / 2 + 0.2);
+          if ((f + i * 4) % 10 === 0) this.impact(f, "ax" + i + Math.floor(f / 10), f, [2.5, SY + 0.8, RZ - 7.2 + i * 1.3], "#e8c890", 0.5); }
+        sw(3, [0.4, SY, RZ - 5.0], "point", { face: "grin", armR: -1.6 }, Math.PI / 2);
+      } else if (f < T.wine) {                              // pile them, fire
+        for (let i = 0; i < 4; i++) { const k = ((f - T.pile) * 0.04 + i * 0.25) % 1, z = lerp(RZ - 7.5, RZ - 3.4, k);
+          if (f < T.fire) sw(i, [0.6 + (i % 2) * 1.0, Hz(z), z], "carry", { held: "log", face: "grin" });
           else sw(i, [0.3 + (i % 2) * 2.4, SY, RZ - 4.6 - (i % 2) * 0.6], i % 2 ? "cheer" : "point", { face: "grin", held: i % 2 ? "torch" : "none" }, 0); }
       } else if (f < T.hack) {                              // the wine: buckets poured on the glowing rock; then cracks
         for (let i = 0; i < 4; i++) { const pour = f >= T.pour - 6 + i * 4;
