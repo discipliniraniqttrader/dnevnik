@@ -33,7 +33,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
       r.setPixelRatio(1); r.setSize(width, height, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
       r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
       const s = make(); if (fog) s.scene.fog = new THREE.Fog(fog, fogNear, fogFar);
-      st.current = { r, s, cam: new THREE.PerspectiveCamera(36, width / height, 0.05, 3000) };
+      st.current = { r, s, cam: new THREE.PerspectiveCamera(36, width / height, 0.3, 3000) };
       setReady(true);
     });
     return () => { live = false; st.current?.r.dispose(); st.current = null; };
