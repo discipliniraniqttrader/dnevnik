@@ -1,0 +1,458 @@
+# Fragments of src/videos/history/hannibalrock.ts recovered from the agent transcript (the rest was lost with the container).
+# Each block: the command that printed it, then its output. Then the edit commands applied afterwards, in order.
+
+===== te3fe1 COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+def R(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+R('''{ z: 16.5, y: Hz(16.5) + 1.0, d: 9.5, h: 0.6, yaw: -12 }, { z: 16.5, y: Hz(16.5) + 0.2, d: 9.5, h: 0.6, yaw: -6 }''','''{ z: 15, y: Hz(15) + 0.6, d: 11, h: 0.6, yaw: -12 }, { z: 14.5, y: Hz(14.5) - 0.4, d: 11, h: 0.6, yaw: -6 }''')
+R('''fall = slipping && i === 0 ? E(f, T.slide + 4, T.slide + 26) : 0;''','''fall = slipping && i === 0 ? E(f, T.slide + 12, T.slide + 44) : 0;''')
+R('''Hz(sz) - 4.5 * fall * fall''','''Hz(sz) - 3.2 * fall * fall''')
+R('''if (f >= T.slide + 26 && f < T.boulders) this.puffs.column(f, { at: [-0.8, Hz(lead - 2.6) - 4.5, lead - 2.6], t0: T.slide + 26,''','''if (f >= T.slide + 40 && f < T.boulders) this.puffs.column(f, { at: [-0.8, Hz(lead - 2.6) - 3.2, lead - 2.6], t0: T.slide + 40,''')
+open(p,'w').write(s)
+EOF
+cd /home/user/zenit/remotion && SP=/tmp/claude-0/-home-user/eedaa03d-df1f-5822-956b-8a536b48392c/scratchpad && F=610,640,670 && COMP=HistoryHannibalShort timeout 900 node scripts/stills.mjs $SP/hn/d_ $F 0.3 2>&1 | grep -v "^still" | tail -3; cd $SP && python3 sheetf.py hn d_ hn/d.jpg $F 3
+===== te3fe1 OUTPUT =====
+(Bash completed with no output)
+
+===== NauUGU COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+a='''{ z: 15, y: Hz(15) + 0.6, d: 11, h: 0.6, yaw: -12 }, { z: 14.5, y: Hz(14.5) - 0.4, d: 11, h: 0.6, yaw: -6 }'''
+assert s.count(a)==1
+s=s.replace(a,'''{ z: 17.5, y: Hz(17.5) - 0.3, d: 15, h: 0.8, yaw: -8 }, { z: 17.5, y: Hz(17.5) - 1.6, d: 15, h: 0.8, yaw: -4 }''')
+open(p,'w').write(s)
+EOF
+cd /home/user/zenit/remotion && SP=/tmp/claude-0/-home-user/eedaa03d-df1f-5822-956b-8a536b48392c/scratchpad && F=600,630,660,690 && COMP=HistoryHannibalShort timeout 900 node scripts/stills.mjs $SP/hn/e_ $F 0.3 2>&1 | grep -v "^still" | tail -3; cd $SP && python3 sheetf.py hn e_ hn/e.jpg $F 4
+===== NauUGU OUTPUT =====
+(Bash completed with no output)
+
+===== hAApgT COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && sed -n 1,40p hannibalrock.ts; grep -n "shots: Shot\[\]" -A40 hannibalrock.ts | head -45; cat HistoryHannibalShort.tsx
+===== hAApgT OUTPUT =====
+// History Reloaded v3, "Hannibal's rock" (the Alps, 218 BC). Formula: question hook -> absurd fails -> real fix -> twist.
+// One world along z (cut plane x = 0, camera on -x): the sea set (z ~ -80), the coast set (z ~ -140), and the Alpine path:
+// flat foot (z < 6), a ledge climbing to the summit plateau (z 46..66, y 10) where the giant rock sits, then down into Italy.
+// Hannibal (purple tunic, gold cape, white crest, riding the lead elephant) is the recognisable hero.
+import * as THREE from "three";
+import words from "../../../data/hr_hannibal_rock_words.json";
+import { noiseTex, soilTex, woodTex, block } from "./hrworld";
+import { HRStage, E, hump, cl, lerp, mesh, std, glow, side, shotAt, clock, flick, elephant, poseElephant, Shot, Cam, V3, Word, PersonOpts, skinTone } from "./hrkit";
+
+export const HNW = words.words as Word[];
+export const HN_FRAMES = Math.ceil(words.duration * 30);
+const { S, SW } = clock(HNW);
+export const T = {
+  bc: S(1) - 4, invade: S(2) - 4, sail: S(3) - 4, navy: S(4) - 4, coast: S(5) - 4, army: S(6) - 4, mtn: S(7) - 4, walk: S(8) - 4, snow: S(9) - 4,
+  slide: S(10) - 4, boulders: S(11) - 4, climb: S(12) - 4, top: S(13) - 4, rock: S(14) - 4, smash: S(15) - 4, bounce: S(16) - 4, push: S(17) - 4,
+  weighs: S(18) - 4, back: S(19) - 4, not: S(20) - 4, trees: S(21) - 4, pile: SW(21, "pile") - 2, fire: SW(21, "fire") - 2, wine: S(22) - 4,
+  pour: SW(22, "pour") - 2, cracks: S(23) - 4, hack: S(24) - 4, walkin: S(25) - 4, died: S(26) - 4, matter: S(27) - 4, italy: S(28) - 4, end: HN_FRAMES,
+};
+
+// ---------------- cast ----------------
+const HAN: PersonOpts = { tunic: "#5a2a8a", legs: "#5a2a8a", cape: "#e0a820", hat: "roman", hatCol: "#f4f0e8", beard: "#1a120c", skin: skinTone(2), sash: "#e0a820", belt: "#e0a820", shield: undefined };
+const SOL = (i: number): PersonOpts => ({ tunic: ["#b08a5a", "#8a7a4a", "#a0603a"][i % 3], legs: "#5a4a3a", skin: skinTone(1 + (i % 3)), hair: "#1a1410", beard: i % 2 ? "#2a1e16" : undefined, hat: i % 3 === 1 ? "headband" : "none", hatCol: "#e0a820", belt: "#4a3a2a", shield: i % 2 ? "#b8862a" : undefined });
+const GAUL = (i: number): PersonOpts => ({ tunic: ["#3a6a9a", "#4a7a3a"][i % 2], legs: "#6a5a3a", skin: skinTone(i), hair: "#c8862a", beard: "#a86a2a", hat: "hood", hatCol: "#5a4a3a", belt: "#3a2a1a" });
+const ROMAN = (i: number): PersonOpts => ({ tunic: "#b8241c", legs: "#5a3a2a", hat: "roman", hatCol: "#c8241c", shield: "#b8241c", skin: skinTone(i % 3), beard: i % 3 === 2 ? "#2a1e16" : undefined, belt: "#3a2a1a" });
+const FACE = -Math.PI / 2, R = Math.PI;
+
+// ---------------- the Alpine profile ----------------
+const P0 = 6, SUM0 = 46, SUM1 = 66, SY = 10, RZ = 55, EL = 0.75;
+/** screen-space reaction stamps */
+export const hnStamps = () => [
+  { a: 0, b: T.bc - 2, text: "x37", col: "#ffd84a" },
+  { a: T.navy + 36, b: T.coast - 2, text: "X", col: "#ff3a2a" },
+  { a: T.army + 14, b: T.mtn - 2, text: "X", col: "#ff3a2a" },
+  { a: T.slide + 10, b: T.boulders - 2, text: "WHOOPS", col: "#9ad8ff" },
+  { a: T.boulders + 20, b: T.climb - 2, text: "DUCK!", col: "#ffd84a" },
+  { a: T.bounce + 2, b: T.push - 2, text: "CLANG!", col: "#ffffff" },
+  { a: T.weighs + 6, b: T.back - 2, text: "X", col: "#ff3a2a" },
+  { a: T.not + 4, b: T.trees - 2, text: "NO WAY", col: "#ff5a2a" },
+  { a: T.pour + 10, b: T.cracks - 2, text: "TSSSS", col: "#ffffff" },
+  { a: T.cracks + 4, b: T.hack, text: "CRACK!", col: "#ffd84a" },
+119:const shots: Shot[] = [
+120-  { at: 0, cam: side(0, T.bc, { z: -3, y: 2.4, d: 14, h: 0.8, yaw: -22 }, { z: -1, y: 2.6, d: 12, h: 0.8, yaw: -14 }) },
+121-  { at: T.bc, cam: side(T.bc, T.sail, { x: 1.6, z: 1.2 + T.bc * 0.035, y: 2.9, d: 7, h: 0.4, yaw: -18 }, { x: 1.6, z: 1.6 + T.sail * 0.035, y: 2.9, d: 6, h: 0.3, yaw: -10 }) },
+122-  { at: T.sail, cam: side(T.sail, T.navy, { z: SEA, y: 1.8, d: 9, h: 0.6, yaw: -16 }, { z: SEA, y: 1.8, d: 8, h: 0.6, yaw: -8 }) },
+123-  { at: T.navy, cam: side(T.navy, T.coast, { z: SEA + 3, y: 2.2, d: 13, h: 0.8, yaw: -12 }, { z: SEA + 2, y: 2.0, d: 12, h: 0.7, yaw: -6 }) },
+124-  { at: T.coast, cam: side(T.coast, T.army, { z: CST - 3.5, y: 1.9, d: 9, h: 0.5, yaw: -14 }, { z: CST - 2, y: 1.9, d: 8.5, h: 0.5, yaw: -8 }) },
+125-  { at: T.army, cam: side(T.army, T.mtn, { z: CST + 2, y: 1.8, d: 10, h: 0.5, yaw: -10 }, { z: CST + 2, y: 1.8, d: 9, h: 0.5, yaw: -4 }) },
+126-  { at: T.mtn, cam: side(T.mtn, T.walk, { z: 4, y: 3.0, d: 15, h: 0.4, yaw: -24 }, { z: 10, y: 7.0, d: 18, h: 0.4, yaw: -16 }) },
+127-  { at: T.walk, cam: side(T.walk, T.slide, { z: 16, y: Hz(16) + 2.2, d: 9.5, h: 0.6, yaw: -16 }, { z: 18, y: Hz(18) + 2.2, d: 8.5, h: 0.6, yaw: -10 }) },
+128-  { at: T.slide, cam: side(T.slide, T.boulders, { z: 17.5, y: Hz(17.5) - 0.3, d: 15, h: 0.8, yaw: -8 }, { z: 17.5, y: Hz(17.5) - 1.6, d: 15, h: 0.8, yaw: -4 }) },
+129-  { at: T.boulders, cam: side(T.boulders, T.climb, { z: 22, y: Hz(22) + 2.6, d: 12, h: 0.6, yaw: -14 }, { z: 22.5, y: Hz(22.5) + 2.6, d: 11, h: 0.6, yaw: -8 }) },
+130-  { at: T.climb, cam: side(T.climb, T.top, { z: 30, y: Hz(30) + 2.4, d: 14, h: 1.0, yaw: -30 }, { z: 36, y: Hz(36) + 2.4, d: 13, h: 1.0, yaw: -24 }) },
+131-  { at: T.top, cam: side(T.top, T.rock, { z: 48, y: SY + 1.6, d: 9.5, h: 0.6, yaw: -18 }, { z: 50, y: SY + 1.8, d: 9.5, h: 0.6, yaw: -10 }) },
+132-  { at: T.rock, cam: side(T.rock, T.smash, { z: 52, y: SY + 2.2, d: 9, h: -0.6, yaw: -10 }, { z: 53, y: SY + 2.6, d: 11, h: -0.8, yaw: -4 }) },
+133-  { at: T.smash, cam: side(T.smash, T.push, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.6, h: 0.3, yaw: -18 }, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.2, h: 0.3, yaw: -10 }) },
+134-  { at: T.push, cam: side(T.push, T.back, { z: RZ - 3, y: SY + 1.8, d: 9.5, h: 0.4, yaw: -16 }, { z: RZ - 3, y: SY + 1.8, d: 8.5, h: 0.4, yaw: -8 }) },
+135-  { at: T.back, cam: side(T.back, T.not, { z: 40, y: SY - 0.5, d: 12, h: 2.4, yaw: 22 }, { z: 40, y: SY - 0.5, d: 13, h: 2.6, yaw: 26 }) },
+136-  { at: T.not, cam: side(T.not, T.trees, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 4.2, h: 0.2, yaw: -14 }, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 3.8, h: 0.2, yaw: -8 }) },
+137-  { at: T.trees, cam: side(T.trees, T.fire, { z: RZ - 2, y: SY + 2.4, d: 12, h: 0.8, yaw: -16 }, { z: RZ - 1, y: SY + 2.4, d: 11, h: 0.8, yaw: -8 }) },
+138-  { at: T.fire, cam: side(T.fire, T.wine, { z: RZ, y: SY + 2.6, d: 12, h: 0.4, yaw: -10 }, { z: RZ, y: SY + 3.0, d: 13.5, h: 0.4, yaw: -4 }) },
+139-  { at: T.wine, cam: side(T.wine, T.cracks, { z: RZ - 1.5, y: SY + 2.2, d: 10, h: 0.4, yaw: -14 }, { z: RZ - 1.5, y: SY + 2.2, d: 9, h: 0.4, yaw: -8 }) },
+140-  { at: T.cracks, cam: side(T.cracks, T.hack, { z: RZ, y: SY + 2.4, d: 8, h: 0.2, yaw: -6 }, { z: RZ, y: SY + 2.4, d: 7, h: 0.2, yaw: -2 }) },
+141-  { at: T.hack, cam: side(T.hack, T.walkin, { z: RZ - 1, y: SY + 2.0, d: 10, h: 0.5, yaw: -14 }, { z: RZ - 1, y: SY + 2.0, d: 9.5, h: 0.5, yaw: -8 }) },
+142-  { at: T.walkin, cam: side(T.walkin, T.died, { z: RZ + 1, y: SY + 1.6, d: 11, h: 0.6, yaw: -16 }, { z: RZ + 7, y: SY + 1.0, d: 11, h: 0.6, yaw: -10 }) },
+143-  { at: T.died, cam: side(T.died, T.matter, { z: 30, y: Hz(30) + 1.6, d: 10, h: 0.8, yaw: -12 }, { z: 30, y: Hz(30) + 1.6, d: 9, h: 0.8, yaw: -6 }) },
+144-  { at: T.matter, cam: side(T.matter, T.end, { z: 88, y: Hz(88) + 2.2, d: 9, h: 0.6, yaw: -14 }, { z: 90, y: Hz(90) + 2.6, d: 11, h: 0.8, yaw: -20 }) },
+145-];
+146-export const HN_CUTS = () => shots.map((s) => s.at);
+147-
+148-type Pose = "walk" | "stand" | "cheer" | "shock" | "point" | "sit" | "carry" | "kneel" | "stir" | "dig" | "climb";
+149-type FaceK = "calm" | "o" | "smile" | "frown" | "grin";
+150-
+151-// ---------------- the stage ----------------
+152-export class HannibalStage extends HRStage {
+153-  M = makeMats(); H: ReturnType<typeof build>; sunOff: V3 = [-30, 46, -18];
+154-  constructor() {
+155-    super({ skyTop: "#3a7ad0", skyHor: "#e8eef4", sun: [-30, 46, -18], shadow: 34 });
+156-    this.H = build(this.M, this.root); this.groundPlane("#8aa060", 40, -8.6);
+157-  }
+158-  /** an elephant on the path (or on a given floor height), with optional Hannibal riding it */
+159-  ele(key: string, x: number, z: number, y: number | null, walk: number, o: { ry?: number; curl?: number; flap?: number; pitch?: number; rider?: boolean; face?: FaceK; armR?: number; riderPose?: Pose } = {}) {
+// History Reloaded v3 composition "Hannibal's rock": the Alps cross-section (hannibalrock.ts) in the shared HR shell.
+import React from "react";
+import { useCurrentFrame } from "remotion";
+import { HRShell, TopTag, Stamps } from "./HRShell";
+import { HannibalStage, HNW, HN_FRAMES, T, hnStamps } from "./hannibalrock";
+
+export const HR_HANNIBAL_TOTAL = HN_FRAMES;
+const make = () => new HannibalStage();
+const STAMPS = hnStamps();
+export const HistoryHannibalShort: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <HRShell make={make} words={HNW} fog="#e4eaf0" fogNear={120} fogFar={700}>
+      <TopTag f={f} a={0} b={T.bc} text="ELEPHANTS OVER THE ALPS?" col="#ffd84a" size={84} />
+      <TopTag f={f} a={T.bc} b={T.sail} text="218 BC" />
+      <TopTag f={f} a={T.invade + 6} b={T.sail} text="HANNIBAL" col="#ffc94a" size={96} stamp />
+      <TopTag f={f} a={T.italy} b={T.end} text="ITALY" col="#9ad04a" size={96} stamp />
+      <Stamps f={f} list={STAMPS} />
+    </HRShell>
+  );
+};
+
+===== yxHWXt COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && grep -n "T\.\(died\|matter\|italy\|bc\|coast\|army\|mtn\|climb\|top\|back\|not\)\b" hannibalrock.ts | grep -v "^1[23][0-9]:\|^14[0-5]:" ; sed -n 40,46p hannibalrock.ts; grep -n "pose(f: number)" -A6 hannibalrock.ts
+===== yxHWXt OUTPUT =====
+31:  { a: 0, b: T.bc - 2, text: "x37", col: "#ffd84a" },
+32:  { a: T.navy + 36, b: T.coast - 2, text: "X", col: "#ff3a2a" },
+33:  { a: T.army + 14, b: T.mtn - 2, text: "X", col: "#ff3a2a" },
+35:  { a: T.boulders + 20, b: T.climb - 2, text: "DUCK!", col: "#ffd84a" },
+37:  { a: T.weighs + 6, b: T.back - 2, text: "X", col: "#ff3a2a" },
+38:  { a: T.not + 4, b: T.trees - 2, text: "NO WAY", col: "#ff5a2a" },
+41:  { a: T.italy + 6, b: T.end, text: "TOO LATE, ROME", col: "#ffd84a" },
+174:    const winter = f >= T.died && f < T.matter;
+184:        this.ele("" + i, x, z, 0, f * 0.18 + i, { rider: i === 0, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
+187:      if (f >= T.bc && f < T.bc + 30) this.glowP.column(f, { at: [1.7, 3.0, 3.6 + f * 0.035], t0: T.bc, t1: T.bc + 24, k: 8, life: 12, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#ffffff", op: 0.6 });
+191:    if (f >= T.sail && f < T.coast) {
+203:    if (f >= T.coast && f < T.mtn) {
+204:      const z0 = CST - 3.5, z = z0 + (f - T.coast) * 0.05, stop = f >= T.army + 10, zs = stop ? z0 + (T.army + 10 - T.coast) * 0.05 : z;
+207:      const up = E(f, T.army, T.army + 12);
+211:    if (f >= T.mtn && f < T.top) {
+212:      const lead = f < T.walk ? 6 + (f - T.mtn) * 0.05 : f < T.climb ? 16 + (f - T.walk) * 0.03 : 28 + (f - T.climb) * 0.09;
+216:        this.ele("" + i, 1.7, z, null, slipping ? 0 : f * 0.16 + i, { rider: i === 0, ry: 0, pitch: -Math.atan(SY / (SUM0 - P0)) * (z > P0 ? 1 : 0) + (slip ? 0.15 : 0), curl: slip ? 1 : 0.1, flap: slip ? 1 : 0.5, face: f >= T.boulders && f < T.climb ? "o" : "grin" });
+218:          act("s" + i, SOL(i), [0.8 - 1.6 * fall, Hz(sz) - 3.2 * fall * fall, sz], 0, fall > 0 ? "shock" : f >= T.boulders && f < T.climb ? "shock" : "walk", f * 0.3 + i, { face: fall > 0 || (f >= T.boulders && f < T.climb) ? "o" : "calm", pitch: fall * 2.2, held: i === 2 ? "spear" : "none" }); }
+224:      if (f >= T.boulders && f < T.climb) {
+236:    const atRock = f >= T.top && f < T.walkin;
+258:      this.ele("0", 1.7, elZ, SY, f < T.rock ? f * 0.16 : 0, { rider: true, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2, flap: 0.5 + 0.5 * Math.sin(f * 0.2),
+259:        face: f >= T.not && f < T.trees ? "frown" : f >= T.rock && f < T.trees ? "o" : "grin", riderPose: f >= T.not && f < T.trees ? "point" : "sit", armR: f >= T.not && f < T.trees ? -1.5 : undefined });
+269:      } else if (f < T.back) {                     // push it: nothing moves
+285:    if (f >= T.walkin && f < T.died) {
+291:      this.puffs.column(f, { at: [0.5, Hz(30) + 5, 30], t0: T.died - 30, k: 60, life: 30, rise: -5, spread: 14, size: [0.08, 0.08], col: "#ffffff", op: 0.9, drift: [0, 0, -2] });
+296:    if (f >= T.matter) {
+297:      this.ele("0", 1.7, 86 + (f - T.matter) * 0.04, null, f * 0.16, { rider: true, pitch: Math.atan(0.36), curl: f >= T.italy ? 1 : 0.4, flap: 1, face: "grin", riderPose: f >= T.italy ? "cheer" : "sit" });
+299:      const run = E(f, T.italy, T.italy + 40);
+  { a: T.cracks + 4, b: T.hack, text: "CRACK!", col: "#ffd84a" },
+  { a: T.italy + 6, b: T.end, text: "TOO LATE, ROME", col: "#ffd84a" },
+];
+/** height of the path at z */
+export const Hz = (z: number) => (z < P0 ? 0 : z < SUM0 ? ((z - P0) / (SUM0 - P0)) * SY : z < SUM1 ? SY : Math.max(0, SY - (z - SUM1) * 0.36));
+const wallH = (z: number) => (z < P0 - 2 ? 0 : z < SUM0 - 4 ? 7 + 1.5 * Math.sin(z * 0.7) + Math.sin(z * 1.9) * 0.6 : z < SUM1 ? 2.2 + 0.6 * Math.sin(z) : 0.6);
+const SEA = -82, CST = -140;
+168:  pose(f: number): Cam {
+169-    this.reset();
+170-    const H = this.H, M = this.M, act = this.act.bind(this);
+171-    const sh = shotAt(shots, f), cam = shots[sh].cam(f), c0 = shots[sh].cam(shots[sh].at);
+172-    // the sun's shadow box follows the shot (fixed within a shot: no shimmer)
+173-    this.sun.target.position.set(...c0.look); this.sun.position.set(c0.look[0] + this.sunOff[0], c0.look[1] + this.sunOff[1], c0.look[2] + this.sunOff[2]);
+174-    const winter = f >= T.died && f < T.matter;
+
+===== cHGRo9 COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && sed -n 176,190p hannibalrock.ts; sed -n 207,232p hannibalrock.ts; sed -n 280,305p hannibalrock.ts
+===== cHGRo9 OUTPUT =====
+    const lapN = f >= T.hack + 6 && f < T.walkin - 4 ? 0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * cl((f - T.hack - 6) / (T.walkin - T.hack - 10))) : 0;
+    this.hemi.intensity = this.base.hemi * (winter ? 0.8 : 1) * (1 - 0.6 * lapN); this.sun.intensity = this.base.sun * (winter ? 0.35 : 1) * (1 - 0.85 * lapN);
+    if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(new THREE.Color("#0a1430"), lapN); this.skyMat.uniforms.hor.value.lerp(new THREE.Color("#2a2a4a"), lapN); }
+
+    // ---- hook + 218 BC: a line of elephants at the foot of the Alps, Hannibal on the first ----
+    if (f < T.sail) {
+      for (let i = 0; i < 7; i++) {
+        const z = 2.2 - i * 4.4 + f * 0.035, x = 1.7 + 0.15 * Math.sin(i * 2);
+        this.ele("" + i, x, z, 0, f * 0.18 + i, { rider: i === 0, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
+        if (i < 6) act("s" + i, SOL(i), [0.7, 0, z - 2.2], 0, "walk", f * 0.3 + i, { held: i % 2 ? "spear" : "none", face: "calm" });
+      }
+      if (f >= T.bc && f < T.bc + 30) this.glowP.column(f, { at: [1.7, 3.0, 3.6 + f * 0.035], t0: T.bc, t1: T.bc + 24, k: 8, life: 12, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#ffffff", op: 0.6 });
+    }
+    H.gal.forEach((g) => (g.visible = false));
+    // ---- fail 1: the raft at sea, rammed by the Roman navy ----
+      const up = E(f, T.army, T.army + 12);
+      for (let i = 0; i < 12; i++) act("rc" + i, ROMAN(i), [3.0 + Math.floor(i / 6) * 1.0, 0.05 - 2.2 * (1 - up) + 0.4 * Math.floor(i / 6), CST - 1.2 + (i % 6) * 0.9], FACE + 0.3, up > 0.9 ? "point" : "stand", f * 0.3 + i, { held: "spear", face: "grin", armR: up > 0.9 && i % 2 ? -1.4 : undefined });
+    }
+    // ---- the mountains: the train starts up the path ----
+    if (f >= T.mtn && f < T.top) {
+      const lead = f < T.walk ? 6 + (f - T.mtn) * 0.05 : f < T.climb ? 16 + (f - T.walk) * 0.03 : 28 + (f - T.climb) * 0.09;
+      const slipping = f >= T.slide && f < T.boulders;
+      for (let i = 0; i < 4; i++) {
+        let z = lead - i * 5.2; const slip = slipping && i === 1 ? 2.2 * E(f, T.slide + 10, T.slide + 30) : 0; z -= slip;
+        this.ele("" + i, 1.7, z, null, slipping ? 0 : f * 0.16 + i, { rider: i === 0, ry: 0, pitch: -Math.atan(SY / (SUM0 - P0)) * (z > P0 ? 1 : 0) + (slip ? 0.15 : 0), curl: slip ? 1 : 0.1, flap: slip ? 1 : 0.5, face: f >= T.boulders && f < T.climb ? "o" : "grin" });
+        if (i < 3) { const sz = z - 2.6, fall = slipping && i === 0 ? E(f, T.slide + 12, T.slide + 44) : 0;
+          act("s" + i, SOL(i), [0.8 - 1.6 * fall, Hz(sz) - 3.2 * fall * fall, sz], 0, fall > 0 ? "shock" : f >= T.boulders && f < T.climb ? "shock" : "walk", f * 0.3 + i, { face: fall > 0 || (f >= T.boulders && f < T.climb) ? "o" : "calm", pitch: fall * 2.2, held: i === 2 ? "spear" : "none" }); }
+      }
+      // snow + wind
+      if (f >= T.walk) this.puffs.column(f, { at: [0.5, Hz(lead) + 5, lead - 4], t0: T.walk, k: 50, life: 30, rise: -5, spread: 12, size: [0.08, 0.08], col: "#ffffff", op: 0.9, drift: [0, 0, -3] });
+      if (f >= T.slide + 40 && f < T.boulders) this.puffs.column(f, { at: [-0.8, Hz(lead - 2.6) - 3.2, lead - 2.6], t0: T.slide + 40, k: 14, life: 16, rise: 1.2, spread: 1.2, size: [0.3, 0.8], col: "#ffffff", op: 0.9 });
+      // Gauls roll boulders from the cliff top
+      if (f >= T.boulders && f < T.climb) {
+        for (let i = 0; i < 3; i++) { const z = 23 + i * 3, y = Hz(z) + wallH(z); act("g" + i, GAUL(i), [4.6, y, z], FACE, f < T.boulders + 10 + i * 8 ? "carry" : "cheer", f * 0.4 + i, { face: "grin" }); }
+        for (let i = 0; i < 3; i++) {
+          const t0 = T.boulders + 10 + i * 8, k = cl((f - t0) / 22); if (f < t0) continue;
+          const b = this.prop("bld" + i, () => mesh(new THREE.DodecahedronGeometry(0.55, 0), M.rock2)); const z = 23 + i * 3 - 1.2 * k;
+          const x = lerp(4.2, -1.5, k), y = k < 0.55 ? lerp(Hz(z) + wallH(z), Hz(z) + 0.55, (k / 0.55) ** 2) : Hz(z) + 0.55 - 6 * ((k - 0.55) / 0.45) ** 2 * (x < 0 ? 1 : 0);
+          b.position.set(x, y, z); b.rotation.set(f * 0.3, 0, f * 0.4 + i);
+          if (k > 0.5 && k < 0.6) this.puffs.column(f, { at: [1.6, Hz(z) + 0.3, z], t0: t0 + 10, t1: t0 + 14, k: 10, life: 14, rise: 0.8, spread: 1.4, size: [0.3, 0.8], col: "#e8e8f0", op: 0.8, seed: i });
+        }
+        for (let i = 0; i < 4; i++) { const ph = (f + i * 5) % 14 < 7; sw(i, [0.5 + (i % 2) * 1.1, SY, RZ - 2.8 - Math.floor(i / 2) * 0.5], ph ? "dig" : "point", { held: "pick", face: "frown", armR: ph ? undefined : -2.6 }); if ((f + i * 5) % 14 === 0) this.impact(f, "pk" + i + Math.floor(f / 14), f, [0.3, SY + 1.4, RZ - 2.4 + i * 0.3], "#ffffff", 0.6); }
+        for (let i = 0; i < 8; i++) { const t0 = T.hack + 6 + i * 6; if (f < t0) continue; const k = cl((f - t0) / 12), c = this.prop("chip" + i, () => mesh(new THREE.DodecahedronGeometry(0.25, 0), M.big)); c.position.set(0.8 + (i % 3) * 0.6 - 1.4 * k, SY + 1.6 + 1.0 * Math.sin(Math.PI * k) - 1.4 * k, RZ - 1.8 + (i % 2) * 0.8); }
+      }
+    }
+    // ---- into Italy ----
+    if (f >= T.walkin && f < T.died) {
+      for (let i = 0; i < 3; i++) { const z = RZ - 2 + (f - T.walkin) * 0.12 - i * 5.5; const tilt = z > SUM1 ? Math.atan(0.36) : 0; this.ele("" + i, 1.6, z, null, f * 0.18 + i, { rider: i === 0, pitch: tilt, curl: i === 0 ? 0.8 : 0.2, flap: 0.6, face: "grin", riderPose: "cheer" }); }
+      for (let i = 0; i < 3; i++) { const z = RZ - 4.5 + (f - T.walkin) * 0.12 - i * 5.5; act("s" + i, SOL(i), [0.6, Hz(z), z], 0, "walk", f * 0.3 + i, { face: "grin", held: i ? "spear" : "none" }); }
+    }
+    // ---- most of them died that winter ----
+    if (winter) {
+      this.puffs.column(f, { at: [0.5, Hz(30) + 5, 30], t0: T.died - 30, k: 60, life: 30, rise: -5, spread: 14, size: [0.08, 0.08], col: "#ffffff", op: 0.9, drift: [0, 0, -2] });
+      const g = this.ele("0", 1.7, 30, null, 0, { curl: -0.8, flap: 0.1, ry: 0.4 }); g.position.y -= 0.05;
+      act("s0", SOL(0), [0.7, Hz(28), 28], 0.3, "stand", 0, { face: "frown" }); act("s1", SOL(1), [0.6, Hz(32.5), 32.5], R - 0.3, "stand", 0, { face: "frown" });
+    }
+    // ---- twist: Hannibal already in Italy; Romans flee ----
+    if (f >= T.matter) {
+      this.ele("0", 1.7, 86 + (f - T.matter) * 0.04, null, f * 0.16, { rider: true, pitch: Math.atan(0.36), curl: f >= T.italy ? 1 : 0.4, flap: 1, face: "grin", riderPose: f >= T.italy ? "cheer" : "sit" });
+      for (let i = 0; i < 2; i++) act("s" + i, SOL(i), [0.6, Hz(82 - i * 2), 82 - i * 2], 0, "walk", f * 0.3 + i, { face: "grin", held: "spear" });
+      const run = E(f, T.italy, T.italy + 40);
+      for (let i = 0; i < 5; i++) { const z = 94 + (i % 3) * 0.8 + run * 8; act("rf" + i, ROMAN(i), [0.9 + (i % 2) * 1.0, Hz(z), z], run > 0 ? 0 : R, run > 0 ? "walk" : "shock", f * 0.6 + i, { face: "o", held: run > 0 ? "none" : "spear", armR: run > 0 ? -2.8 : undefined, armL: run > 0 ? -2.8 : undefined }); }
+    }
+    this.finish();
+    return cam;
+  }
+}
+
+===== 57eEQ8 COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && cp hannibalrock.ts HistoryHannibalShort.tsx /tmp/claude-0/-home-user/eedaa03d-df1f-5822-956b-8a536b48392c/scratchpad/v3/bak/ && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+def R(a,b,n=1):
+    global s
+    assert s.count(a)==n, (s.count(a), a[:80]); s=s.replace(a,b)
+R('''export const T = {
+  bc: S(1) - 4, invade: S(2) - 4, sail: S(3) - 4, navy: S(4) - 4, coast: S(5) - 4, army: S(6) - 4, mtn: S(7) - 4, walk: S(8) - 4, snow: S(9) - 4,
+  slide: S(10) - 4, boulders: S(11) - 4, climb: S(12) - 4, top: S(13) - 4, rock: S(14) - 4, smash: S(15) - 4, bounce: S(16) - 4, push: S(17) - 4,
+  weighs: S(18) - 4, back: S(19) - 4, not: S(20) - 4, trees: S(21) - 4, pile: SW(21, "pile") - 2, fire: SW(21, "fire") - 2, wine: S(22) - 4,
+  pour: SW(22, "pour") - 2, cracks: S(23) - 4, hack: S(24) - 4, walkin: S(25) - 4, died: S(26) - 4, matter: S(27) - 4, italy: S(28) - 4, end: HN_FRAMES,
+};''','''// sentence 0 = the cold open ("This rock is blocking Hannibal's army. So they set it on fire."), 1 = the question.
+// Cut from the voice (beats collapse to zero length): "218 BC" (now a caption), the coast/army fail, the boulders + keep climbing,
+// "Go back? Not after all this.", and the whole ending after "walk into Italy" (hard end: the Italy reveal lands on the last words).
+const ITALY = SW(19, "into") - 2;
+export const T = {
+  open2: SW(0, "so") - 2, q: S(1) - 3, q2: SW(1, "elephants") - 2,
+  bc: S(2) - 4, invade: S(2) - 4, sail: S(3) - 4, navy: S(4) - 4, coast: S(5) - 4, army: S(5) - 4, mtn: S(5) - 4, walk: S(6) - 4, snow: S(7) - 4,
+  slide: S(8) - 4, boulders: S(9) - 4, climb: S(9) - 4, top: S(9) - 4, rock: S(10) - 4, smash: S(11) - 4, bounce: S(12) - 4, push: S(13) - 4,
+  weighs: S(14) - 4, back: S(15) - 4, not: S(15) - 4, trees: S(15) - 4, pile: SW(15, "pile") - 2, fire: SW(15, "fire") - 2, wine: S(16) - 4,
+  pour: SW(16, "pour") - 2, cracks: S(17) - 4, hack: S(18) - 4, walkin: S(19) - 4, died: ITALY, matter: ITALY, italy: ITALY + 6, end: HN_FRAMES,
+};''')
+R('''  { a: 0, b: T.bc - 2, text: "x37", col: "#ffd84a" },''','''  { a: T.open2 + 4, b: T.q - 2, text: "FIRE!", col: "#ff5a2a" },
+  { a: T.q2, b: T.bc - 2, text: "x37", col: "#ffd84a" },''')
+R('''  { a: T.italy + 6, b: T.end, text: "TOO LATE, ROME", col: "#ffd84a" },\n''','')
+R('''  { at: 0, cam: side(0, T.bc, { z: -3, y: 2.4, d: 14, h: 0.8, yaw: -22 }, { z: -1, y: 2.6, d: 12, h: 0.8, yaw: -14 }) },''','''  { at: 0, cam: side(T.q, T.q2, { z: -3, y: 2.4, d: 14, h: 0.8, yaw: -22 }, { z: -1, y: 2.6, d: 12, h: 0.8, yaw: -14 }) },
+  { at: T.q2, cam: side(T.q2, T.bc, { z: -2, y: 1.6, d: 10, h: -0.2, yaw: -34 }, { z: -1, y: 1.6, d: 9, h: -0.2, yaw: -28 }) },''')
+R('''export const HN_CUTS = () => shots.map((s) => s.at);''','''export const HN_CUTS = () => [...new Set([0, T.open2, T.q, ...shots.map((s) => s.at).filter((a) => a > T.q)])];
+/** the cold open: the rock on fire (payoff) with the army behind, then the glowing rock up close */
+const OPEN = (f: number): { g: number; cam: Cam } => f < T.open2
+  ? { g: T.fire + 24 + f, cam: side(0, T.open2, { z: RZ - 2.5, y: SY + 2.2, d: 10, h: 0.5, yaw: -20 }, { z: RZ - 2.0, y: SY + 2.2, d: 9, h: 0.5, yaw: -14 })(f) }
+  : { g: T.pour - 16 + (f - T.open2), cam: side(T.open2, T.q, { x: 1.0, z: RZ - 1.2, y: SY + 2.0, d: 6.5, h: 0.4, yaw: -12 }, { x: 1.0, z: RZ - 1.2, y: SY + 2.0, d: 5.8, h: 0.4, yaw: -6 })(f) };''')
+R('''  pose(f: number): Cam {
+    this.reset();''','''  pose(f: number): Cam {
+    if (f < T.q) { const o = OPEN(f); this.body(o.g, o.cam); return o.cam; }
+    return this.body(f);
+  }
+  body(f: number, ocam?: Cam): Cam {
+    this.reset();''')
+R('''    const sh = shotAt(shots, f), cam = shots[sh].cam(f), c0 = shots[sh].cam(shots[sh].at);''','''    const sh = shotAt(shots, f), cam = shots[sh].cam(f), c0 = ocam ?? shots[sh].cam(shots[sh].at);''')
+open(p,'w').write(s)
+p='HistoryHannibalShort.tsx'; s=open(p).read()
+R('''      <TopTag f={f} a={0} b={T.bc} text="ELEPHANTS OVER THE ALPS?" col="#ffd84a" size={84} />
+      <TopTag f={f} a={T.bc} b={T.sail} text="218 BC" />
+      <TopTag f={f} a={T.invade + 6} b={T.sail} text="HANNIBAL" col="#ffc94a" size={96} stamp />''','''      <TopTag f={f} a={T.q} b={T.q2} text="ELEPHANTS OVER THE ALPS?" col="#ffd84a" size={84} />
+      <TopTag f={f} a={T.q2} b={T.invade} text="THE ALPS, 218 BC" size={72} />
+      <TopTag f={f} a={T.invade} b={T.sail} text="HANNIBAL" col="#ffc94a" size={96} stamp />''')
+open(p,'w').write(s)
+EOF
+echo ok
+===== 57eEQ8 OUTPUT =====
+ok
+
+===== 97Q6yY COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+a='''if (f < T.q) { const o = OPEN(f); this.body(o.g, o.cam); return o.cam; }'''
+assert s.count(a)==1
+s=s.replace(a,'''if (f < T.q) { const o = OPEN(f); this.body(o.g, OPEN(f < T.open2 ? 0 : T.open2).cam); return o.cam; }''')
+open(p,'w').write(s)
+EOF
+grep -n "S(\|SW(" yakhchal.ts | head -8; cat HistoryYakhchalShort.tsx | sed -n 8,30p
+===== 97Q6yY OUTPUT =====
+14:  persia: S(1) - 4, deg: S(2) - 4, night: S(3) - 4, barely: S(4) - 4, snow: S(5) - 4, melted: S(6) - 4, hole: S(7) - 4, noon: S(8) - 4, roof: S(9) - 4,
+15:  oven: S(10) - 4, built: S(11) - 4, wall: S(12) - 4, shadow: S(13) - 4, freeze: S(14) - 4, cut: S(15) - 4, dome: SW(15, "dome") - 2, thick: SW(15, "walls") - 2,
+16:  mortar: SW(15, "mortar") - 2, pit: S(16) - 4, wind: S(17) - 4, stays: S(18) - 4, summer: S(19) - 4, desert: S(20) - 4, dessert: S(21) - 4, today: S(22) - 4, end: YK_FRAMES,
+const make = () => new YakhchalStage();
+const STAMPS = ykStamps();
+export const HistoryYakhchalShort: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <HRShell make={make} words={YKW} fog="#f0e4cc" fogNear={120} fogFar={700}>
+      <TopTag f={f} a={0} b={T.persia} text="HOW DO YOU MAKE ICE IN THE DESERT?" col="#ffd84a" size={80} />
+      <TopTag f={f} a={T.persia} b={T.night} text="ANCIENT PERSIA" />
+      <TopTag f={f} a={T.built + 6} b={T.wall} text="YAKHCHAL" col="#9ad8ff" size={110} stamp />
+      <TopTag f={f} a={T.today} b={T.end} text="STILL STANDING TODAY" col="#ffd84a" size={80} />
+      <Stamps f={f} list={STAMPS} />
+    </HRShell>
+  );
+};
+
+===== NqwFnm COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+def R(a,b,n=1):
+    global s
+    assert s.count(a)==n, (s.count(a), a[:80]); s=s.replace(a,b)
+R('''? { g: T.fire + 24 + f,''','''? { g: T.wine - 10 + f,''')
+R('''  : { g: T.pour - 16 + (f - T.open2), cam: side(T.open2, T.q, { x: 1.0, z: RZ - 1.2, y: SY + 2.0, d: 6.5, h: 0.4, yaw: -12 }, { x: 1.0, z: RZ - 1.2, y: SY + 2.0, d: 5.8, h: 0.4, yaw: -6 })(f) };''','''  : { g: T.wine + 30 + (f - T.open2), cam: side(T.open2, T.q, { z: RZ - 1, y: SY + 2.8, d: 14, h: 0.4, yaw: -4 }, { z: RZ - 1, y: SY + 2.8, d: 12.5, h: 0.4, yaw: 2 })(f) };''')
+R('''  { at: T.slide, cam:''','''  { at: T.snow, cam: side(T.snow, T.slide, { x: 1.4, z: 17.6, y: Hz(17.6) + 2.4, d: 5.0, h: 0.2, yaw: -22 }, { x: 1.4, z: 18.2, y: Hz(18.2) + 2.4, d: 4.6, h: 0.2, yaw: -14 }) },
+  { at: T.slide, cam:''')
+open(p,'w').write(s)
+EOF
+echo ok
+===== NqwFnm OUTPUT =====
+ok
+
+===== MRsvH4 COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && sed -i 's/? { g: T.wine - 10 + f,/? { g: T.wine + 24 + f,/' hannibalrock.ts && sed -i 's/{ x: 1.2, z: DZ + 0.4, y: -PIT + 2.6, d: 8, h: 0.5, yaw: -16 }, { x: 1.2, z: DZ + 0.6, y: -PIT + 2.5, d: 7, h: 0.5, yaw: -8 }/{ x: 1.2, z: DZ + 0.6, y: -PIT + 2.2, d: 9.5, h: 0.9, yaw: -16 }, { x: 1.2, z: DZ + 0.8, y: -PIT + 2.1, d: 8.5, h: 0.9, yaw: -8 }/' yakhchal.ts && grep -c "T.wine + 24 + f" hannibalrock.ts && grep -c "PIT + 2.2, d: 9.5" yakhchal.ts
+===== MRsvH4 OUTPUT =====
+1
+1
+
+===== mQDoRR COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='yakhchal.ts'; s=open(p).read()
+def R(a,b,n=1):
+    global s
+    assert s.count(a)==n, (s.count(a), a[:80]); s=s.replace(a,b)
+R('''  { at: T.night, cam: side(T.night, T.snow, { x: 1.2, z: -33.4, y: 1.0, d: 5.6, h: 0.8, yaw: -18 }, { x: 1.2, z: -33.4, y: 0.9, d: 5.0, h: 0.8, yaw: -10 }) },''','''  { at: T.night, cam: side(T.night, T.barely, { x: 1.2, z: -33.4, y: 1.0, d: 5.6, h: 0.8, yaw: -18 }, { x: 1.2, z: -33.4, y: 0.9, d: 5.0, h: 0.8, yaw: -10 }) },
+  { at: T.barely, cam: side(T.barely, T.snow, { x: 1.3, z: -33.6, y: 0.5, d: 2.8, h: 0.7, yaw: -12 }, { x: 1.3, z: -33.6, y: 0.5, d: 2.4, h: 0.7, yaw: -4 }) },''')
+R('''  { at: T.hole, cam: side(T.hole, T.roof,''','''  { at: T.noon, cam: side(T.noon, T.roof, { x: 1.0, z: HOLE[2] + 0.4, y: 1.4, d: 6.4, h: -0.4, yaw: -26 }, { x: 1.0, z: HOLE[2] + 0.4, y: 1.4, d: 5.8, h: -0.4, yaw: -20 }) },
+  { at: T.oven, cam: side(T.oven, T.built, { x: 0.9, z: HOLE[2], y: 0.6, d: 4.4, h: 0.9, yaw: -8 }, { x: 0.9, z: HOLE[2], y: 0.9, d: 5.0, h: 0.9, yaw: -2 }) },
+  { at: T.hole, cam: side(T.hole, T.roof,''')
+open(p,'w').write(s)
+# shots must be ascending: sort shots array at runtime
+s=open(p).read()
+R('''export const YK_CUTS''','''shots.sort((a, b) => a.at - b.at);
+export const YK_CUTS''')
+open(p,'w').write(s)
+p='hannibalrock.ts'; s=open(p).read()
+R('''  { at: T.fire, cam: side(T.fire, T.wine, { z: RZ, y: SY + 2.6, d: 12, h: 0.4, yaw: -10 }, { z: RZ, y: SY + 3.0, d: 13.5, h: 0.4, yaw: -4 }) },''','''  { at: T.fire, cam: side(T.fire, T.fire + 55, { z: RZ, y: SY + 2.6, d: 12, h: 0.4, yaw: -10 }, { z: RZ, y: SY + 3.0, d: 13.5, h: 0.4, yaw: -4 }) },
+  { at: T.fire + 55, cam: side(T.fire + 55, T.wine, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 6, h: 0.3, yaw: -24 }, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 5.4, h: 0.3, yaw: -16 }) },''')
+open(p,'w').write(s)
+EOF
+echo ok
+===== mQDoRR OUTPUT =====
+ok
+
+===== zRqsEZ COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && grep -n "emissive" hannibalrock.ts | head
+===== zRqsEZ OUTPUT =====
+66:    big: new THREE.MeshStandardMaterial({ map: noiseTex(27, [128, 120, 112], 0.55), roughness: 0.9, emissive: new THREE.Color("#ff4a10"), emissiveIntensity: 0 }),
+254:    (H.rock.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 * glowK * flick(f, 1, 0.5);
+
+===== K52nvw COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && sed -n 248,256p hannibalrock.ts
+===== K52nvw OUTPUT =====
+        }
+      }
+    }
+    // ---- the top: the landslide gap, the rock, the fails, the fire, the wine, the cracks, the hacking ----
+    const atRock = f >= T.top && f < T.walkin;
+    const glowK = E(f, T.fire + 40, T.wine + 30) * (1 - E(f, T.pour + 4, T.pour + 40));
+    (H.rock.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 * glowK * flick(f, 1, 0.5);
+    const crackK = E(f, T.cracks, T.cracks + 10);
+    H.cracks.forEach((c, i) => { c.visible = f >= T.cracks && f < T.walkin; c.scale.z = Math.max(0.001, cl(crackK * 3 - i * 0.3)); });
+
+===== STo58m COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && grep -n "export const flick\|export const E =" -A3 hrkit.ts | head; node -e "
+const d=require('/home/user/zenit/remotion/data/hr_hannibal_rock_cues.json');const T=d.T;console.log(T.fire,T.wine,T.pour,T.cracks)"
+===== STo58m OUTPUT =====
+19:export const E = (f: number, a: number, b: number) => { const x = cl((f - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
+20-export const hump = (f: number, a: number, b: number) => Math.sin(Math.PI * cl((f - a) / (b - a)));
+21:export const flick = (f: number, i = 0, a = 1) => 1 + a * (0.1 * Math.sin(f * 0.7 + i * 2.1) + 0.06 * Math.sin(f * 1.9 + i * 1.3));
+22-export const std = (c: string, r = 0.75, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+23-export const glow = (c: string, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
+24-
+938 955 1001 1058
+
+===== R1h86y COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+p='hannibalrock.ts'; s=open(p).read()
+for a,b in [('? { g: T.wine + 24 + f,','? { g: Math.max(T.fire + 46, T.pour - 18) + f * 0.25,'),('  : { g: T.wine + 30 + (f - T.open2),','  : { g: Math.max(T.fire + 46, T.pour - 18) + 0.25 * T.open2 + (f - T.open2) * 0.25,')]:
+    assert s.count(a)==1, a; s=s.replace(a,b)
+open(p,'w').write(s)
+EOF
+echo ok
+===== R1h86y OUTPUT =====
+ok
+
+===== drdVZL COMMAND =====
+cd /home/user/zenit/remotion/src/videos/history && python3 - <<'EOF'
+def edit(p, pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1, (p, a[:80]); s=s.replace(a,b)
+    open(p,'w').write(s)
+# hypocaust: q (wide, jump in) -> "bath" YOU shivering close -> "two" bathers in the cold pool
+edit('hypocaust.ts', [
+ ('open2: SW(0, "and") - 2, q: S(1) - 3, q2: SW(1, "two") - 2,','open2: SW(0, "and") - 2, q: S(1) - 3, qb: SW(1, "bath") - 2, q2: SW(1, "two") - 2,'),
+ ('''  { at: 0, cam: side(T.q, T.q2, { z: 2.0, y: 1.6, d: 8, h: 0.4, yaw: -12 }, { z: 2.2, y: 1.6, d: 7, h: 0.3, yaw: -8 }) },''',
+  '''  { at: 0, cam: side(T.q, T.qb, { z: 2.0, y: 1.6, d: 8, h: 0.4, yaw: -12 }, { z: 2.2, y: 1.6, d: 7, h: 0.3, yaw: -8 }) },
+  { at: T.qb, cam: side(T.qb, T.q2, { x: 0.9, z: 1.25, y: 1.75, d: 3.0, h: 0.15, yaw: -12 }, { x: 0.9, z: 1.25, y: 1.75, d: 2.6, h: 0.15, yaw: -6 }) },'''),
+])
+# hannibal: q wide line -> "elephants" low angle -> "alps" the mountains ahead
+edit('hannibalrock.ts', [
+ ('q2: SW(1, "elephants") - 2,','q2: SW(1, "elephants") - 2, qa: SW(1, "alps") - 2,'),
+ ('''  { at: T.q2, cam: side(T.q2, T.bc, { z: -2, y: 1.6, d: 10, h: -0.2, yaw: -34 }, { z: -1, y: 1.6, d: 9, h: -0.2, yaw: -28 }) },''',
+  '''  { at: T.q2, cam: side(T.q2, T.qa, { z: -2, y: 1.6, d: 10, h: -0.2, yaw: -34 }, { z: -1, y: 1.6, d: 9, h: -0.2, yaw: -28 }) },
+  { at: T.qa, cam: side(T.qa, T.bc, { z: 4, y: 3.0, d: 15, h: 0.4, yaw: -24 }, { z: 6, y: 4.0, d: 15, h: 0.4, yaw: -20 }) },'''),
+])
+# yakhchal: q hero -> "desert" sweaty face close -> "without" (persia) wide
+edit('yakhchal.ts', [
+ ('q: S(1) - 3, persia: SW(1, "without") - 2,','q: S(1) - 3, qd: SW(1, "desert") - 2, persia: SW(1, "without") - 2,'),
+ ('''  { at: 0, cam: side(T.q, T.persia,''','''  { at: T.qd, cam: side(T.qd, T.persia, { x: 1.3, z: -30, y: 1.75, d: 2.4, h: 0.1, yaw: -12 }, { x: 1.3, z: -30, y: 1.75, d: 2.1, h: 0.1, yaw: -6 }) },
+  { at: 0, cam: side(T.q, T.qd,'''),
+])
+EOF
+grep -n "export const shotAt" hrkit.ts >/dev/null; cd /home/user/zenit/remotion && npx tsc --noEmit -p . 2>&1 | grep history/ | head; /tmp/claude-0/-home-user/eedaa03d-df1f-5822-956b-8a536b48392c/scratchpad/v3/export_cues.sh
+===== drdVZL OUTPUT =====
+hr_hypocaust cuts 23 gaps>2.2 in first 14s []
+hr_hannibal_rock cuts 24 gaps>2.2 in first 14s []
+hr_yakhchal cuts 22 gaps>2.2 in first 14s []

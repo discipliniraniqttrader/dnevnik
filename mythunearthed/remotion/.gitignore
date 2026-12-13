@@ -1,0 +1,13 @@
+node_modules/
+out/
+tmp/
+build/
+public/media/
+data/*.wav
+data/*.mp3
+tools/hr/work/
+*.mp4
+*.mp3
+*.jpg
+*.png
+!public/fonts/*

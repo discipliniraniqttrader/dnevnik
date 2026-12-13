@@ -1,0 +1,315 @@
+# Fragments of audio_src/short_mix.py recovered from the agent transcript, then the HR branch edits.
+
+===== MrGa3G COMMAND =====
+cd /home/user/zenit/remotion && ls audio_src | head; grep -n "hr_secret_message\|hr_hypocaust\|hr_hannibal\|hr_yakhchal\|^SCUTS\|^BPM\|TOTAL" audio_src/short_mix.py | head -30
+===== MrGa3G OUTPUT =====
+__pycache__
+ark_mix.py
+cues.md
+dsp.py
+goliath_mix.py
+instruments.py
+mix.py
+music.py
+sfx.py
+sfx_gen.py
+14:TOTAL = int(np.ceil(D["duration"] * FPS)); DUR = TOTAL / FPS; N = ns(DUR)
+135:                  "hr_secret_message": [0, 3.867, 5.067, 6.133, 6.833, 8.333, 11.033, 12.167, 12.833, 13.4, 14.433, 15.4, 17.267, 19, 21.067, 22.067, 24.567, 26.6, 27.4, 28.067, 30.433, 33.067, 35.733, 37.667, 41.833, 45.833, 47.733, 48.467],  # = shot starts of src/videos/history/secretmessage.ts / 30
+146:    BPM = {"hr_secret_message": 94, "hr_tomb_robbers": 88, "hr_colosseum_lifts": 100, "hr_siege_mine": 92, "hr_gatehouse": 96, "hr_priest_hole": 90, "pov_peter_water": 88, "samson_foxes": 100, "hr_garderobe": 96, "balaam": 100, "caesar": 92, "sand": 66, "elijah_troll": 104, "pov_daniel": 84}.get(NAME, 76); BEAT = 60 / BPM; BAR = 4 * BEAT
+289:    elif NAME == "hr_secret_message":   # History Reloaded: secret message; events at the frames of src/videos/history/secretmessage.ts (T) / 30
+
+===== DbcWwo COMMAND =====
+cd /home/user/zenit/remotion && sed -n 1,30p audio_src/short_mix.py; sed -n 125,175p audio_src/short_mix.py; sed -n 285,330p audio_src/short_mix.py; grep -n "^    elif NAME\|^    if NAME\|^    else" audio_src/short_mix.py | tail -5; tail -40 audio_src/short_mix.py
+===== DbcWwo OUTPUT =====
+# Soundtrack for EhudShort / ElishaShort. usage: python short_mix.py ehud|elisha  -> ../data/<name>_mix.wav (-14 LUFS, TP <= -1.6 dB)
+# ehud: tense plucked-string score, door creaks, crown clatter, comic sting on "toilet". elisha: drums, bear roars (frame 0, "bears"),
+# crowd jeers, dust whoosh. Voice (data/<name>_voice.wav) on top; same ducking/master chain as ark_mix.py.
+import json, os, sys
+import numpy as np
+from scipy import signal, ndimage
+from dsp import SR, ns, tt, rng, st, place, lp, hp, bp, dbg, fades, read_wav, write_wav, integrated, true_peak, phase, smooth_noise, colored
+import instruments as I
+import sfx_gen as S
+NAME = sys.argv[1]
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, "..", "data")
+FPS = 30
+D = json.load(open(os.path.join(DATA, NAME + "_words.json"))); W = D["words"]
+TOTAL = int(np.ceil(D["duration"] * FPS)); DUR = TOTAL / FPS; N = ns(DUR)
+R = rng(7 if NAME == "ehud" else 42)
+def sfirst(i): return [w for w in W if w["sent"] == i][0]["s"]
+def kw(i, pat):
+    ws = [w for w in W if w["sent"] == i]
+    return next((w["s"] for w in ws if pat in w["w"]), ws[0]["s"])
+tN = np.arange(N) / SR
+sfx = np.zeros((2, N)); mus = np.zeros((2, N)); m2f = I.m2f
+def put(x, t, gain=1.0, pan=0.0, buf=None):
+    x = st(x)
+    if pan:
+        th = (pan + 1) * np.pi / 4; x = np.stack([x[0] * np.cos(th), x[1] * np.sin(th)]) * 1.414
+    place(sfx if buf is None else buf, x, t, gain)
+def smooth(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+def ramp_to(t, pts): return np.interp(t, [p[0] for p in pts], [p[1] for p in pts])
+
+if NAME == "ehud":
+    SCUTS = {"caesar": [0, 1.5, 3.2, 4.8, 5.45, 7.0, 7.7, 9.3, 9.82, 11.6, 13.2, 14.5, 15.8, 17.1, 18.6, 19.36, 21.0, 21.55, 23.1, 24.3, 25.8],
+             "sand": [0, 1.4, 2.19, 3.4, 4.92, 6.5, 8.49, 10.4, 11.69, 12.45, 13.32, 15.0, 15.57, 17.28, 19.0, 20.71, 22.0, 22.83, 24.36, 25.4]}
+    SCUTS.update({"fish_coin": [0, 1.4, 2.9, 4.3, 5.25, 6.5, 7.6, 8.45, 9.8, 11.1, 12.3, 13.8, 15.1, 16.2, 17.6, 19.2, 20.6, 22.4],
+                  "cana_wine": [0, 1.4, 2.9, 4.3, 5.7, 7.2, 8.0, 9.6, 10.25, 12.1, 13.9, 15.4, 16.45, 17.4, 18.9, 20.8, 21.85, 23.5, 24.7, 25.85, 27.5],
+                  "elijah_troll": [0.0, 1.733, 3.067, 4.067, 5.8, 7.133, 8.333, 9.467, 11.133, 12.8, 13.733, 14.733, 15.867, 17.0, 18.133, 19.533, 20.733, 21.8, 22.933, 24.0, 25.333, 26.533, 27.2, 28.533],
+                  "hr_garderobe": [0, 2.167, 4.633, 6.8, 9.433, 10.9, 14.1, 16.133, 18.233, 19.9, 22.467, 25.033, 26.567, 29.067, 31.6, 35.033, 36.867, 39.4, 41.467, 43.467, 44.933, 47.1, 49.133, 50.633, 54.133, 55.5, 57.367, 58.7, 60.8],  # = shot starts of src/videos/history/garderobe.ts / 30
+                  "hr_priest_hole": [0.000, 1.467, 3.067, 4.433, 7.100, 8.833, 11.000, 13.933, 17.400, 19.567, 22.000, 23.300, 24.433, 25.967, 29.533, 30.967, 33.967, 36.600, 39.500, 41.267],  # = shot starts of src/videos/history/priesthole.ts / 30
+                  "hr_gatehouse": [0.000, 2.200, 3.500, 5.900, 7.533, 10.867, 12.600, 15.167, 17.133, 18.667, 20.367, 23.200, 27.967, 29.700, 31.800, 33.700],  # = shot starts of src/videos/history/gatehouse.ts / 30
+                  "hr_siege_mine": [0.000, 1.567, 3.533, 5.233, 9.400, 12.200, 14.333, 15.333, 16.567, 18.333, 19.967, 23.967, 28.033, 31.533, 35.767],  # = shot starts of src/videos/history/siegemine.ts / 30
+                  "hr_tomb_robbers": [0.000, 2.033, 3.567, 5.700, 8.233, 9.567, 11.733, 15.600, 17.233, 20.300, 21.533, 25.000, 26.467, 29.100, 30.400, 31.733, 36.400, 41.433, 45.667],  # = shot starts of src/videos/history/tombrobbers.ts / 30
+                  "hr_secret_message": [0, 3.867, 5.067, 6.133, 6.833, 8.333, 11.033, 12.167, 12.833, 13.4, 14.433, 15.4, 17.267, 19, 21.067, 22.067, 24.567, 26.6, 27.4, 28.067, 30.433, 33.067, 35.733, 37.667, 41.833, 45.833, 47.733, 48.467],  # = shot starts of src/videos/history/secretmessage.ts / 30
+                  "hr_colosseum_lifts": [0.000, 1.400, 3.733, 6.300, 6.767, 8.500, 11.567, 14.467, 16.333, 18.067, 20.933, 23.700, 25.000, 27.300, 30.267, 31.533, 33.533],  # = shot starts of src/videos/history/colosseum.ts / 30
+                  "samson_foxes": [0.0, 1.533, 3.033, 4.967, 6.167, 7.767, 9.667, 11.167, 12.433, 14.133, 16.133, 17.4, 18.6, 19.633, 21.1, 23.2],  # = shot starts of src/videos/rebuild/samson.ts / 30
+                  "pov_peter_water": [0.0, 2.067, 3.467, 4.833, 6.300, 8.133, 9.833, 10.933, 12.967, 13.733, 15.300, 16.333, 17.933, 19.500, 20.667, 21.967, 23.300, 25.533],  # = cuts of src/videos/rebuild/peter.ts / 30
+                  "pov_daniel": [0.0, 1.0, 2.133, 3.3, 5.067, 6.467, 8.433, 9.5, 11.467, 12.8, 13.6, 14.7, 15.8, 16.733, 17.767, 19.3, 20.1, 21.3, 22.6, 23.633, 26.0]})  # = src/videos/rebuild/elijah.ts  # = src/videos/series/{fish,cana}.ts
+    cuts = []
+    if NS:
+        for i, n in enumerate(NS):
+            a = sfirst(i) if i else 0.0; b = sfirst(i + 1) if i + 1 < len(NS) else DUR
+            cuts += [a + (b - a) * j / n for j in range(n)]
+    else: cuts = SCUTS[NAME]
+    BPM = {"hr_secret_message": 94, "hr_tomb_robbers": 88, "hr_colosseum_lifts": 100, "hr_siege_mine": 92, "hr_gatehouse": 96, "hr_priest_hole": 90, "pov_peter_water": 88, "samson_foxes": 100, "hr_garderobe": 96, "balaam": 100, "caesar": 92, "sand": 66, "elijah_troll": 104, "pov_daniel": 84}.get(NAME, 76); BEAT = 60 / BPM; BAR = 4 * BEAT
+    inten = ramp_to(tN, [(0, .9), (S0(2), .6), (S0(len(W and sorted({w["sent"] for w in W})) // 2), .8), (S0(len(sorted({w["sent"] for w in W})) - 3), 1.0), (DUR, .5)])
+    ROOT = {"balaam": [45, 45, 41, 43], "caesar": [45, 45, 43, 41], "sand": [38, 41, 43, 41]}.get(NAME, [43, 43, 38, 41])
+    for b in range(int(DUR / BAR) + 1):
+        t0 = b * BAR; v = float(np.interp(t0, tN, inten)); r0 = ROOT[b % 4]
+        for k, off in enumerate((0, 1.5, 2, 3)):
+            place(mus, I.pluck(m2f(r0 - 12 + (7 if k == 2 else 0)), (0.7 + 0.25 * (k == 0)) * v, R, 1.0, 0.35), t0 + off * BEAT, 0.8)
+        for k, iv in enumerate([0, 7, 12, 10, 7, 3, 7, 0]):
+            if k % 2 and v < .75: continue
+            place(mus, I.pluck(m2f(r0 + 12 + iv), 0.4 * v, R, 0.6, 0.6), t0 + k * BEAT / 2, 0.5)
+        if b % 2 == 0: place(mus, I.pad([m2f(r0), m2f(r0 + 3), m2f(r0 + 7)], BAR * 2, 0.3 * v, R, att=1.0, rel=1.2), t0, 0.35)
+        place(mus, I.timpani(m2f(r0 - 12), 0.55 * v, R, 1.2), t0, 0.5)
+        for off in (1, 3): place(mus, I.snare(0.4 * v, R, 0.3, tune=0.9), t0 + off * BEAT, 0.35)
+    place(mus, I.timpani(m2f(40), 1.0, R), 0.0, 1.0); place(mus, I.cymbal(0.8, R, 2.0), 0.0, 0.4)
+    # a whoosh / pop on every cut (alternating), so the picture changes with a sound at least every 2 s
+    for k, tc in enumerate(cuts):
+        if tc < 0.05: continue
+        if k % 2: put(S.whoosh(0.45, R, peak=0.12, f_lo=300, f_hi=2600), tc - 0.1, 0.55, (-1) ** k * 0.3)
+        else: put(I.timpani(m2f(45 + (k % 3) * 2), 0.5, R, 0.5), tc - 0.02, 0.4); put(S.whoosh(0.3, R, peak=0.08), tc - 0.1, 0.4)
+    def bray(dur=1.2, f0=190):
+        n = ns(dur); t_ = np.arange(n) / SR
+        f = f0 * (1 + 0.5 * np.exp(-t_ / 0.1)) * np.where((t_ % 0.45) < 0.22, 1.0, 0.62)
+        y = bp(signal.sawtooth(phase(f), 0.4), 250, 2200, 2) * 1.2 + bp(R.standard_normal(n), 300, 2500, 1) * 0.2
+        return fades(y * np.clip(t_ / 0.03, 0, 1) * np.exp(-np.clip(t_ - dur * 0.6, 0, None) / 0.2) * 0.9, 0.003, 0.1)
+    def choir(dur, root, a=1.0):
+        return fades(I.pad([m2f(root), m2f(root + 7), m2f(root + 12), m2f(root + 16)], dur, a, R, att=0.4, rel=0.6)[0] if False else st(I.pad([m2f(root), m2f(root + 7), m2f(root + 12), m2f(root + 16)], dur, a, R, att=0.4, rel=0.6))[0], 0.02, 0.2)
+    if NAME == "balaam":
+        put(bray(1.4, 200), 0.0, 0.9, -0.2); put(S.stroll_step(R, 0.6) * 0.6, 0.15, 0.5)
+        put(I.pluck(m2f(64), 1.0, R, 1.0, 0.8), sfirst(1), 0.7)                                    # "And wins"
+        put(I.cymbal(0.6, R, 1.0), sfirst(1) + 0.05, 0.3)
+        put(S.creak(1.2, R, 90, 150, scale=0.7), f(TT["narrow"] + 8), 0.5)
+        for k in range(3): put(S.oof(R, "oof") * 0.7, f(TT["tooNarrow"] + 8) + k * 0.45, 0.7, 0.2)
+        put(S.whoosh(1.0, R, peak=0.35, f_lo=300, f_hi=2600, tail=0.4), f(TT["up"] + 14), 0.6)
+        tf = f(TT["final"]); put(choir(3.5, 55, 0.9), tf, 0.6); put(I.cymbal(0.6, R, 2.0), tf, 0.4)
+    elif NAME == "hr_secret_message":   # History Reloaded: secret message; events at the frames of src/videos/history/secretmessage.ts (T) / 30
+        f = lambda fr: fr / FPS
+        TT = {"greece": 116, "letter": 152, "read": 178, "code": 205, "torture": 250, "shoe": 331, "check": 365, "swallow": 402, "wait": 433, "hare": 462, "worked": 518, "every": 570, "king": 632, "carves": 721, "covers": 798, "blank": 842, "crazier": 913, "shaved": 992, "tattoo": 1072, "grow": 1130, "sent": 1255, "arrive": 1309, "shaveit": 1345, "searched": 1375, "nothing": 1407, "msg": 1432, "revolt": 1454}
+        for k in range(6): put(S.stroll_step(R, 0.6) * 0.5, f(0) + k * 0.13, 0.45, -0.2)                         # the sprint in
+        put(S.push_thump(R) * 0.6, f(20), 0.5); put(I.pluck(m2f(71), 0.6, R, 0.4, 0.7), f(30), 0.4)
+        put(S.whoosh(1.2, R, peak=0.35, f_lo=200, f_hi=1800, tail=0.6), f(TT["greece"] - 4), 0.5)
+        put(S.whoosh(0.6, R, peak=0.3, f_lo=300, f_hi=2600), f(TT["read"] + 8), 0.55); put(S.push_thump(R) * 0.8, f(TT["read"] + 24), 0.6)   # kicked into the hay
+        put(S.oof(R, "oof"), f(TT["read"] + 24), 0.5)
+        put(I.pluck(m2f(76), 0.6, R, 0.4, 0.7), f(TT["code"] + 20), 0.4); put(I.pluck(m2f(73), 0.6, R, 0.4, 0.7), f(TT["code"] + 26), 0.4)
+        for k in range(8): put(S.rattle(0.12, R, density=40) * 0.5, f(TT["torture"] + 4) + k * 0.28, 0.4, 0.2)   # shaken upside down
+        put(S.whoa(R), f(TT["torture"] + 6), 0.45)
+        put(I.brass(m2f(38), 0.8, 0.8, R, kind="tuba", scoop=-20, fall=-6), f(TT["torture"] + 46), 0.5)
+        put(S.whoosh(0.4, R, peak=0.3, f_lo=500, f_hi=3000), f(TT["check"] + 3), 0.5)                            # sandal yanked
+        put(I.brass(m2f(34), 0.9, 0.9, R, kind="tuba", scoop=-30, fall=-10), f(TT["check"] + 10), 0.55)            # stink
+        put(S.whoosh(0.6, R, peak=0.3, f_lo=300, f_hi=2600), f(TT["check"] + 20), 0.55); put(S.push_thump(R) * 0.8, f(TT["check"] + 36), 0.6)
+        put(S.oof(R, "oof"), f(TT["swallow"] + 8), 0.45)                                                       # gulp
+        for k in range(4): put(I.glock(m2f(84 - 2 * k), 0.4, R), f(TT["wait"] + 4) + k * 0.25, 0.3)             # tick tock
+        put(I.glock(m2f(88), 0.6, R), f(TT["worked"] + 4), 0.5); put(I.glock(m2f(95), 0.6, R), f(TT["worked"] + 8), 0.5)
+        put(S.creak(1.4, R, 70, 140, scale=0.6), f(TT["worked"] + 2), 0.45)                                     # gate lifts
+        put(I.brass(m2f(36), 0.8, 0.8, R, kind="tuba", scoop=-20, fall=-6), f(TT["every"] + 22), 0.5)
+        for k in range(8): put(S.rattle(0.18, R, density=50) * 0.5, f(TT["king"] + 10) + k * 0.3, 0.4, 0.2)      # scraping wax
+        for k in range(10): put(S.clink(R, 900 + 40 * k, 0.3) * 0.5, f(TT["carves"]) + k * 0.24, 0.4)           # chisel taps
+        put(S.whoosh(1.0, R, peak=0.25, f_lo=200, f_hi=1200, tail=0.5), f(TT["covers"] + 4), 0.45)
+        put(S.creak(1.4, R, 70, 140, scale=0.6), f(TT["blank"] + 44), 0.45); put(I.glock(m2f(88), 0.6, R), f(TT["blank"] + 28), 0.5)
+        put(I.timpani(m2f(38), 0.9, R), f(TT["crazier"] + 6), 0.7); put(I.glock(m2f(91), 0.7, R), f(TT["crazier"] + 6), 0.5)
+        for k in range(8): put(S.rattle(0.15, R, density=60) * 0.4, f(TT["shaved"] + 6) + k * 0.25, 0.35)       # razor
+        for k in range(8): put(S.clink(R, 1500, 0.2) * 0.35, f(TT["tattoo"] + 4) + k * 0.2, 0.3)                # needle
+        put(choir(3.0, 50, 0.5), f(TT["grow"] + 4), 0.35)
+        put(S.whoosh(0.8, R, peak=0.3, f_lo=200, f_hi=1500), f(TT["sent"]), 0.45)
+        put(S.babble(0.8, R, 160, 1.0, rate=4, active=.9) * 0.4, f(TT["shaveit"]), 0.35)
+        put(S.creak(1.4, R, 70, 140, scale=0.6), f(TT["nothing"] + 4), 0.45); put(I.glock(m2f(84), 0.6, R), f(TT["nothing"] + 2), 0.5)
+        for k in range(6): put(S.rattle(0.15, R, density=60) * 0.4, f(TT["msg"] + 2) + k * 0.25, 0.35)
+        tr = f(TT["revolt"]); put(I.timpani(m2f(36), 1.0, R), tr, 0.9); put(I.cymbal(0.8, R, 2.5), tr, 0.5); put(choir(3.0, 55, 0.8), tr, 0.5)
+        put(S.babble(2.4, R, 200, 1.0, rate=6, active=1.0) * 1.0, tr + 0.1, 0.75); put(S.hurrah(R, 180, 1.0), tr + 0.4, 0.6)
+    elif NAME == "hr_colosseum_lifts":   # History Reloaded: Colosseum lifts; events at the frames of src/videos/history/colosseum.ts (T) / 30
+        f = lambda fr: fr / FPS
+        TT = {'crowd': 42, 'gate': 112, 'boring': 189, 'see': 203, 'build': 255, 'rooms': 347, 'how': 434, 'lifts': 490, 'wheel': 542, 'put': 628, 'turn': 668, 'rises': 711, 'trap': 750, 'appears': 819, 'middle': 871, 'nowhere': 908, 'dozens': 946, 'today': 1006}
+        put(S.babble(2.4, R, 160, 1.0, rate=4, active=.9) * 0.5, f(4), 0.45)
+        put(S.babble(2.4, R, 180, 1.0, rate=5, active=1.0) * 0.8, f(TT["crowd"] + 4), 0.6); put(I.cymbal(0.5, R, 1.5), f(TT["crowd"] + 6), 0.3)
+        for k in range(6): put(S.stroll_step(R, 0.5) * 0.4, f(TT["gate"] + 10) + k * 0.4, 0.35)
+        put(I.brass(m2f(36), 0.9, 0.9, R, kind="tuba", scoop=-30, fall=-8), f(TT["boring"] + 2), 0.7)          # boring
+        put(S.babble(1.4, R, 120, 0.8, rate=2, active=.5) * 0.4, f(TT["see"] + 4), 0.35)
+426:    elif NAME == "hr_priest_hole":   # History Reloaded: priest holes; events at the frames of src/videos/history/priesthole.ts (T) / 30
+451:    elif NAME == "pov_peter_water":   # events at the cuts of src/videos/rebuild/peter.ts
+480:    elif NAME == "samson_foxes":   # events at the cut frames of src/videos/rebuild/samson.ts / 30
+508:    elif NAME == "elijah_troll":
+532:    else:
+        put(S.babble(2.4, R, 120, 1.0, rate=2.5, active=.9) * 0.5, 0.05, 0.6, -0.2)                 # chewing / munching
+        for k in range(8): put(S.hammer_hit(R, 0.15) * 0.6, 0.2 + k * 0.34, 0.5)
+        put(I.pluck(m2f(52), 1.0, R, 1.0, 0.8), 0.0, 0.8)
+        put(S.whoosh(0.6, R, peak=0.2), sfirst(2) - 0.1, 0.5)
+        put(S.clink(R, 2400, 0.5) * 0.6, sfirst(3) + 0.2, 0.4)                                      # "I built"
+        tv = sfirst(5); put(choir(3.0, 55, 1.0), tv - 0.6, 0.9); put(S.whoosh(1.4, R, peak=0.5, f_lo=200, f_hi=3000, tail=0.5), tv - 0.5, 0.7); put(I.timpani(m2f(36), 1.0, R), tv, 0.9)
+        put(choir(1.8, 57, 0.7), sfirst(4) + 1.0, 0.6)
+        put(S.whoosh(1.0, R, peak=0.4, f_lo=200, f_hi=1600, tail=0.3), sfirst(6) - 0.1, 0.8)
+        for k in range(6): put(S.hammer_hit(R, 0.15) * 0.6, sfirst(7) + k * 0.3, 0.5)
+        put(S.creak(0.8, R, 100, 160, scale=0.6), sfirst(8) + 0.2, 0.5)
+        put(S.clink(R, 3000, 0.5) * 0.8, sfirst(9) + 0.1, 0.6); put(S.clink(R, 3800, 0.5) * 0.6, sfirst(9) + 0.35, 0.5)
+        tl = sfirst(10) + 1.5; put(choir(3.0, 60, 0.8), tl - 0.3, 0.6)
+        put(I.glock(m2f(88), 0.7, R), sfirst(11) + 0.3, 0.6); put(I.glock(m2f(95), 0.7, R), sfirst(11) + 0.5, 0.6)
+    bed = np.zeros((2, N))
+    for ch in range(2): bed[ch] = (hp(colored(N, R, 0.8), 500, 1) * (0.3 + 0.7 * smooth_noise(N, R, 0.3))) * 0.5
+    sfx_bed = bed * 0.15
+
+mus[:, :ns(0.05)] *= np.linspace(0.6, 1, ns(0.05))
+vo, sr = read_wav(os.path.join(DATA, NAME + "_voice.wav")); assert sr == SR
+vo = vo[0]; V = np.zeros(N); V[:min(N, len(vo))] = vo[:N]
+speak = np.zeros(N)
+for w in W: speak[ns(w["s"]):ns(w["e"] + 0.12)] = 1
+env = signal.lfilter([1 - np.exp(-1 / (0.05 * SR))], [1, -np.exp(-1 / (0.05 * SR))], speak)
+rel = signal.lfilter([1 - np.exp(-1 / (0.28 * SR))], [1, -np.exp(-1 / (0.28 * SR))], speak)
+duck = np.maximum(env, rel)
+sfx_all = sfx + sfx_bed
+mus_d = mus * (1 - duck * (1 - dbg(-6.5)))[None, :]
+sfx_d = sfx_all * (1 - duck * (1 - dbg(-3.0)))[None, :]
+v_lu = integrated(st(V)); m_lu = integrated(mus_d); s_lu = integrated(sfx_d)
+mix = st(V) + mus_d * dbg(v_lu - 12.0 - m_lu) + sfx_d * dbg(v_lu - 10.5 - s_lu)
+def limit(x, ceil_db=-1.5):
+    ceil = dbg(ceil_db); pk = np.max(np.abs(x), axis=0)
+    need = np.minimum(1.0, ceil / np.maximum(pk, 1e-9)); L = ns(0.006)
+    g = ndimage.minimum_filter1d(need, 2 * L + 1); g = ndimage.uniform_filter1d(g, 2 * L + 1)
+    return x * g[None, :]
+for it in range(6):
+    mix = mix * dbg(-14.0 - integrated(mix)); mix = limit(mix, -2.4)
+mix = fades(mix, 0.0, 0.3)
+print("LUFS", integrated(mix), "TP", true_peak(mix), "dur", mix.shape[1] / SR)
+write_wav(os.path.join(DATA, NAME + "_mix.wav"), mix)
+
+===== 25BDHh COMMAND =====
+cd /home/user/zenit/remotion/audio_src && grep -n "^def " sfx_gen.py | awk '{print $2}' | cut -d'(' -f1 | tr '\n' ' '; echo; grep -n "^def " instruments.py | awk '{print $2}' | cut -d'(' -f1 | tr '\n' ' '; echo; grep -n "^def hiss\|^def sizzle\|^def fire\|^def crackle\|^def steam\|^def crack\|^def wind" -A2 sfx_gen.py | head -30
+===== 25BDHh OUTPUT =====
+_place_mono stick_slip creak clink rattle boot column_stomp deck_flex chain_groan bolt_strain bolt_snap whoosh chain_whip timber_tear wood_crack bubbles splash_big water_bed vox _track vowel_track oof whoa babble hurrah applause bird_chirps crickets breeze flag_flutter swing_squeak push_thump hammer_hit stroll_step 
+m2f _env brass glock vibes musicbox triangle fife whistle snare snare_roll cymbal timpani brush pluck pad
+
+===== zi8euB COMMAND =====
+cd /home/user/zenit/remotion/audio_src && cp short_mix.py /tmp/claude-0/-home-user/eedaa03d-df1f-5822-956b-8a536b48392c/scratchpad/v3/bak/short_mix.py && python3 - <<'EOF'
+p='short_mix.py'; s=open(p).read()
+def R(a,b,n=1):
+    global s
+    assert s.count(a)==n, (s.count(a), a[:80]); s=s.replace(a,b)
+R('''    cuts = []
+    if NS:''','''    for _n in ("hr_hypocaust", "hr_hannibal_rock", "hr_yakhchal"):   # cut times exported from the stage files (data/<name>_cues.json)
+        if NAME == _n: SCUTS[_n] = json.load(open(os.path.join(DATA, _n + "_cues.json")))["cuts"]
+    cuts = []
+    if NS:''')
+R('''    BPM = {"hr_secret_message": 94,''','''    BPM = {"hr_hypocaust": 92, "hr_hannibal_rock": 96, "hr_yakhchal": 90, "hr_secret_message": 94,''')
+R('''    elif NAME == "hr_colosseum_lifts":   # History Reloaded: Colosseum lifts''','''    elif NAME in ("hr_hypocaust", "hr_hannibal_rock", "hr_yakhchal"):   # events at the frames of the stage's T (data/<name>_cues.json)
+        TT = {k: v / FPS for k, v in json.load(open(os.path.join(DATA, NAME + "_cues.json")))["T"].items()}
+        def hiss(dur, a=1.0, lo=2500, hi=9000):
+            n = ns(dur); t_ = np.arange(n) / SR
+            return fades(bp(R.standard_normal(n), lo, hi, 2) * a * np.clip(t_ / 0.05, 0, 1) * np.exp(-t_ / (dur * 0.5)), 0.005, 0.2)
+        def crackle(dur, a=1.0, rate=18):
+            n = ns(dur); y = np.zeros(n); k = R.random(n) < rate / SR
+            y[k] = R.uniform(-1, 1, k.sum()); y = bp(np.convolve(y, np.exp(-np.arange(ns(0.004)) / ns(0.001)), "same"), 800, 7000, 2)
+            return fades(y * a * 3 + bp(R.standard_normal(n), 100, 600, 1) * 0.15 * a, 0.05, 0.3)
+        T_ = TT
+        if NAME == "hr_hypocaust":
+            put(hiss(1.2, 0.6), 0.05, 0.5); put(S.oof(R, "whoa"), 0.2, 0.5); put(I.pluck(m2f(72), 0.7, R, 0.4, 0.7), 0.0, 0.5)          # hot floor, hopping
+            for k in range(5): put(S.stroll_step(R, 0.5) * 0.5, 0.1 + k * 0.28, 0.4)
+            put(hiss(0.8, 0.5), 0.9, 0.4)
+            put(S.splash_big(R) if hasattr(S, "splash_big") else S.whoosh(0.4, R), T_["q"] + 0.45, 0.45)                            # the jump into the cold pool
+            put(I.brass(m2f(38), 0.7, 0.7, R, kind="tuba", scoop=-20, fall=-6), T_["q2"] + 0.1, 0.4)                                   # BRRR
+            put(crackle(2.0, 0.6), T_["fire"] + 0.3, 0.5); put(S.whoosh(0.5, R, peak=0.3, f_lo=200, f_hi=1500), T_["fire"] + 0.3, 0.45)
+            for k in range(4): put(S.oof(R, "oof") * 0.6, T_["smoke"] + 0.3 + k * 0.35, 0.45, 0.2)                                      # coughing
+            for k in range(3): put(S.clink(R, 700 + 80 * k, 0.4) * 0.6, T_["coals"] + 0.45 + k * 0.15, 0.4)
+            put(I.brass(m2f(36), 0.8, 0.8, R, kind="tuba", scoop=-30, fall=-8), T_["feet"] + 0.5, 0.45)
+            put(S.splash_big(R) if hasattr(S, "splash_big") else S.whoosh(0.4, R), T_["outside"] + 0.6, 0.3)
+            for k in range(4): put(I.glock(m2f(84 - 2 * k), 0.4, R), T_["cold"] + 0.3 + k * 0.22, 0.3)
+            put(I.timpani(m2f(38), 0.9, R), T_["wild"] + 0.1, 0.6); put(I.glock(m2f(91), 0.7, R), T_["wild"] + 0.2, 0.45)
+            put(S.creak(1.4, R, 60, 120, scale=0.8), T_["lifted"] + 0.2, 0.55); put(S.push_thump(R) * 0.8, T_["lifted"] + 1.3, 0.5)
+            for k in range(10): put(S.hammer_hit(R, 0.12) * 0.4, T_["pilae"] + 0.15 + k * 0.12, 0.3)
+            put(crackle(3.0, 0.7), T_["furnace"] + 0.2, 0.5); put(S.whoosh(1.4, R, peak=0.3, f_lo=150, f_hi=1200, tail=0.6), T_["rushed"], 0.5)
+            put(S.whoosh(1.2, R, peak=0.3, f_lo=200, f_hi=1500, tail=0.5), T_["hollow"], 0.45)
+            put(choir(2.4, 55, 0.6), T_["heater"], 0.35)
+            put(I.brass(m2f(40), 0.6, 0.6, R, kind="tuba", scoop=-10, fall=-4), T_["problem"] + 0.1, 0.4)
+            put(hiss(1.4, 0.6), T_["toowell"] + 0.3, 0.45); for_ = [put(S.clink(R, 500, 0.3) * 0.6, T_["sandals"] + 0.3 + k * 0.3, 0.35) for k in range(4)]
+            tb = T_["burn"]; put(hiss(1.0, 0.9), tb + 0.1, 0.6); put(S.whoa(R), tb + 0.15, 0.55); put(I.timpani(m2f(36), 1.0, R), tb + 0.05, 0.6)
+        elif NAME == "hr_hannibal_rock":
+            put(crackle(3.6, 0.9), 0.0, 0.7); put(S.whoosh(0.8, R, peak=0.3, f_lo=150, f_hi=1200, tail=0.4), 0.0, 0.5)               # the rock on fire
+            put(I.timpani(m2f(38), 0.8, R), T_["open2"] + 0.1, 0.6)
+            for k in range(8): put(S.column_stomp(R) * 0.5 if hasattr(S, "column_stomp") else S.push_thump(R) * 0.5, T_["q"] + 0.2 + k * 0.32, 0.35)   # elephants walking
+            put(I.brass(m2f(50), 0.6, 0.8, R, kind="tuba", scoop=12, fall=0), T_["q2"] + 0.2, 0.45)                                   # trumpet
+            put(I.brass(m2f(55), 0.5, 0.9, R, kind="tuba", scoop=10, fall=0), T_["invade"] + 0.1, 0.4)
+            put(S.splash_big(R) if hasattr(S, "splash_big") else S.whoosh(0.6, R), T_["sail"] + 0.2, 0.4)
+            put(S.wood_crack(R) if hasattr(S, "wood_crack") else S.push_thump(R), T_["navy"] + 1.1, 0.6); put(S.whoa(R), T_["navy"] + 1.2, 0.45)
+            put(S.breeze(4.0, R) if hasattr(S, "breeze") else hiss(4.0, 0.3, 300, 2000), T_["mtn"], 0.35)
+            put(S.whoosh(1.0, R, peak=0.3, f_lo=200, f_hi=1500, tail=0.5), T_["slide"] + 0.4, 0.5); put(S.oof(R, "whoa"), T_["slide"] + 0.5, 0.5)
+            put(S.push_thump(R) * 0.6, T_["slide"] + 1.5, 0.4)
+            put(I.timpani(m2f(36), 1.0, R), T_["rock"] + 0.1, 0.7)
+            put(S.clink(R, 2400, 0.5) * 0.9, T_["bounce"] + 0.1, 0.6); put(S.clink(R, 3100, 0.5) * 0.7, T_["bounce"] + 0.3, 0.5)
+            for k in range(3): put(S.oof(R, "oof") * 0.7, T_["push"] + 0.3 + k * 0.3, 0.5, 0.2)
+            put(I.brass(m2f(36), 0.8, 0.8, R, kind="tuba", scoop=-30, fall=-8), T_["weighs"] + 0.6, 0.45)
+            for k in range(6): put(S.wood_crack(R) * 0.4 if hasattr(S, "wood_crack") else S.push_thump(R) * 0.4, T_["trees"] + 0.2 + k * 0.25, 0.35)
+            put(S.whoosh(1.2, R, peak=0.35, f_lo=150, f_hi=1200, tail=0.6), T_["fire"] - 0.1, 0.55); put(crackle(5.0, 1.0), T_["fire"], 0.6)
+            put(hiss(2.2, 1.0, 1500, 9000), T_["pour"] + 0.3, 0.7)
+            put(S.wood_crack(R) if hasattr(S, "wood_crack") else S.push_thump(R), T_["cracks"] + 0.1, 0.9); put(I.timpani(m2f(36), 1.0, R), T_["cracks"] + 0.1, 0.8)
+            for k in range(8): put(S.hammer_hit(R, 0.15) * 0.6, T_["hack"] + 0.2 + k * 0.22, 0.4)
+            ti = T_["walkin"]; put(I.brass(m2f(52), 0.8, 1.2, R, kind="tuba", scoop=14, fall=0), ti + 0.2, 0.5)
+            tz = T_["italy"]; put(choir(1.6, 55, 0.9), tz, 0.6); put(I.cymbal(0.8, R, 1.2), tz, 0.45); put(I.timpani(m2f(36), 1.0, R), tz, 0.7)
+        else:   # hr_yakhchal
+            put(S.rattle(0.4, R, density=40) * 0.5, 0.05, 0.4); put(I.glock(m2f(88), 0.6, R), 0.0, 0.5); put(I.glock(m2f(95), 0.6, R), 0.15, 0.45)   # ice clink
+            put(S.breeze(3.0, R) if hasattr(S, "breeze") else hiss(3.0, 0.3, 300, 2000), T_["open2"], 0.4)
+            put(S.whoosh(1.0, R, peak=0.3, f_lo=150, f_hi=1200, tail=0.5), T_["open3"], 0.45)
+            put(hiss(2.0, 0.3, 300, 2500), T_["q"], 0.35); put(S.oof(R, "whoa") * 0.6, T_["q"] + 0.6, 0.4)                            # heat
+            put(S.crickets(2.0, R) if hasattr(S, "crickets") else hiss(2.0, 0.2), T_["night"], 0.4)
+            put(I.brass(m2f(38), 0.7, 0.7, R, kind="tuba", scoop=-20, fall=-6), T_["barely"] + 0.5, 0.4)
+            put(S.push_thump(R) * 0.6, T_["hole"] + 0.4, 0.45)
+            put(hiss(1.6, 0.7, 1500, 8000), T_["noon"] + 0.3, 0.5)
+            put(S.push_thump(R) * 0.6, T_["roof"] + 0.4, 0.45); put(S.whoosh(0.8, R, peak=0.35, f_lo=200, f_hi=2500), T_["oven"], 0.55); put(hiss(1.2, 0.9), T_["oven"] + 0.05, 0.6)
+            put(I.timpani(m2f(38), 0.9, R), T_["built"] + 0.1, 0.6); put(I.glock(m2f(91), 0.7, R), T_["built"] + 0.2, 0.45)
+            for k in range(8): put(S.hammer_hit(R, 0.12) * 0.4, T_["wall"] + 0.2 + k * 0.25, 0.3)
+            put(S.rattle(0.8, R, density=50) * 0.5, T_["freeze"] + 0.8, 0.4); put(I.glock(m2f(96), 0.6, R), T_["freeze"] + 1.0, 0.45)
+            for k in range(6): put(S.clink(R, 1800 + 60 * k, 0.3) * 0.5, T_["cut"] + 0.3 + k * 0.3, 0.35)
+            put(S.whoosh(1.2, R, peak=0.3, f_lo=150, f_hi=1200, tail=0.5), T_["pit"], 0.45)
+            put(S.whoosh(1.6, R, peak=0.3, f_lo=200, f_hi=1500, tail=0.8), T_["wind"] + 0.2, 0.5)
+            put(choir(2.6, 57, 0.7), T_["stays"], 0.45); put(I.glock(m2f(91), 0.6, R), T_["summer"] + 0.1, 0.45)
+            td = T_["desert"]; put(I.timpani(m2f(36), 1.0, R), td, 0.7); put(I.cymbal(0.7, R, 1.0), td, 0.4); put(I.glock(m2f(96), 0.8, R), td + 0.1, 0.5)
+    elif NAME == "hr_colosseum_lifts":   # History Reloaded: Colosseum lifts''')
+open(p,'w').write(s)
+EOF
+grep -n "^def splash_big\|^def wood_crack\|^def breeze\|^def crickets\|^def column_stomp\|^def oof" -A1 sfx_gen.py | head -20
+===== zi8euB OUTPUT =====
+96:def column_stomp(r, intensity=1.0, foot=0, boots=30, spread=0.007, width=0.6, boom_gain=1.0):
+97-    """74 men landing the same foot together: ~30 audible boots with tiny timing spread + deck boom + kit jingle"""
+--
+228:def wood_crack(r):
+229-    """deck slamming down: splintering crack burst + heavy timber boom"""
+--
+265:def splash_big(r):
+266-    """the near half of the deck + 70 soldiers hitting two feet of water: thump, slap, body, bubble cloud, spray"""
+--
+350:def oof(r, kind="oof", base=None, scale=None):
+351-    """one man's impact grunt: 'oof', 'ugh', 'oh', 'ow' (falling pitch, pushed air, fricative / glottal end)"""
+--
+497:def crickets(dur, r, voices=3):
+498-    n = ns(dur)
+--
+510:def breeze(dur, r, level=1.0, gust=0.18, bright=900):
+511-    n = ns(dur)
+
+===== gxG5m7 COMMAND =====
+cd /home/user/zenit/remotion/audio_src && sed -i 's/S.oof(R, "whoa") \* 0.6/S.whoa(R) * 0.6/; s/S.oof(R, "whoa")/S.whoa(R)/g' short_mix.py && sed -i 's/put(S.column_stomp(R) \* 0.5 if hasattr(S, "column_stomp") else S.push_thump(R) \* 0.5,/put(S.push_thump(R) * 0.5,/' short_mix.py && for n in hr_hypocaust hr_hannibal_rock hr_yakhchal; do python3 short_mix.py $n 2>&1 | tail -2; done
+===== gxG5m7 OUTPUT =====
+LUFS -14.000626841024514 TP -2.1939438267634235 dur 40.733333333333334
+LUFS -14.002014754486785 TP -2.1685027666810823 dur 40.7
+                                                                   ~~^^^^^^^^^
+KeyError: 'open3'
