@@ -1,0 +1,94 @@
+// History Reloaded shell (rebuilt 13.12.2026): one WebGL canvas driven by an HRStage, word-timed captions, top tags and stamps.
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import * as THREE from "three";
+import { HRStage, Word, autoCaps, cl, E } from "./hrkit";
+
+export const SAFE = 80;
+const FONT = "HRFredoka";
+let fontP: Promise<void> | null = null;
+const loadFont = () => (fontP ??= new FontFace(FONT, `url(${staticFile("fonts/fredoka-latin-700-normal.woff2")})`, { weight: "700" })
+  .load().then((ff) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(ff); }).catch(() => undefined));
+
+const outline = (w: number, c = "#000") => { const s: string[] = []; for (let a = 0; a < 16; a++) s.push(`${(w * Math.cos((a * Math.PI) / 8)).toFixed(1)}px ${(w * Math.sin((a * Math.PI) / 8)).toFixed(1)}px 0 ${c}`); return s.join(","); };
+const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
+  fontFamily: `${FONT}, Arial Black, sans-serif`, fontWeight: 700, fontSize: size, color: col, lineHeight: 1.05, textAlign: "center",
+  textShadow: `${outline(Math.max(4, size * 0.09))}, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.5)`, letterSpacing: 1,
+});
+
+type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; children?: React.ReactNode };
+export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, children }) => {
+  const f = useCurrentFrame(); const { width, height } = useVideoConfig();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [h0] = useState(() => delayRender("HRShell init"));
+  const st = useRef<{ r: THREE.WebGLRenderer; s: HRStage; cam: THREE.PerspectiveCamera } | null>(null);
+  const [ready, setReady] = useState(false); const done0 = useRef(false);
+  const caps = useMemo(() => autoCaps(words), [words]);
+
+  useEffect(() => {
+    let live = true;
+    loadFont().then(() => {
+      if (!live || !ref.current) return;
+      const r = new THREE.WebGLRenderer({ canvas: ref.current, antialias: true, preserveDrawingBuffer: true });
+      r.setPixelRatio(1); r.setSize(width, height, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+      r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+      const s = make(); if (fog) s.scene.fog = new THREE.Fog(fog, fogNear, fogFar);
+      st.current = { r, s, cam: new THREE.PerspectiveCamera(36, width / height, 0.05, 3000) };
+      setReady(true);
+    });
+    return () => { live = false; st.current?.r.dispose(); st.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const S = st.current; if (!S || !ready) return;
+    const c = S.s.pose(f);
+    S.cam.fov = c.fov ?? 36; S.cam.position.set(...c.pos); S.cam.lookAt(...c.look); S.cam.updateProjectionMatrix();
+    S.s.setView(height, S.cam.fov);
+    S.r.render(S.s.scene, S.cam);
+    if (!done0.current) { done0.current = true; continueRender(h0); }
+  }, [f, ready, height]);
+
+  const t = f / 30, cap = caps.find((c) => t >= c.s - 0.05 && t < c.e + 0.05);
+  const pop = cap ? 0.85 + 0.15 * E(t, cap.s - 0.05, cap.s + 0.08) : 1;
+  return (
+    <AbsoluteFill style={{ backgroundColor: fog ?? "#000" }}>
+      <canvas ref={ref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
+      {children}
+      {cap ? (
+        <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * 0.61, display: "flex", justifyContent: "center" }}>
+          <div style={{ ...textStyle(104), transform: `scale(${pop})` }}>{cap.t}</div>
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+type TagP = { f: number; a: number; b: number; text: string; col?: string; size?: number; stamp?: boolean };
+/** a top banner (hook line / place-and-date / name stamp); a === 0 means fully shown from frame 0 */
+export const TopTag: React.FC<TagP> = ({ f, a, b, text, col = "#ffffff", size = 72, stamp }) => {
+  if (f < a || f >= b) return null;
+  const k = a === 0 ? 1 : E(f, a, a + 6), out = 1 - E(f, b - 5, b);
+  const sc = stamp ? 1 + 0.25 * (1 - E(f, a, a + 7)) : 0.9 + 0.1 * k;
+  return (
+    <div style={{ position: "absolute", left: SAFE, right: SAFE, top: 250, display: "flex", justifyContent: "center", opacity: Math.min(k, out) }}>
+      <div style={{ ...textStyle(size, col), transform: `scale(${sc}) rotate(${stamp ? -3 : 0}deg)` }}>{text}</div>
+    </div>
+  );
+};
+
+type Stamp = { a: number; b: number; text: string; col: string; size?: number; top?: number };
+/** reaction stamps: pop in at 1.2x, tilt -4 deg, fit inside the safe width */
+export const Stamps: React.FC<{ f: number; list: Stamp[] }> = ({ f, list }) => (
+  <>
+    {list.filter((s) => f >= s.a && f < s.b).map((s, i) => {
+      const size = Math.min(s.size ?? 150, ((1080 - 2 * SAFE) / Math.max(1, s.text.length)) * 1.6);
+      const pop = 1.2 - 0.2 * E(f, s.a, s.a + 6), op = cl((f - s.a) / 3) * (1 - E(f, s.b - 4, s.b));
+      return (
+        <div key={i} style={{ position: "absolute", left: SAFE, right: SAFE, top: s.top ?? 430, display: "flex", justifyContent: "center", opacity: op }}>
+          <div style={{ ...textStyle(size, s.col), transform: `scale(${pop}) rotate(-4deg)` }}>{s.text}</div>
+        </div>
+      );
+    })}
+  </>
+);
