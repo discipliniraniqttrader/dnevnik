@@ -88,7 +88,7 @@ const makeMats = () => {
   return {
     // contrast for a phone screen: pale limestone wall + light door, dark bolt, ivory pins, gold key
     bolt: S2({ map: wt, color: "#4a2812" }), boltCut: S2({ map: wt, color: "#7a4822" }), pins: S2({ color: "#fffaf0", emissive: new THREE.Color("#3a3428"), roughness: 0.6 }), key: S2({ color: "#ffbe1e", emissive: new THREE.Color("#4a3000"), roughness: 0.5 }),
-    box: S2({ map: wt, color: "#b08050" }), boxBack: S2({ color: "#2e1a0c" }), boxCut: S2({ map: wt, color: "#c89a68" }), door: S2({ map: wt, color: "#d8b07a" }), staple: S2({ map: wt, color: "#8a5a30" }),
+    box: S2({ map: wt, color: "#b08050" }), boxBack: S2({ color: "#2e1a0c" }), boxCut: S2({ map: wt, color: "#c89a68" }), door: S2({ map: wt, color: "#f4ecd8" }), staple: S2({ map: wt, color: "#8a5a30" }),
     mud: S2({ map: mb.map, bumpMap: mb.bump, bumpScale: 1.5 }), mudCut: S2({ map: noiseTex(73, [214, 200, 176], 0.3) }), sand: S2({ map: noiseTex(75, [228, 200, 146], 0.25) }),
     soil: S2({ map: soilTex() }), dark: S2({ color: "#2a1e16" }), rope: S2({ map: rt, color: "#e0c890" }), rock: S2({ map: noiseTex(77, [150, 140, 126], 0.45) }),
     palm: S2({ color: "#4a8a3a" }), trunk: S2({ color: "#8a6a44" }), pyr: S2({ map: noiseTex(79, [222, 196, 140], 0.2) }), stool: S2({ color: "#7a4a24" }),
