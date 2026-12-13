@@ -1,0 +1,10 @@
+{
+ "series": "History Reloaded",
+ "channel": "History Reloaded",
+ "format": "MACHINE: strange-fact open + question + 3 absurd fails + machine cutaway (fast/slow/fast, colored part labels) + twist, hard end",
+ "location_caption": "Ancient Greece",
+ "title": "How to Move Water Uphill With No Pump",
+ "open": "This machine moves water uphill. No pump. No electricity.",
+ "narration": "This machine moves water uphill. No pump. No electricity. How do you get water from a river up to your field? Carry buckets? Thousands of trips. A bucket on a swinging pole? Your back gives up by noon. Dig a channel? Water doesn't flow uphill. So you take a long wooden screw, inside a tube. Tilt it into the river, and turn the handle. Each turn scoops a little water into the bottom of the spiral, and the spiral carries it up. Turn after turn, it pours out at the top. It's named after Archimedes, over two thousand years ago. And giant ones still pump water in the Netherlands today.",
+ "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)"
+}
