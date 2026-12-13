@@ -5,6 +5,7 @@ import { HistoryHypocaustShort, HR_HYPOCAUST_TOTAL } from "./videos/history/Hist
 import { HistoryHannibalShort, HR_HANNIBAL_TOTAL } from "./videos/history/HistoryHannibalShort";
 import { HRCharTest, HRElephantTest } from "./videos/history/CharTest";
 import { HistoryCraneShort, HR_CRANE_TOTAL } from "./videos/history/HistoryCraneShort";
+import { HistoryTrebuchetShort, HR_TREBUCHET_TOTAL } from "./videos/history/HistoryTrebuchetShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
 
 const V = { width: 1080, height: 1920, fps: 30 } as const;
@@ -14,6 +15,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HistoryYakhchalShort" component={HistoryYakhchalShort} durationInFrames={HR_YAKHCHAL_TOTAL} {...V} />
     <Composition id="HistoryHannibalShort" component={HistoryHannibalShort} durationInFrames={HR_HANNIBAL_TOTAL} {...V} />
     <Composition id="HistoryCraneShort" component={HistoryCraneShort} durationInFrames={HR_CRANE_TOTAL} {...V} />
+    <Composition id="HistoryTrebuchetShort" component={HistoryTrebuchetShort} durationInFrames={HR_TREBUCHET_TOTAL} {...V} />
     <Composition id="HRElephantTest" component={HRElephantTest} durationInFrames={10} {...V} />
     <Composition id="HRCharTest" component={HRCharTest} durationInFrames={40} {...V} />
   </>

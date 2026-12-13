@@ -375,7 +375,7 @@ export const phaseFn = (knots: [number, number][], max = 4000) => {
 };
 /** light a part up in its label colour (k 0..1); call with k = 0 to switch it off */
 export const lightUp = (m: THREE.Material | THREE.Material[], col: string, k: number) => {
-  (Array.isArray(m) ? m : [m]).forEach((x) => { const s = x as THREE.MeshStandardMaterial; if (!s.emissive) return; s.emissive.set(col); s.emissiveIntensity = 0.85 * cl(k); });
+  (Array.isArray(m) ? m : [m]).forEach((x) => { const s = x as THREE.MeshStandardMaterial; if (!s.emissive) return; s.emissive.set(col); s.emissiveIntensity = 0.6 * cl(k); });
 };
 const UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
 /** a unit cylinder (height 1 along y) stretched between two points */

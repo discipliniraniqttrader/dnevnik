@@ -78,6 +78,7 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
     g.globalAlpha = Math.min(1, a * 2);
     g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
     let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
+    if (py + ph / 2 > H * 0.57 && py - ph / 2 < H * 0.71) py = py < H * 0.64 ? H * 0.57 - ph / 2 : H * 0.71 + ph / 2;   // keep clear of the captions
     g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 14; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
     g.strokeStyle = l.col; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
     g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 17, 0, Math.PI * 2); g.fill(); g.fillStyle = l.col; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
