@@ -27,8 +27,7 @@ export const tbStamps = () => [
   { a: T.bounce + 10, b: T.sling - 2, text: "BONK!", col: "#ffd84a" },
   { a: T.snap + 2, b: T.lever - 2, text: "SNAP!", col: "#ff5a2a" },
   { a: T.tired + 4, b: T.built - 2, text: "3 SHOTS... DONE", col: "#9ad8ff" },
-  { a: T.flies + 34, b: T.again - 2, text: "300 M", col: "#ffd84a" },
-  { a: T.animals + 30, b: T.purpose - 2, text: "EWWW!", col: "#8ad84a" },
+  { a: T.animals + 22, b: T.purpose - 2, text: "EWWW!", col: "#8ad84a" },
   { a: T.purpose + 2, b: T.end, text: "ON PURPOSE", col: "#ff5a2a" },
 ].filter((s) => s.b > s.a);
 
@@ -168,7 +167,7 @@ const build = (M: Mats, root: THREE.Group) => {
 // ---------------- the motion of the machine ----------------
 /** throw progress for the trebuchet at frame f (-1 = not shown); open + built: full speed; drops..stone: slow; again: fast cycles */
 const uAt = (f: number) => {
-  if (f < T.q) return cl(0.62 + f / 40, 0, 1);
+  if (f < T.q) return cl(0.74 + f / 40, 0, 1);
   if (f < T.built) return 0;
   if (f < T.arm) return cl((f - T.built - 8) / 26, 0, 1);
   if (f < T.drops) return 0;
@@ -181,8 +180,9 @@ const uAt = (f: number) => {
 const flight = (f: number, fr: number, n: number, to: V3, h: number) => (f >= fr && f <= fr + n ? arc(REL, to, (f - fr) / n, h) : null);
 const fRel = (a: number, b: number) => a + (b - a) * 0.82;            // frame of release in a linear u ramp a..b
 const SLOW_REL = T.stone, SLOW_HIT = T.again - 8;
-const stoneCam = (f: number): Cam => { const p = flight(f, SLOW_REL, SLOW_HIT - SLOW_REL, [PX, 7.5, W0 - 0.2], 22) ?? [PX, 7.5, W0 - 0.2];
-  return side(0, 1, { x: PX, z: p[2], y: p[1], d: 18, h: 0.5, yaw: -16 }, { x: PX, z: p[2], y: p[1], d: 18, h: 0.5, yaw: -16 })(f); };
+const stoneCam = (f: number): Cam => { const p = flight(f, SLOW_REL, SLOW_HIT - SLOW_REL, [PX, 7.5, W0 - 0.2], 10) ?? [PX, 7.5, W0 - 0.2];
+  const k = cl((f - SLOW_REL) / (SLOW_HIT - SLOW_REL)), y = p[1] - 1.2;
+  return side(0, 1, { x: PX + 1, z: p[2] + 1.5, y, d: 15, h: 6.5, yaw: -50 + 10 * k }, { x: PX + 1, z: p[2] + 1.5, y, d: 15, h: 6.5, yaw: -50 + 10 * k })(f); };
 
 // ---------------- shots ----------------
 const shots: Shot[] = [
@@ -200,16 +200,18 @@ const shots: Shot[] = [
   { at: T.stone, cam: stoneCam },
   { at: T.again, cam: side(T.again, T.armies, { x: PX, z: 2, y: 7.2, d: 40, h: 1.4, yaw: -24 }, { x: PX, z: 2, y: 7.2, d: 37, h: 1.4, yaw: -16 }) },
   { at: T.armies, cam: side(T.armies, T.fire, { x: 1.6, z: W0 + 1.5, y: WH + 0.8, d: 13, h: 0.4, yaw: -22 }, { x: 1.6, z: W0 + 1.5, y: WH + 0.8, d: 12, h: 0.4, yaw: -14 }) },
-  { at: T.fire, cam: side(T.fire, T.purpose, { x: 2.0, z: W1 + 5, y: 6.5, d: 26, h: 1.2, yaw: -20 }, { x: 2.0, z: W1 + 6, y: 6.0, d: 23, h: 1.2, yaw: -14 }) },
+  { at: T.fire, cam: side(T.fire, T.animals, { x: 2.0, z: W1 + 4, y: 6.5, d: 24, h: 1.2, yaw: -20 }, { x: 2.0, z: W1 + 5, y: 5.0, d: 20, h: 1.2, yaw: -16 }) },
+  { at: T.animals, cam: side(T.animals, T.purpose, { x: 2.6, z: W1 + 7.2, y: 2.2, d: 12.5, h: 1.0, yaw: -20 }, { x: 2.6, z: W1 + 7.2, y: 2.0, d: 11, h: 1.0, yaw: -14 }) },
   { at: T.purpose, cam: side(T.purpose, T.end, { x: 1.2, z: -11.2, y: 1.5, d: 5.4, h: 0.7, yaw: -14 }, { x: 1.2, z: -11.2, y: 1.5, d: 4.8, h: 0.7, yaw: -8 }) },
 ];
 shots.sort((a, b) => a.at - b.at);
-const cowAt = (f: number): V3 => f < OPEN_REL ? throwAt(uAt(f)).stone : arc(REL, COW_TO, cl((f - OPEN_REL) / (T.q - 14 - OPEN_REL)), 26);
+const COW_LAND = 34;                                                     // the cow clears the wall inside the first second
+const cowAt = (f: number): V3 => f < OPEN_REL ? throwAt(uAt(f)).stone : arc(REL, COW_TO, cl((f - OPEN_REL) / (COW_LAND - OPEN_REL)), 8);
 const OPEN = (f: number): Cam => f < T.open2
-  ? (() => { const p = cowAt(f), q = cowAt(0); return side(0, T.open2, { x: PX, z: lerp(q[2], p[2], 0.9) + 1, y: lerp(q[1], p[1], 0.9) - 0.4, d: 26, h: 0.5, yaw: -18 }, { x: PX, z: lerp(q[2], p[2], 0.9) + 1, y: lerp(q[1], p[1], 0.9) - 0.4, d: 26, h: 0.5, yaw: -14 })(f); })()
-  : side(T.open2, T.q, { x: 2.0, z: W1 + 1, y: 8.5, d: 26, h: 1.0, yaw: -20 }, { x: 2.0, z: W1 + 2, y: 8.0, d: 24, h: 1.0, yaw: -14 })(f);
+  ? { pos: [-9 + 0.8 * E(f, 0, T.open2), 17, -30 + 2 * E(f, 0, T.open2)], look: [2.5, 7.5, 24], fov: 36 }
+  : side(T.open2, T.q, { x: 2.6, z: W1 + 6.6, y: 1.9, d: 11, h: 0.8, yaw: -20 }, { x: 2.6, z: W1 + 6.6, y: 1.9, d: 10, h: 0.8, yaw: -14 })(f);
 export const TB_CUTS = () => [...new Set([0, T.open2, ...shots.map((s) => s.at)])].sort((a, b) => a - b);
-const OPEN_REL = fRel(-0.62 * 40, 0.38 * 40), COW_TO: V3 = [3.2, 0.9, W1 + 8];
+const OPEN_REL = fRel(-0.74 * 40, 0.26 * 40), COW_TO: V3 = [3.2, 1.65, W1 + 8];
 
 // ---------------- the stage ----------------
 export class TrebuchetStage extends HRStage {
@@ -235,8 +237,9 @@ export class TrebuchetStage extends HRStage {
     H.cow.visible = f < T.q || (f >= T.animals && f < T.end);
     if (f < T.q) {
       if (f < OPEN_REL) { H.cow.position.set(t.stone[0], t.stone[1] - 0.9, t.stone[2]); H.cow.rotation.set(Math.PI + t.psi, 0, 0); }
-      else { const k = cl((f - OPEN_REL) / (T.q - 14 - OPEN_REL)), p = arc(REL, COW_TO, k, 26); H.cow.position.set(...p); H.cow.rotation.set(-k * 7, 0, Math.PI * (k < 1 ? 1 : 1)); if (k >= 1) H.cow.rotation.set(0, 0.6, Math.PI); }
-      this.impact(f, "cowland", T.q - 14, COW_TO, "#ffd88a", 1.4);
+      else { const k = cl((f - OPEN_REL) / (COW_LAND - OPEN_REL)), p = arc(REL, COW_TO, k, 8); H.cow.position.set(...p); H.cow.rotation.set(-k * 7, 0, Math.PI * (k < 1 ? 1 : 1)); if (k >= 1) H.cow.rotation.set(0, 0.6, Math.PI); }
+      H.cow.scale.setScalar(f < T.open2 ? 1.7 : 1);
+      this.impact(f, "cowland", COW_LAND, COW_TO, "#ffd88a", 1.4);
     }
     // labels: they follow the parts (pivot fixed, counterweight and sling move in the slow throw)
     const cwP = new THREE.Vector3(); Tr.cw.getWorldPosition(cwP);
@@ -252,8 +255,15 @@ export class TrebuchetStage extends HRStage {
     // flights: the full-speed shot, the slow shot (hits the wall top), the fast cycles; dust on impact
     const fly = (p: V3 | null, key: string) => { if (!p) return; const s = this.prop(key, () => mesh(new THREE.DodecahedronGeometry(SR, 1), M.rock)); s.position.set(...p); s.rotation.set(f * 0.3, f * 0.2, 0); };
     fly(flight(f, fRel(T.built + 8, T.built + 34), 40, [PX, 6, W0 - 0.2], 20), "fs0");
-    fly(flight(f, SLOW_REL, SLOW_HIT - SLOW_REL, [PX, 7.5, W0 - 0.2], 22), "fs1");
+    fly(flight(f, SLOW_REL, SLOW_HIT - SLOW_REL, [PX, 7.5, W0 - 0.2], 10), "fs1");
     this.impact(f, "hit1", SLOW_HIT, [PX, 7.5, W0 - 0.4], "#ffd88a", 2.0);
+    const dl = this.prop("distLine", () => { const g = new THREE.Group(); g.add(block(new THREE.MeshBasicMaterial({ color: "#ffffff" }), [PX - 0.1, 0.02, 6], [PX + 0.1, 0.06, W0 - 0.5], 1));
+      for (let z = 6; z < W0; z += 6) g.add(block(new THREE.MeshBasicMaterial({ color: "#ffd84a" }), [PX - 0.3, 0.02, z], [PX + 0.3, 0.08, z + 0.3], 1)); return g; });
+    dl.visible = f >= T.stone && f < T.again;
+    if (f >= T.stone + 4 && f < T.again) { const p = flight(f, SLOW_REL, SLOW_HIT - SLOW_REL, [PX, 7.5, W0 - 0.2], 10) ?? [PX, 7.5, W0 - 0.2];
+      this.labels.push({ t: `${Math.round(300 * cl((p[2] - REL[2]) / (W0 - REL[2])))} M`, col: "#ffd84a", p: [PX, p[1], p[2]], a: E(f, T.stone + 4, T.stone + 10), off: [-200, 170] });
+      const k = cl((f - SLOW_REL) / (SLOW_HIT - SLOW_REL));                                     // dotted trail = the distance flown
+      for (let i = 0; i < 40; i++) { const t = (i / 40) * k; if (t > k - 0.01) break; this.puffs.put(arc(REL, [PX, 7.5, W0 - 0.2], t, 10), 0.16, i % 2 ? "#ffffff" : "#ffd84a", 0.95); } }
     if (f >= T.again && f < T.armies) for (let c = 0; c < 4; c++) { const fr = T.again + c * 22 + 14 * UR; fly(flight(f, fr, 26, [PX + c * 0.5, 4 + 2 * c, W0 - 0.2], 20), "fa" + c); }
     // crew: winch men turning the hand wheels (resetting), the trigger man, the boss; in the open they cheer
     const crewOn = f < T.q || f >= T.built;
@@ -268,7 +278,8 @@ export class TrebuchetStage extends HRStage {
     // ---- the castle defenders ----
     const defFace = f >= T.animals + 20 ? "frown" : f >= T.fire || (f >= T.open2 && f < T.q) ? "o" : "calm";
     for (let i = 0; i < 4; i++) act("d" + i, DEF(i), [1.3 + (i % 2) * 0.9, WH, W0 + 0.9 + i * 0.9], FACE - 0.2, (f >= T.open2 && f < T.q) || f >= T.fire ? "shock" : "stand", f * 0.3 + i, { face: defFace });
-    for (let i = 0; i < 2; i++) act("dc" + i, DEF(i + 2), [2.2 + i * 1.8, 0, W1 + 4 + i * 2], FACE - 0.8, (f >= T.open2 && f < T.q) || f >= T.fire ? "shock" : "stand", f * 0.3 + i, { face: defFace });
+    const recoil = (f >= T.open2 && f < T.q) || f >= T.animals + 20;
+    for (let i = 0; i < 3; i++) act("dc" + i, DEF(i + 2), [[1.7, W1 + 5.6], [4.8, W1 + 10.8], [1.5, W1 + 10.4]][i].length ? [[1.7, 0, W1 + 5.6], [4.8, 0, W1 + 10.8], [1.5, 0, W1 + 10.6]][i] as V3 : [0, 0, 0], [0.2, Math.PI - 0.3, Math.PI + 0.5][i], recoil || f >= T.fire ? "shock" : "stand", f * 0.3 + i, { face: recoil ? "frown" : defFace, pitch: recoil ? -0.25 : 0 });
     // ---- fail 1: a rock thrown by hand bounces off the wall and back onto his head ----
     if (f >= T.hand && f < T.sling) {
       const k0 = T.hand + 22, k1 = T.bounce + 2, k2 = k1 + 16, hit = f >= k2;
@@ -306,9 +317,10 @@ export class TrebuchetStage extends HRStage {
     if (H.pot.visible) { const k = cl((f - (T.fire - 18)) / 36), p = arc([PX, 14, W0 - 22], [4, 0.5, W1 + 5], k, 6); H.pot.position.set(...p);
       this.glowP.column(f, { at: p, t0: T.fire - 18, k: 12, life: 10, rise: 0.8, spread: 0.6, size: [0.7, 0.2], col: "#ff7a20", op: 0.9 });
       if (k >= 1) for (let i = 0; i < 3; i++) this.glowP.column(f, { at: [4 + i, 0.3, W1 + 5 - i], t0: T.fire + 18, k: 14, life: 16, rise: 2.4, spread: 1.4, size: [1.0, 0.3], col: "#ff6a1a", op: 0.85, seed: i }); }
-    if (f >= T.animals) { const k = cl((f - T.animals) / 34), p = arc([PX, 16, W0 - 26], [3.0, 0.9, W1 + 9], k, 7); H.cow.position.set(...p); H.cow.rotation.set(-k * 5, 0.4, Math.PI);
-      if (k >= 1) { H.cow.rotation.set(0, 0.5, Math.PI); for (let i = 0; i < 3; i++) this.puffs.column(f, { at: [3.0 + i * 0.4, 1.6, W1 + 9], t0: T.animals + 34, k: 4, life: 24, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#8aa83a", op: 0.5, seed: i }); }
-      this.impact(f, "cow2", T.animals + 34, [3.0, 0.4, W1 + 9], "#ffd88a", 1.4); }
+    if (f >= T.q) H.cow.scale.setScalar(1);
+    if (f >= T.animals) { const k = cl((f - T.animals) / 20), p = arc([PX, 16, W0 - 26], [3.0, 1.65, W1 + 9], k, 7); H.cow.position.set(...p); H.cow.rotation.set(-k * 5, 0.4, Math.PI);
+      if (k >= 1) { H.cow.rotation.set(0, 0.5, Math.PI); for (let i = 0; i < 3; i++) this.puffs.column(f, { at: [3.0 + i * 0.4, 1.6, W1 + 9], t0: T.animals + 20, k: 4, life: 24, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#8aa83a", op: 0.5, seed: i }); }
+      this.impact(f, "cow2", T.animals + 20, [3.0, 0.4, W1 + 9], "#ffd88a", 1.4); }
     this.finish();
     void flick; void hump;
     return cam;
