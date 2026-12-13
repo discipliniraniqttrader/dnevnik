@@ -18,7 +18,7 @@ const { S, SW } = clock(CRW);
 export const T = {
   open2: SW(0, "and") - 2, q: S(1) - 3, ropes: S(2) - 3, fifty: S(3) - 3, ramp: S(4) - 3, city: S(5) - 3, lever: S(6) - 3, snaps: S(7) - 2,
   built: S(8) - 3, rope: SW(9, "rope") - 2, pulley: SW(9, "pulley") - 2, axle: SW(9, "axle") - 2, wheel: SW(9, "wheel") - 2,
-  climb: S(10) - 3, hamster: S(11) - 3, step: S(12) - 3, push: S(13) - 3, many: SW(13, "many") - 2, few: S(14) - 3, years: S(15) - 3, cath: S(16) - 3, roof: SW(16, "roof") - 4,
+  climb: S(10) - 3, hamster: S(11) - 3, step: S(12) - 3, push: S(13) - 3, many: SW(13, "many") - 2, few: S(14) - 3, years: S(15) - 3, cath: S(16) - 3, roof: SW(16, "still") - 2,
   end: CR_FRAMES,
 };
 export const crStamps = () => [
@@ -164,7 +164,7 @@ const build = (M: Mats, root: THREE.Group) => {
   const towerZ = -20; cath.add(block(M.cath, [0, 0, towerZ - 4], [8, 30, towerZ + 4], 3)); cath.add(mesh(new THREE.ConeGeometry(5.2, 12, 4).rotateY(Math.PI / 4), M.slate, [4, 36, towerZ]));
   for (let i = 0; i < 3; i++) cath.add(block(M.dark, [-0.02, 8 + i * 7, towerZ - 1], [0.02, 12 + i * 7, towerZ + 1], 1));
   const crane2 = makeCrane(M, true); crane2.g.position.set(0, 0, 29.5); root.add(crane2.g);
-  const aw = makeWheel(M, 1.9, true); aw.g.position.set(1.9, CH + 2.4, -4); cath.add(aw.g);
+  const aw = makeWheel(M, 1.9, true); aw.g.position.set(1.9, CH + 2.4, -4); cath.add(aw.g); aw.coil.scale.set(0.4, RD, RD); aw.coil.position.x = DX - WX + 0.13;
   for (const x of [0.75, 3.05]) cath.add(rodTo(unitRod(0.1, M.truss), [x, CH + 0.35, -4], [x, CH + 2.5, -4]));
   cath.add(block(M.dark, [0.3, CH - 0.01, -4.1], [1.1, CH + 0.37, -3.3], 1));
   const aRope = unitRod(0.04, M.rope); cath.add(aRope);
@@ -176,7 +176,7 @@ const shots: Shot[] = [
   { at: T.q, cam: side(T.q, T.ropes, { x: 1.2, z: FY - 1.6, y: 1.3, d: 7.5, h: 0.5, yaw: -24 }, { x: 1.2, z: FY - 1.6, y: 1.3, d: 6.8, h: 0.5, yaw: -16 }) },
   { at: T.ropes, cam: side(T.ropes, T.fifty, { z: FY - 6, y: 1.3, d: 13, h: 1.0, yaw: -22 }, { z: FY - 6, y: 1.3, d: 12, h: 1.0, yaw: -16 }) },
   { at: T.fifty, cam: side(T.fifty, T.ramp, { x: 1.2, z: FY - 1.4, y: 0.9, d: 6.5, h: 0.4, yaw: -26 }, { x: 1.2, z: FY - 1.4, y: 0.9, d: 5.6, h: 0.4, yaw: -20 }) },
-  { at: T.ramp, cam: side(T.ramp, T.city + 6, { x: 1.6, z: -22, y: LIFT + 2.2, d: 12, h: 2.2, yaw: -34 }, { x: 1.6, z: -22, y: LIFT + 2.2, d: 11, h: 2.2, yaw: -28 }) },
+  { at: T.ramp, cam: side(T.ramp, T.city + 6, { x: 1.7, z: -72, y: 2.4, d: 17, h: 2.4, yaw: -62 }, { x: 1.7, z: -76, y: 2.4, d: 17, h: 2.6, yaw: -58 }) },
   { at: T.city, cam: side(T.city, T.lever, { x: 20, z: -70, y: 4, d: 60, h: 30, yaw: -40 }, { x: 30, z: -110, y: 4, d: 170, h: 90, yaw: -46 }) },
   { at: T.lever, cam: side(T.lever, T.built, { x: 1.2, z: FY - 3.8, y: 1.2, d: 10.5, h: 0.6, yaw: -22 }, { x: 1.2, z: FY - 3.8, y: 1.2, d: 9.5, h: 0.6, yaw: -16 }) },
   { at: T.built, cam: side(T.built, T.rope, { z: 1.6, y: 4.8, d: 30, h: 1.5, yaw: -30 }, { z: 1.6, y: 4.9, d: 27, h: 1.2, yaw: -22 }) },
@@ -190,12 +190,12 @@ const shots: Shot[] = [
   { at: T.few, cam: side(T.few, T.years, { x: 1.0, z: 5.6, y: LIFT + 0.4, d: 11, h: -0.6, yaw: -18 }, { x: 1.0, z: 5.6, y: LIFT + 0.6, d: 10, h: -0.6, yaw: -12 }) },
   { at: T.years, cam: side(T.years, T.cath, { z: CZ - 26, y: 12, d: 64, h: 2, yaw: -28 }, { z: CZ - 24, y: 12, d: 58, h: 2, yaw: -22 }) },
   { at: T.cath, cam: side(T.cath, T.roof, { z: CZ - 2, y: CH, d: 50, h: 1, yaw: -14 }, { z: CZ - 3, y: CH + 2, d: 34, h: 1, yaw: -10 }) },
-  { at: T.roof, cam: side(T.roof, T.end, { x: 1.6, z: CZ - 3.5, y: CH + 2.4, d: 12, h: 0.2, yaw: -12 }, { x: 1.6, z: CZ - 3.5, y: CH + 2.4, d: 10.5, h: 0.2, yaw: -6 }) },
+  { at: T.roof, cam: side(T.roof, T.end, { x: 2.0, z: CZ - 3.6, y: CH + 1.7, d: 8.0, h: 1.0, yaw: 30 }, { x: 2.0, z: CZ - 3.6, y: CH + 1.7, d: 7.0, h: 1.0, yaw: 22 }) },
 ];
 shots.sort((a, b) => a.at - b.at);
 /** the open: the men in the wheel (payoff in motion), then the stone going up */
 const OPEN = (f: number): Cam => f < T.open2
-  ? side(0, T.open2, { x: 2.0, z: 0.3, y: 1.6, d: 7.4, h: 0.3, yaw: -24 }, { x: 2.0, z: 0.3, y: 1.6, d: 6.6, h: 0.3, yaw: -16 })(f)
+  ? side(0, T.open2, { x: 1.4, z: 1.7, y: 3.6, d: 23, h: 0.3, yaw: -14 }, { x: 1.4, z: 1.7, y: 3.8, d: 21.5, h: 0.3, yaw: -9 })(f)
   : side(T.open2, T.q, { x: 1.0, z: 3.4, y: 3.6, d: 15, h: -1.0, yaw: -16 }, { x: 1.0, z: 3.4, y: 4.2, d: 13.5, h: -1.0, yaw: -10 })(f);
 export const CR_CUTS = () => [...new Set([0, T.open2, ...shots.map((s) => s.at)])].sort((a, b) => a - b);
 
@@ -253,6 +253,7 @@ export class CraneStage extends HRStage {
 
     // ---- fail 1: fifty men on ropes; the stone barely moves ----
     H.fstone.visible = f >= T.q && f < T.built; H.fulc.visible = f >= T.lever && f < T.built; H.ramp.visible = f >= T.ramp && f < T.lever;
+    { const s = f < T.city ? lerp(0.25, 0.32, E(f, T.ramp, T.city)) : lerp(0.32, 1, E(f, T.city, T.city + 40)); H.ramp.scale.z = s; H.ramp.position.z = -14 * (1 - s); }
     if (f >= T.ropes && f < T.ramp) {
       const tug = Math.sin(f * 0.5), k = E(f, T.fifty + 10, T.fifty + 30) * 0.01;
       H.fstone.position.set(1.2, 0, FY - k); H.fstone.rotation.x = 0.006 * tug;
@@ -265,7 +266,8 @@ export class CraneStage extends HRStage {
     } else H.fstone.position.set(1.2, 0, FY);
     // ---- fail 2: the ramp, longer than the city ----
     if (f >= T.ramp && f < T.lever) {
-      for (let i = 0; i < 4; i++) { const z = -19 - i * 2.6 + 0.02 * (f - T.ramp), yy = (LIFT + 1) * cl((z + 254) / 237); act("r" + i, WORK(i), [1.2 + (i % 2) * 1.0, yy, z], 0, "carry", f * 0.35 + i, { held: "basket", face: f >= T.city ? "o" : "frown", pitch: -0.02 }); }
+      const s = H.ramp.scale.z, zEnd = -14 - 240 * s;                                   // the ramp's far (low) end in world z
+      for (let i = 0; i < 6; i++) { const z = zEnd + 3 + i * 2.4 - 0.03 * (f - T.ramp) * (i % 2 ? 1 : -1), yy = Math.max(0, (LIFT + 1) * cl((z - zEnd) / (240 * s - 3))); act("r" + i, WORK(i), [1.2 + (i % 2) * 1.0, yy, z], 0, "carry", f * 0.35 + i, { held: "basket", face: f >= T.city ? "o" : "frown", pitch: -0.02 }); }
     }
     // ---- fail 3: the lever (a pole over a log) - and it snaps ----
     if (f >= T.lever && f < T.built) {
