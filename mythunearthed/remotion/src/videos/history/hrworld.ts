@@ -71,3 +71,10 @@ export const block = (m: THREE.Material, a: [number, number, number], b: [number
   uv.needsUpdate = true;
   const o = new THREE.Mesh(g, m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.castShadow = true; o.receiveShadow = true; return o;
 };
+
+/** twisted rope: diagonal strands (tint with the material colour; repeat along the rope) */
+export const ropeTex = () => memo("rope", () => {
+  const N = 128, cv = canvas(N), g = cv.getContext("2d")!; g.fillStyle = "#d8d0c0"; g.fillRect(0, 0, N, N);
+  for (let i = -4; i < 8; i++) { g.strokeStyle = i % 2 ? "rgba(90,70,50,0.75)" : "rgba(255,250,235,0.6)"; g.lineWidth = 9; g.beginPath(); g.moveTo(i * 24, 0); g.lineTo(i * 24 + N * 0.6, N); g.stroke(); }
+  return tex(cv);
+});

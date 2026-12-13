@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { HRStage, Word, autoCaps, cl, E } from "./hrkit";
+import { HRStage, Label, Word, autoCaps, cl, E } from "./hrkit";
 
 export const SAFE = 80;
 const FONT = "HRFredoka";
@@ -19,7 +19,7 @@ const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
 type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; children?: React.ReactNode };
 export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, children }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null), lref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("HRShell init"));
   const st = useRef<{ r: THREE.WebGLRenderer; s: HRStage; cam: THREE.PerspectiveCamera } | null>(null);
   const [ready, setReady] = useState(false); const done0 = useRef(false);
@@ -46,6 +46,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
     S.cam.fov = c.fov ?? 36; S.cam.position.set(...c.pos); S.cam.lookAt(...c.look); S.cam.updateProjectionMatrix();
     S.s.setView(height, S.cam.fov);
     S.r.render(S.s.scene, S.cam);
+    if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height);
     if (!done0.current) { done0.current = true; continueRender(h0); }
   }, [f, ready, height]);
 
@@ -54,6 +55,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
   return (
     <AbsoluteFill style={{ backgroundColor: fog ?? "#000" }}>
       <canvas ref={ref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
+      <canvas ref={lref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       {children}
       {cap ? (
         <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * 0.61, display: "flex", justifyContent: "center" }}>
@@ -62,6 +64,29 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
       ) : null}
     </AbsoluteFill>
   );
+};
+
+/** machine part labels: a dot on the part, a leader line, a rounded pill in the part colour with outlined white text */
+const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCamera, W: number, H: number) => {
+  const g = cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, W, H);
+  const v = new THREE.Vector3();
+  L.filter((l) => l.a > 0.01).forEach((l) => {
+    v.set(...l.p).project(cam); if (v.z > 1) return;
+    const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; if (x < 20 || x > W - 20 || y < 20 || y > H - 20) return;
+    const a = cl(l.a), pop = 0.7 + 0.3 * E(a, 0, 1) + 0.12 * Math.sin(Math.PI * cl(a * 1.4));
+    const [ox, oy] = l.off ?? [0, -190], size = 66 * pop;
+    g.globalAlpha = Math.min(1, a * 2);
+    g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
+    let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
+    g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 14; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+    g.strokeStyle = l.col; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+    g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 17, 0, Math.PI * 2); g.fill(); g.fillStyle = l.col; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
+    const r = ph / 2, x0 = px - pw / 2, y0 = py - ph / 2;
+    g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + pw, y0, x0 + pw, y0 + ph, r); g.arcTo(x0 + pw, y0 + ph, x0, y0 + ph, r); g.arcTo(x0, y0 + ph, x0, y0, r); g.arcTo(x0, y0, x0 + pw, y0, r); g.closePath();
+    g.fillStyle = l.col; g.fill(); g.lineWidth = 8; g.strokeStyle = "#000"; g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = size * 0.2; g.strokeStyle = "#000"; g.strokeText(l.t, px, py + size * 0.04); g.fillStyle = "#fff"; g.fillText(l.t, px, py + size * 0.04);
+  });
+  g.globalAlpha = 1;
 };
 
 type TagP = { f: number; a: number; b: number; text: string; col?: string; size?: number; stamp?: boolean };

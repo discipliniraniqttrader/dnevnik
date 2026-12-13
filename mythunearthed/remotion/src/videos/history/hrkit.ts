@@ -364,6 +364,26 @@ export class Particles {
   }
 }
 
+// ---------------- machines (MACHINE format) ----------------
+/** a coloured part label: drawn by HRShell on a 2D overlay, pointing at world point p; a = 0..1 (pop-in), off = pill offset in px */
+export type Label = { t: string; col: string; p: V3; a: number; off?: [number, number] };
+/** machine phase = integral of a speed curve given as knots [frame, speed per frame] (linear between knots, held after the last) */
+export const phaseFn = (knots: [number, number][], max = 4000) => {
+  const sp = (f: number) => { if (f <= knots[0][0]) return knots[0][1]; for (let i = 1; i < knots.length; i++) if (f <= knots[i][0]) return lerp(knots[i - 1][1], knots[i][1], (f - knots[i - 1][0]) / Math.max(1e-6, knots[i][0] - knots[i - 1][0])); return knots[knots.length - 1][1]; };
+  const acc = new Float64Array(max + 1); for (let f = 1; f <= max; f++) acc[f] = acc[f - 1] + 0.5 * (sp(f - 1) + sp(f));
+  return { at: (f: number) => { const i = Math.max(0, Math.min(max - 1, Math.floor(f))), k = f - i; return lerp(acc[i], acc[i + 1], k); }, speed: sp };
+};
+/** light a part up in its label colour (k 0..1); call with k = 0 to switch it off */
+export const lightUp = (m: THREE.Material | THREE.Material[], col: string, k: number) => {
+  (Array.isArray(m) ? m : [m]).forEach((x) => { const s = x as THREE.MeshStandardMaterial; if (!s.emissive) return; s.emissive.set(col); s.emissiveIntensity = 0.85 * cl(k); });
+};
+const UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+/** a unit cylinder (height 1 along y) stretched between two points */
+export const rodTo = (o: THREE.Object3D, a: V3, b: V3) => {
+  _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _d.length();
+  o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(UP, _d.normalize()); o.scale.set(1, Math.max(1e-4, L), 1); return o;
+};
+
 // ---------------- the stage ----------------
 export type StageO = { skyTop: string; skyHor: string; sun: V3; shadow: number; sunI?: number };
 export class HRStage {
@@ -372,6 +392,7 @@ export class HRStage {
   skyMat: THREE.ShaderMaterial; sky0: { top: THREE.Color; hor: THREE.Color };
   puffs = new Particles(false); glowP = new Particles(true);
   figs = new Map<string, { fig: Figure; sig: string }>(); props = new Map<string, THREE.Object3D>();
+  labels: Label[] = [];
   constructor(o: StageO) {
     this.scene.add(this.root); this.scene.add(this.puffs.pts); this.scene.add(this.glowP.pts);
     this.sky0 = { top: new THREE.Color(o.skyTop), hor: new THREE.Color(o.skyHor) };
@@ -396,7 +417,7 @@ export class HRStage {
   setView(hPx: number, fovDeg: number) { const k = hPx / (2 * Math.tan((fovDeg * Math.PI) / 360)); this.puffs.mat.uniforms.scale.value = k; this.glowP.mat.uniforms.scale.value = k; }
   reset() {
     this.figs.forEach((v) => (v.fig.visible = false)); this.props.forEach((p) => (p.visible = false));
-    this.puffs.clear(); this.glowP.clear();
+    this.puffs.clear(); this.glowP.clear(); this.labels = [];
     this.skyMat.uniforms.top.value.copy(this.sky0.top); this.skyMat.uniforms.hor.value.copy(this.sky0.hor);
     this.sun.intensity = this.base.sun; this.hemi.intensity = this.base.hemi;
   }
