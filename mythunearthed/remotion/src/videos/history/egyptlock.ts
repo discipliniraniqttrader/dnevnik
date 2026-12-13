@@ -65,7 +65,8 @@ const cycle = (t: number, door = false): LS => {
 };
 const lockAt = (f: number): LS | null => {
   const locked: LS = { b: 0, pins: PZ.map(() => PIN_LO), key: null, kl: 0, pegs: RIGHT, door: 0 };
-  if (f < T.open2) return cycle(((f + 14) % 54) / 54);
+  if (f < T.open2) { const k = E(f, 2, 14), l = E(f, 14, 21), o = E(f, 22, 33), keyZ = lerp(KEY_IN - 0.35, KEY_IN, k) + OPEN_B * o;
+    return { b: OPEN_B * o, pins: PZ.map(() => (o > 0.02 ? PIN_HI : PIN_LO + (PIN_HI - PIN_LO) * l)), key: keyZ, kl: l, pegs: RIGHT, door: 0.85 * E(f, 33, 48) }; }
   if (f < T.q) { const t = cl((f - T.open2 + 4) / 44); const c = cycle(t * 0.6); return { ...c, door: E(f, T.q - 14, T.q) * 0.9 + 0 }; }
   if (f < T.built) return null;
   if (f < T.bolt) return cycle(((f - T.built) % 30) / 30);
@@ -83,15 +84,16 @@ const lockAt = (f: number): LS | null => {
 
 const makeMats = () => {
   const S2 = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o });
-  const wt = woodTex(), mb = masonry(71, [190, 150, 104], 40), rt = ropeTex().clone(); rt.repeat.set(1, 4); rt.needsUpdate = true;
+  const wt = woodTex(), mb = masonry(71, [236, 226, 204], 30), rt = ropeTex().clone(); rt.repeat.set(1, 4); rt.needsUpdate = true;
   return {
-    bolt: S2({ map: wt, color: "#f0b468" }), boltCut: S2({ map: wt, color: "#ffe0b0" }), pins: S2({ map: wt, color: "#fff0d0" }), key: S2({ map: wt, color: "#e8a040" }),
-    box: S2({ map: wt, color: "#5a3420" }), boxBack: S2({ color: "#24140a" }), boxCut: S2({ map: wt, color: "#8a5a38" }), door: S2({ map: wt, color: "#6a4424" }), staple: S2({ map: wt, color: "#6a4224" }),
-    mud: S2({ map: mb.map, bumpMap: mb.bump, bumpScale: 1.5 }), mudCut: S2({ map: noiseTex(73, [176, 136, 92], 0.35) }), sand: S2({ map: noiseTex(75, [228, 200, 146], 0.25) }),
+    // contrast for a phone screen: pale limestone wall + light door, dark bolt, ivory pins, gold key
+    bolt: S2({ map: wt, color: "#4a2812" }), boltCut: S2({ map: wt, color: "#7a4822" }), pins: S2({ color: "#fffaf0", emissive: new THREE.Color("#3a3428"), roughness: 0.6 }), key: S2({ color: "#ffbe1e", emissive: new THREE.Color("#4a3000"), roughness: 0.5 }),
+    box: S2({ map: wt, color: "#b08050" }), boxBack: S2({ color: "#2e1a0c" }), boxCut: S2({ map: wt, color: "#c89a68" }), door: S2({ map: wt, color: "#d8b07a" }), staple: S2({ map: wt, color: "#8a5a30" }),
+    mud: S2({ map: mb.map, bumpMap: mb.bump, bumpScale: 1.5 }), mudCut: S2({ map: noiseTex(73, [214, 200, 176], 0.3) }), sand: S2({ map: noiseTex(75, [228, 200, 146], 0.25) }),
     soil: S2({ map: soilTex() }), dark: S2({ color: "#2a1e16" }), rope: S2({ map: rt, color: "#e0c890" }), rock: S2({ map: noiseTex(77, [150, 140, 126], 0.45) }),
     palm: S2({ color: "#4a8a3a" }), trunk: S2({ color: "#8a6a44" }), pyr: S2({ map: noiseTex(79, [222, 196, 140], 0.2) }), stool: S2({ color: "#7a4a24" }),
-    brass: std("#d8a838", 0.3, 0.8), brassD: std("#a87a20", 0.35, 0.8), driver: std("#3a6ad8", 0.35, 0.5), spring: std("#c8c8d0", 0.3, 0.8), steel: std("#b8bcc4", 0.25, 0.85),
-    white: S2({ color: "#f4f2ee", roughness: 0.5 }), plaster: S2({ color: "#e8e0d4" }), plant: S2({ color: "#3a8a3a" }), pot: S2({ color: "#c86a3a" }), floor: S2({ map: wt, color: "#b89878" }),
+    brass: std("#d8a838", 0.3, 0.8), brassD: std("#a87a20", 0.35, 0.8), driver: std("#3a6ad8", 0.35, 0.5), spring: std("#c8c8d0", 0.3, 0.8), steel: std("#b8bcc4", 0.25, 0.85), keyS: std("#e4e8f0", 0.3, 0.35),
+    white: S2({ color: "#f4f2ee", roughness: 0.5 }), plaster: S2({ color: "#e8e0d4" }), modWall: S2({ color: "#3e4654" }), plant: S2({ color: "#3a8a3a" }), pot: S2({ color: "#c86a3a" }), floor: S2({ map: wt, color: "#b89878" }),
   };
 };
 type Mats = ReturnType<typeof makeMats>;
@@ -152,8 +154,8 @@ const makeCylinder = (M: Mats) => {
   const prof = new THREE.Shape(); prof.moveTo(-0.25, -0.03); prof.lineTo(L - 0.02, -0.03); prof.lineTo(L - 0.02, 0.0);
   xs.slice().reverse().forEach((z, j) => { const i = xs.length - 1 - j, h = 0.03 - CUTS[i]; prof.lineTo(z + 0.02, h - 0.012); prof.lineTo(z, h); prof.lineTo(z - 0.02, h - 0.012); });
   prof.lineTo(-0.02, 0.03); prof.lineTo(-0.25, 0.03); prof.closePath();
-  const kg = new THREE.ExtrudeGeometry(prof, { depth: 0.012, bevelEnabled: false }); kg.rotateY(-Math.PI / 2); const km = mesh(kg, M.steel); km.position.x = 0.006; key.add(km);
-  key.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.014, 24).rotateZ(Math.PI / 2), M.steel, [0, 0, -0.3]));
+  const kg = new THREE.ExtrudeGeometry(prof, { depth: 0.012, bevelEnabled: false }); kg.rotateY(-Math.PI / 2); const km = mesh(kg, M.keyS); km.position.x = 0.006; key.add(km);
+  key.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.014, 24).rotateZ(Math.PI / 2), M.keyS, [0, 0, -0.3]));
   return { g, plug, keyPins, drivers, springs, key, xs, R };
 };
 type Cyl = ReturnType<typeof makeCylinder>;
@@ -178,7 +180,9 @@ const build = (M: Mats, root: THREE.Group) => {
   // the house front: wall with a doorway, lintel, parapet; the dark interior; the door (hinged at z -0.95)
   B(M.mud, [WX, 0, -6], [WX + 0.55, 3.2, -0.95], 2); B(M.mud, [WX, 0, 0.95], [WX + 0.55, 3.2, 5], 2); B(M.mud, [WX, 2.3, -0.95], [WX + 0.55, 3.2, 0.95], 2);
   B(M.trunk, [WX - 0.04, 2.3, -1.1], [WX + 0.1, 2.46, 1.1], 1); B(M.mud, [WX, 3.2, -6], [WX + 0.55, 3.6, 5], 2);
-  B(M.dark, [WX + 0.55, 0, -0.95], [WX + 4, 2.3, 0.95], 2); B(M.mud, [WX + 0.55, 0, -6], [WX + 6, 3.2, 5], 3);
+  // the room behind the door (hollow, so the door can swing in): floor, back wall, ceiling
+  B(M.floor, [WX, -0.02, -6], [WX + 5, 0.01, 5], 2); B(M.mud, [WX + 4.6, 0, -6], [WX + 5, 3.2, 5], 2);
+  B(M.mud, [WX + 0.55, 0, -6], [WX + 5, 3.2, -5.6], 2); B(M.mud, [WX + 0.55, 0, 4.6], [WX + 5, 3.2, 5], 2);   // open-air courtyard: the sun lights it
   const door = add(new THREE.Group()); door.position.set(WX + 0.05, 0, -0.95);
   door.add(block(M.door, [0, 0, 0], [0.08, 2.28, 1.88], 1)); for (const y of [0.4, 1.9]) door.add(block(M.staple, [-0.02, y, 0.05], [0.0, y + 0.12, 1.83], 1));
   for (const z of [1.2, 1.62]) { door.add(block(M.staple, [-0.155, BY1 + 0.005, z], [-0.02, BY1 + 0.03, z + 0.08], 1)); door.add(block(M.staple, [-0.155, BY0 - 0.03, z], [-0.02, BY0 - 0.005, z + 0.08], 1)); door.add(block(M.staple, [-0.16, BY0 - 0.03, z], [-0.14, BY1 + 0.03, z + 0.08], 1)); }
@@ -197,11 +201,14 @@ const build = (M: Mats, root: THREE.Group) => {
   const rdoor = add(block(M.door, [1.25, 0, RZ - 0.12], [2.25, 2.15, RZ - 0.05], 1));
   const rock = add(mesh(new THREE.DodecahedronGeometry(0.5, 1), M.rock));
   // the modern door (twist): white door in a plaster wall, a cylinder lock, a plant
-  B(M.plaster, [WX, 0, MZ - 4], [WX + 0.3, 3, MZ - 0.5], 2); B(M.plaster, [WX, 0, MZ + 0.5], [WX + 0.3, 3, MZ + 4], 2); B(M.plaster, [WX, 2.2, MZ - 0.5], [WX + 0.3, 3, MZ + 0.5], 2);
-  B(M.white, [WX + 0.02, 0, MZ - 0.5], [WX + 0.08, 2.2, MZ + 0.5], 1); B(M.steel, [WX - 0.04, 1.02, MZ + 0.3], [WX + 0.02, 1.06, MZ + 0.42], 1);
-  add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 16).rotateZ(Math.PI / 2), M.brass, [WX, 1.15, MZ + 0.36]));
-  add(mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.4, 14), M.pot, [0.9, 0.2, MZ - 1.0])); add(mesh(new THREE.SphereGeometry(0.42, 12, 10), M.plant, [0.9, 0.75, MZ - 1.0]));
-  const cyl = makeCylinder(M); cyl.g.position.set(0.9, 1.2, MZ + 3.0); cyl.g.scale.setScalar(3.2); add(cyl.g);
+  // the modern front door, cut in section at x = 0 through the lock cylinder (door leaf along x, thickness along z MZ..MZ+0.36)
+  const CY = 1.0, D0 = MZ + 0.01, D1 = MZ + 0.35;
+  B(M.floor, [0, 0, D0], [0.95, CY - 0.1, D1], 1); B(M.floor, [0, CY + 0.25, D0], [0.95, 2.1, D1], 1); B(M.floor, [0.07, CY - 0.1, D0], [0.95, CY + 0.25, D1], 1);
+  B(M.white, [0, 0, MZ - 0.01], [0.95, 2.1, D0], 1); B(M.white, [0, 0, D1], [0.95, 2.1, MZ + 0.37], 1);
+  B(M.modWall, [0.95, 0, MZ - 0.3], [1.15, 2.3, MZ + 0.66], 1); B(M.modWall, [1.15, 0, MZ - 4], [1.5, 3, MZ + 4], 2); B(M.white, [-0.3, 2.1, MZ - 0.3], [1.15, 2.3, MZ + 0.66], 1);
+  for (const z of [MZ - 0.03, MZ + 0.39]) { add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 24).rotateX(Math.PI / 2), M.steel, [0.0, CY, z])); add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 24).rotateX(Math.PI / 2), M.steel, [0.0, CY - 0.24, z]));
+    add(mesh(new THREE.BoxGeometry(0.4, 0.035, 0.035), M.steel, [0.18, CY - 0.24, z + (z < MZ ? -0.05 : 0.05)])); }
+  const cyl = makeCylinder(M); cyl.g.position.set(0, CY, MZ); add(cyl.g);
   return { door, lock, peg, stool, rock, rdoor, cyl };
 };
 
@@ -220,11 +227,11 @@ const shots: Shot[] = [
   { at: T.push, cam: LK(T.push, T.free, 2.1, 1.8, 1.08, 1.38) },
   { at: T.free, cam: side(T.free, T.wrong, { x: 1.3, z: 0.3, y: 1.3, d: 6.0, h: 0.2, yaw: -16 }, { x: 1.3, z: 0.1, y: 1.3, d: 6.8, h: 0.2, yaw: -10 }) },
   { at: T.wrong, cam: LK(T.wrong, T.today, 2.4, 2.1, 1.05, 1.38) },
-  { at: T.today, cam: side(T.today, T.now, { x: 1.2, z: MZ + 0.2, y: 1.3, d: 5.2, h: 0.2, yaw: -16 }, { x: 1.2, z: MZ + 0.3, y: 1.2, d: 3.8, h: 0.1, yaw: -10 }) },
-  { at: T.now, cam: side(T.now, T.end, { x: 0.9, z: MZ + 3.3, y: 1.7, d: 5.0, h: 0.0, yaw: -4 }, { x: 0.9, z: MZ + 3.3, y: 1.7, d: 4.6, h: 0.0, yaw: 0 }) },
+  { at: T.today, cam: side(T.today, T.end, { x: 0.0, z: MZ + 0.1, y: 1.22, d: 2.4, h: 0.05, yaw: -12 }, { x: 0.0, z: MZ + 0.14, y: 1.16, d: 1.6, h: 0.02, yaw: -4 }) },
 ];
 shots.sort((a, b) => a.at - b.at);
-const OPEN = (f: number): Cam => f < T.open2 ? LK(0, T.open2, 2.5, 2.1, 1.12, 1.4, -6, 0)(f)
+// frame 1: the whole action in one section shot with the owner in frame: key in, pins pop, bolt slides, door swings (by ~1.5 s)
+const OPEN = (f: number): Cam => f < T.open2 ? side(0, T.open2, { x: 1.36, z: 0.3, y: 1.5, d: 6.6, h: 0.3, yaw: -30 }, { x: 1.36, z: 0.3, y: 1.5, d: 6.2, h: 0.3, yaw: -24 })(f)
   : side(T.open2, T.q, { x: 1.2, z: 0.2, y: 1.3, d: 6.2, h: 0.3, yaw: -18 }, { x: 1.2, z: 0.0, y: 1.3, d: 6.8, h: 0.3, yaw: -12 })(f);
 export const EL_CUTS = () => [...new Set([0, T.open2, ...shots.map((s) => s.at)])].sort((a, b) => a - b);
 
@@ -243,9 +250,12 @@ export class EgyptLockStage extends HRStage {
     // ---- the lock ----
     const s = lockAt(f); H.lock.g.visible = s !== null;
     if (s) poseLock(H.lock, s);
-    H.door.rotation.y = -(s?.door ?? (f >= T.guard && f < T.built ? 0.9 * E(f, T.asleep + 30, T.built - 8) : 0)) * 1.4;
+    H.door.rotation.y = (s?.door ?? (f >= T.guard && f < T.built ? 0.9 * E(f, T.asleep + 30, T.built - 8) : 0)) * 1.4;
     // the bolt rides on the door when it swings: hide the lock box's bolt during the swing (it is withdrawn onto the door)
-    if (s && s.door > 0.01) { H.lock.bolt.visible = false; H.lock.key.visible = false; } else H.lock.bolt.visible = true;
+    if (s) { const ry = H.door.rotation.y, hx = WX + 0.05, hz = -0.95, c = Math.cos(ry), sn = Math.sin(ry);
+      const ride = (o: THREE.Object3D, z0: number, y0: number) => { const px = -hx, pz = z0 - hz; o.rotation.y = ry; o.position.set(c * px + sn * pz + hx, y0, -sn * px + c * pz + hz); };
+      if (s.door > 0.001) { ride(H.lock.bolt, s.b, 0); if (s.key !== null) ride(s.pegs.length !== 4 ? H.lock.bad : H.lock.key, s.key, 0.06 * s.kl); }
+      else { H.lock.bolt.rotation.y = 0; H.lock.key.rotation.y = 0; H.lock.bad.rotation.y = 0; } }
     // labels
     const kz = s?.key ?? 0, L = [
       { t: "BOLT", col: "#ff8a2a", at: T.boltW, m: [M.bolt, M.boltCut], p: [1.33, 1.2, 0.45 + (s?.b ?? 0)] as V3, off: [-120, 230] as [number, number], to: T.stuck },
@@ -259,6 +269,7 @@ export class EgyptLockStage extends HRStage {
 
     // ---- people ----
     const keyHand = s && s.key !== null;
+    if (f < T.open2) { const kz = s?.key ?? KEY_IN; act("own", OWN, [0.95, 0, cl(kz - KEY_L - 0.72, -1.0, -0.79)], 0, "stand", f * 0.3, { face: f > 36 ? "grin" : "calm", armR: -1.15, armL: -0.1 }); }
     if (f < T.q && f >= T.open2) act("own", OWN, [0.75, 0, -0.1], 0.2, "point", f * 0.3, { face: "grin", armR: -1.4 });
     if (f >= T.q && f < T.rope) act("own", OWN, [0.85, 0, -0.3], FACE + 0.6, "stand", f * 0.3, { face: "frown", armR: -2.6, armL: -0.2 });
     // fail 1: rope from the ring to a peg; the thief cuts it
@@ -269,7 +280,7 @@ export class EgyptLockStage extends HRStage {
       if (!cut) { rodTo(ra, ringP, mid); rodTo(rb, mid, pegP); } else { rodTo(ra, ringP, [WX - 0.06, 0.72, 0.6]); rodTo(rb, pegP, [WX - 0.12, 0.7, 1.32]); }
       const w = cl((f - T.rope) / (T.cut - T.rope - 4));
       act("thief", THIEF, [lerp(-0.6, 0.75, w), 0, lerp(3.2, 1.2, w)], w < 1 ? -Math.PI / 2 - 0.4 : FACE + Math.PI + 0.2, w < 1 ? "walk" : cut ? "cheer" : "point", f * 0.4, { face: cut ? "grin" : "calm", armR: !cut && w >= 1 ? -1.3 : undefined, held: "saw" });
-      if (cut) { H.door.rotation.y = -0.9 * E(f, T.cut + 14, T.cut + 30); }
+      if (cut) { H.door.rotation.y = 0.9 * E(f, T.cut + 14, T.cut + 30); }
     }
     H.peg.visible = ropeOn;
     // fail 2: the rock (section house): inside he rolls it to the door; outside, he can't
@@ -296,12 +307,11 @@ export class EgyptLockStage extends HRStage {
     // the twist: modern person at a modern door, then the cylinder in cutaway (key goes in, pins line up, it turns)
     const C = H.cyl; C.g.visible = f >= T.today;
     if (f >= T.today) {
-      act("mod", MOD, [0.7, 0, MZ - 0.45], 0.9, "point", f * 0.3, { face: "smile", armR: -1.35 });
       const ins = f < T.now ? E(f, T.today + 6, T.now - 6) : 1, turn = f >= T.now ? E(f, T.now + 6, T.now + 18) : 0;
       poseCylinder(C, ins, turn);
       lightUp([M.brass, M.driver], "#ffd23a", f >= T.now && f < T.now + 10 ? 0.4 * hump(f, T.now, T.now + 10) : 0);
-      if (f >= T.now) { const g = C.g.position; this.labels.push({ t: "PINS", col: "#3ad0ff", p: [g.x, g.y + 0.12 * 3.2, g.z + 0.16 * 3.2], a: E(f, T.now + 4, T.now + 10), off: [-250, -20] });
-        this.labels.push({ t: "KEY", col: "#ffd23a", p: [g.x, g.y - 0.01 * 3.2, g.z - 0.15 * 3.2], a: E(f, T.now + 8, T.now + 14), off: [-60, 260] }); }
+      { const g = C.g.position; this.labels.push({ t: "PINS", col: "#3ad0ff", p: [g.x, g.y + 0.13, g.z + 0.16], a: E(f, T.today + 30, T.today + 38), off: [-230, -260] });
+        this.labels.push({ t: "KEY", col: "#ffd23a", p: [g.x, g.y - 0.02, g.z - 0.12], a: E(f, T.today + 10, T.today + 18), off: [-60, 250] }); }
     }
     void keyHand; void mesh; void std;
     this.finish();
