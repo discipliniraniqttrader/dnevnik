@@ -313,10 +313,10 @@ export class TrebuchetStage extends HRStage {
       if (tired) this.puffs.column(f, { at: [1.6, 1.2, LZ + 3.4], t0: T.tired, k: 8, life: 14, rise: -0.5, spread: 2.4, size: [0.05, 0.04], col: "#7ac0ff", op: 0.9 });
     }
     // ---- the twist: a fire pot, then the cow, over the walls ----
-    H.pot.visible = f >= T.fire - 18 && f < T.animals + 30;
-    if (H.pot.visible) { const k = cl((f - (T.fire - 18)) / 36), p = arc([PX, 14, W0 - 22], [4, 0.5, W1 + 5], k, 6); H.pot.position.set(...p);
+    H.pot.visible = f >= T.fire - 18;
+    if (H.pot.visible) { const k = cl((f - (T.fire - 18)) / 36), p = arc([PX, 14, W0 - 22], [4.6, 0.5, W1 + 6.6], k, 6); H.pot.position.set(...p);
       this.glowP.column(f, { at: p, t0: T.fire - 18, k: 12, life: 10, rise: 0.8, spread: 0.6, size: [0.7, 0.2], col: "#ff7a20", op: 0.9 });
-      if (k >= 1) for (let i = 0; i < 3; i++) this.glowP.column(f, { at: [4 + i, 0.3, W1 + 5 - i], t0: T.fire + 18, k: 14, life: 16, rise: 2.4, spread: 1.4, size: [1.0, 0.3], col: "#ff6a1a", op: 0.85, seed: i }); }
+      if (k >= 1) for (let i = 0; i < 3; i++) this.glowP.column(f, { at: [4.6 + 0.6 * i, 0.3, W1 + 6.6 - 0.5 * i], t0: T.fire + 18, k: 14, life: 16, rise: 2.4, spread: 1.4, size: [1.0, 0.3], col: "#ff6a1a", op: 0.85, seed: i }); }
     if (f >= T.q) H.cow.scale.setScalar(1);
     if (f >= T.animals) { const k = cl((f - T.animals) / 20), p = arc([PX, 16, W0 - 26], [3.0, 1.65, W1 + 9], k, 7); H.cow.position.set(...p); H.cow.rotation.set(-k * 5, 0.4, Math.PI);
       if (k >= 1) { H.cow.rotation.set(0, 0.5, Math.PI); for (let i = 0; i < 3; i++) this.puffs.column(f, { at: [3.0 + i * 0.4, 1.6, W1 + 9], t0: T.animals + 20, k: 4, life: 24, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#8aa83a", op: 0.5, seed: i }); }
