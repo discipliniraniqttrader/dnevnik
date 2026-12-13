@@ -15,3 +15,4 @@ topics/*/cache/
 topics/*/out/
 */voice/
 __pycache__/
+voices_b12/
