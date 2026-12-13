@@ -16,7 +16,7 @@ export const ELW = words.words as Word[];
 export const EL_FRAMES = Math.ceil(words.duration * 30);
 const { S, SW } = clock(ELW);
 export const T = {
-  open2: SW(0, "and") - 2, q: S(1) - 3, rope: S(2) - 3, cut: SW(3, "cut") - 2, rock: S(4) - 3, outside: S(5) - 3, guard: S(6) - 3, asleep: SW(7, "falls") - 2,
+  open2: SW(0, "it's") - 10, q: S(1) - 3, rope: S(2) - 3, cut: SW(3, "cut") - 2, rock: S(4) - 3, outside: S(5) - 3, guard: S(6) - 3, asleep: SW(7, "falls") - 2,
   built: S(8) - 3, bolt: S(9) - 3, boltW: SW(9, "bolt") - 2, slide: SW(9, "slides") - 2, frame: S(10) - 3, pins: SW(10, "pins") - 2, drop: SW(10, "drop") - 2,
   stuck: S(11) - 3, key: S(12) - 3, keyW: SW(12, "key") - 2, pegs: SW(12, "pegs") - 2, push: S(13) - 3, lift: SW(13, "lift") - 2, up: SW(13, "every") - 2,
   free: S(14) - 3, wrong: S(15) - 3, stay: S(16) - 3, today: S(17) - 3, now: S(18) - 3, end: EL_FRAMES,
@@ -85,8 +85,8 @@ const makeMats = () => {
   const S2 = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o });
   const wt = woodTex(), mb = masonry(71, [190, 150, 104], 40), rt = ropeTex().clone(); rt.repeat.set(1, 4); rt.needsUpdate = true;
   return {
-    bolt: S2({ map: wt, color: "#c8945a" }), boltCut: S2({ map: wt, color: "#e8c08a" }), pins: S2({ map: wt, color: "#e0b070" }), key: S2({ map: wt, color: "#a8683a" }),
-    box: S2({ map: wt, color: "#8a5a30" }), boxCut: S2({ map: wt, color: "#b88050" }), door: S2({ map: wt, color: "#9a6a3a" }), staple: S2({ map: wt, color: "#6a4224" }),
+    bolt: S2({ map: wt, color: "#f0b468" }), boltCut: S2({ map: wt, color: "#ffe0b0" }), pins: S2({ map: wt, color: "#fff0d0" }), key: S2({ map: wt, color: "#e8a040" }),
+    box: S2({ map: wt, color: "#5a3420" }), boxBack: S2({ color: "#24140a" }), boxCut: S2({ map: wt, color: "#8a5a38" }), door: S2({ map: wt, color: "#6a4424" }), staple: S2({ map: wt, color: "#6a4224" }),
     mud: S2({ map: mb.map, bumpMap: mb.bump, bumpScale: 1.5 }), mudCut: S2({ map: noiseTex(73, [176, 136, 92], 0.35) }), sand: S2({ map: noiseTex(75, [228, 200, 146], 0.25) }),
     soil: S2({ map: soilTex() }), dark: S2({ color: "#2a1e16" }), rope: S2({ map: rt, color: "#e0c890" }), rock: S2({ map: noiseTex(77, [150, 140, 126], 0.45) }),
     palm: S2({ color: "#4a8a3a" }), trunk: S2({ color: "#8a6a44" }), pyr: S2({ map: noiseTex(79, [222, 196, 140], 0.2) }), stool: S2({ color: "#7a4a24" }),
@@ -101,7 +101,7 @@ const box = (m: THREE.Material, a: V3, b: V3) => block(m, a, b, 0.6);
 const makeLock = (M: Mats) => {
   const g = new THREE.Group();
   // box: back plate, top, bottom, right end, left end with the bolt opening, the slotted pin guide above the bolt
-  g.add(box(M.box, [WX - 0.02, HY0, HZ0], [WX, HY1, HZ1])); g.add(box(M.box, [1.24, HY1 - 0.06, HZ0], [WX, HY1, HZ1])); g.add(box(M.box, [1.24, HY0, HZ0], [WX, BY0 - 0.005, HZ1]));
+  g.add(box(M.boxBack, [WX - 0.02, HY0, HZ0], [WX, HY1, HZ1])); g.add(box(M.box, [1.24, HY1 - 0.06, HZ0], [WX, HY1, HZ1])); g.add(box(M.box, [1.24, HY0, HZ0], [WX, BY0 - 0.005, HZ1]));
   g.add(box(M.box, [1.24, HY0, HZ1 - 0.04], [WX, HY1, HZ1])); g.add(box(M.box, [1.24, BY1 + 0.005, HZ0], [WX, HY1, HZ0 + 0.04]));
   const gy0 = BY1 + 0.012, gy1 = HY1 - 0.06; let z = HZ0 + 0.04;
   for (const pz of [...PZ, HZ1 - 0.04 + PW / 2]) { const z1 = pz - PW / 2 - 0.004; if (z1 > z) { g.add(box(M.box, [1.33, gy0, z], [WX - 0.02, gy1, z1])); g.add(box(M.boxCut, [1.329, gy0, z], [1.331, gy1, z1])); } z = pz + PW / 2 + 0.004; }
@@ -206,25 +206,25 @@ const build = (M: Mats, root: THREE.Group) => {
 };
 
 // ---------------- shots ----------------
-const LK = (a: number, b: number, d0: number, d1: number, z = 0.98, y = 1.36, yaw0 = -14, yaw1 = -8): Shot["cam"] => side(a, b, { x: 1.36, z, y, d: d0, h: 0.0, yaw: yaw0 }, { x: 1.36, z, y, d: d1, h: 0.0, yaw: yaw1 });
+const LK = (a: number, b: number, d0: number, d1: number, z = 0.98, y = 1.36, yaw0 = -5, yaw1 = 0): Shot["cam"] => side(a, b, { x: 1.36, z, y, d: d0, h: 0.0, yaw: yaw0 }, { x: 1.36, z, y, d: d1, h: 0.0, yaw: yaw1 });
 const shots: Shot[] = [
   { at: T.q, cam: side(T.q, T.rope, { x: 1.2, z: -0.6, y: 1.7, d: 11, h: 0.8, yaw: -24 }, { x: 1.2, z: -0.6, y: 1.7, d: 9.5, h: 0.8, yaw: -16 }) },
   { at: T.rope, cam: side(T.rope, T.rock, { x: 1.2, z: 0.6, y: 1.3, d: 5.2, h: 0.2, yaw: -18 }, { x: 1.2, z: 0.6, y: 1.3, d: 4.6, h: 0.2, yaw: -10 }) },
   { at: T.rock, cam: side(T.rock, T.guard, { x: 1.8, z: -13.6, y: 1.4, d: 9.5, h: 0.6, yaw: -10 }, { x: 1.8, z: -13.8, y: 1.4, d: 8.8, h: 0.6, yaw: -4 }) },
   { at: T.guard, cam: side(T.guard, T.built, { x: 1.2, z: -0.5, y: 1.3, d: 6.6, h: 0.4, yaw: -20 }, { x: 1.2, z: -0.5, y: 1.3, d: 5.8, h: 0.4, yaw: -12 }) },
-  { at: T.built, cam: LK(T.built, T.bolt, 3.6, 3.0, 0.7, 1.3) },
-  { at: T.bolt, cam: side(T.bolt, T.frame, { x: 1.36, z: 0.4, y: 1.25, d: 4.4, h: 0.1, yaw: -10 }, { x: 1.36, z: 0.6, y: 1.25, d: 3.8, h: 0.1, yaw: -6 }) },
-  { at: T.frame, cam: LK(T.frame, T.stuck, 2.4, 2.0, 1.15, 1.42) },
-  { at: T.stuck, cam: LK(T.stuck, T.key, 2.6, 2.4, 0.9, 1.36) },
-  { at: T.key, cam: side(T.key, T.push, { x: 1.36, z: 0.1, y: 1.26, d: 3.4, h: 0.1, yaw: -14 }, { x: 1.36, z: 0.3, y: 1.26, d: 3.0, h: 0.1, yaw: -8 }) },
-  { at: T.push, cam: LK(T.push, T.free, 2.4, 2.0, 1.05, 1.38) },
+  { at: T.built, cam: LK(T.built, T.bolt, 3.6, 3.0, 0.92, 1.42) },
+  { at: T.bolt, cam: side(T.bolt, T.frame, { x: 1.36, z: 0.55, y: 1.42, d: 4.2, h: 0.1, yaw: -6 }, { x: 1.36, z: 0.7, y: 1.4, d: 3.7, h: 0.1, yaw: -2 }) },
+  { at: T.frame, cam: LK(T.frame, T.stuck, 1.9, 1.6, 1.15, 1.42) },
+  { at: T.stuck, cam: LK(T.stuck, T.key, 2.6, 2.4, 0.95, 1.38) },
+  { at: T.key, cam: side(T.key, T.push, { x: 1.36, z: 0.3, y: 1.38, d: 3.4, h: 0.1, yaw: -6 }, { x: 1.36, z: 0.45, y: 1.36, d: 3.0, h: 0.1, yaw: -2 }) },
+  { at: T.push, cam: LK(T.push, T.free, 2.1, 1.8, 1.08, 1.38) },
   { at: T.free, cam: side(T.free, T.wrong, { x: 1.3, z: 0.3, y: 1.3, d: 6.0, h: 0.2, yaw: -16 }, { x: 1.3, z: 0.1, y: 1.3, d: 6.8, h: 0.2, yaw: -10 }) },
   { at: T.wrong, cam: LK(T.wrong, T.today, 2.4, 2.1, 1.05, 1.38) },
   { at: T.today, cam: side(T.today, T.now, { x: 1.2, z: MZ + 0.2, y: 1.3, d: 5.2, h: 0.2, yaw: -16 }, { x: 1.2, z: MZ + 0.3, y: 1.2, d: 3.8, h: 0.1, yaw: -10 }) },
-  { at: T.now, cam: side(T.now, T.end, { x: 0.9, z: MZ + 3.5, y: 1.42, d: 2.9, h: 0.0, yaw: -6 }, { x: 0.9, z: MZ + 3.5, y: 1.42, d: 2.6, h: 0.0, yaw: -2 }) },
+  { at: T.now, cam: side(T.now, T.end, { x: 0.9, z: MZ + 3.3, y: 1.7, d: 5.0, h: 0.0, yaw: -4 }, { x: 0.9, z: MZ + 3.3, y: 1.7, d: 4.6, h: 0.0, yaw: 0 }) },
 ];
 shots.sort((a, b) => a.at - b.at);
-const OPEN = (f: number): Cam => f < T.open2 ? LK(0, T.open2, 2.7, 2.3, 0.95, 1.36, -16, -8)(f)
+const OPEN = (f: number): Cam => f < T.open2 ? LK(0, T.open2, 2.5, 2.1, 1.12, 1.4, -6, 0)(f)
   : side(T.open2, T.q, { x: 1.2, z: 0.2, y: 1.3, d: 6.2, h: 0.3, yaw: -18 }, { x: 1.2, z: 0.0, y: 1.3, d: 6.8, h: 0.3, yaw: -12 })(f);
 export const EL_CUTS = () => [...new Set([0, T.open2, ...shots.map((s) => s.at)])].sort((a, b) => a - b);
 
@@ -273,6 +273,7 @@ export class EgyptLockStage extends HRStage {
     }
     H.peg.visible = ropeOn;
     // fail 2: the rock (section house): inside he rolls it to the door; outside, he can't
+    H.rock.visible = f >= T.rock && f < T.guard;
     if (f >= T.rock && f < T.guard) {
       const out = f >= T.outside, k = E(f, T.rock + 8, T.outside - 8), RZ = -14;
       H.rock.position.set(1.8, 0.5, out ? RZ + 2.0 : lerp(RZ + 2.6, RZ + 0.55, k)); H.rock.rotation.x = out ? 0 : -k * 4;
@@ -295,10 +296,12 @@ export class EgyptLockStage extends HRStage {
     // the twist: modern person at a modern door, then the cylinder in cutaway (key goes in, pins line up, it turns)
     const C = H.cyl; C.g.visible = f >= T.today;
     if (f >= T.today) {
-      act("mod", MOD, [0.75, 0, MZ - 0.1], 0.4, "point", f * 0.3, { face: "smile", armR: -1.35 });
+      act("mod", MOD, [0.7, 0, MZ - 0.45], 0.9, "point", f * 0.3, { face: "smile", armR: -1.35 });
       const ins = f < T.now ? E(f, T.today + 6, T.now - 6) : 1, turn = f >= T.now ? E(f, T.now + 6, T.now + 18) : 0;
       poseCylinder(C, ins, turn);
       lightUp([M.brass, M.driver], "#ffd23a", f >= T.now && f < T.now + 10 ? 0.4 * hump(f, T.now, T.now + 10) : 0);
+      if (f >= T.now) { const g = C.g.position; this.labels.push({ t: "PINS", col: "#3ad0ff", p: [g.x, g.y + 0.12 * 3.2, g.z + 0.16 * 3.2], a: E(f, T.now + 4, T.now + 10), off: [-250, -20] });
+        this.labels.push({ t: "KEY", col: "#ffd23a", p: [g.x, g.y - 0.01 * 3.2, g.z - 0.15 * 3.2], a: E(f, T.now + 8, T.now + 14), off: [-60, 260] }); }
     }
     void keyHand; void mesh; void std;
     this.finish();
