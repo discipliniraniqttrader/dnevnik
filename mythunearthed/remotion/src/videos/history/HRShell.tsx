@@ -85,7 +85,7 @@ export const Stamps: React.FC<{ f: number; list: Stamp[] }> = ({ f, list }) => (
       const size = Math.min(s.size ?? 150, ((1080 - 2 * SAFE) / Math.max(1, s.text.length)) * 1.6);
       const pop = 1.2 - 0.2 * E(f, s.a, s.a + 6), op = cl((f - s.a) / 3) * (1 - E(f, s.b - 4, s.b));
       return (
-        <div key={i} style={{ position: "absolute", left: SAFE, right: SAFE, top: s.top ?? 430, display: "flex", justifyContent: "center", opacity: op }}>
+        <div key={i} style={{ position: "absolute", left: SAFE, right: SAFE, top: s.top ?? 480, display: "flex", justifyContent: "center", opacity: op }}>
           <div style={{ ...textStyle(size, s.col), transform: `scale(${pop}) rotate(-4deg)` }}>{s.text}</div>
         </div>
       );

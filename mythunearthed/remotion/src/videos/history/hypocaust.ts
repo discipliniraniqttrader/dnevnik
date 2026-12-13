@@ -56,7 +56,7 @@ const makeMats = () => {
     wood: S2({ map: wt, color: "#b0804e" }), dark: S2({ map: wt, color: "#5a3a22" }), red: S2({ map: noiseTex(17, [176, 84, 64], 0.35), roughness: 0.85 }), ochre: S2({ color: "#d8a84a" }), marble: S2({ color: "#f2ece0", roughness: 0.45 }),
     water: new THREE.MeshStandardMaterial({ color: "#5ab0d0", roughness: 0.1, transparent: true, opacity: 0.72, depthWrite: false }),
     roof: S2({ map: noiseTex(8, [170, 80, 52], 0.5) }), iron: S2({ color: "#3a3634", roughness: 0.5, metalness: 0.6 }), ice: new THREE.MeshStandardMaterial({ color: "#e0f4ff", roughness: 0.1, transparent: true, opacity: 0.85 }),
-    sole: S2({ color: "#8a5a30" }),
+    sole: S2({ color: "#8a5a30" }), dirt: S2({ map: noiseTex(23, [150, 120, 86], 0.4), roughness: 1 }),
   };
 };
 type Mats = ReturnType<typeof makeMats>;
@@ -65,7 +65,7 @@ const build = (M: Mats, root: THREE.Group) => {
   const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o; };
   const B = (m: THREE.Material, a: V3, b: V3, s = 2.2) => add(block(m, a, b, s));
   // ground section, courtyard paving, grass beyond
-  B(M.soil, [0, -3, -40], [60, 0, 40], 3); B(M.pave, [0, 0, -17], [12, 0.06, RZ0 - WT], 2); B(M.grass, [0, 0, -40], [60, 0.04, -17], 3); B(M.grass, [0, 0, RZ1 + WT], [60, 0.04, 40], 3); B(M.grass, [12, 0, -17], [60, 0.04, RZ0 - WT], 3);
+  B(M.soil, [0, -8, -40], [60, 0, 40], 3); B(M.pave, [0, 0, -17], [12, 0.06, RZ0 - WT], 2); B(M.grass, [0, 0, -40], [60, 0.04, -17], 3); B(M.grass, [0, 0, RZ1 + WT], [60, 0.04, 40], 3); B(M.grass, [12, 0, -17], [60, 0.04, RZ0 - WT], 3);
   // walls: back wall with painted panels; right wall with the stoke hole (opened for the furnace); left wall with a door and the flue
   B(M.wall, [RX, 0, RZ0 - WT], [RX + WT, RH, RZ1 + WT]);
   for (let z = RZ0 + 0.4; z < RZ1 - 1; z += 2.4) { B(M.red, [RX - 0.02, 1.6 + LIFT, z], [RX, 3.8 + LIFT, z + 1.9], 1); B(M.ochre, [RX - 0.03, 1.5 + LIFT, z - 0.08], [RX - 0.01, 1.6 + LIFT, z + 1.98], 1); }
@@ -110,6 +110,9 @@ const build = (M: Mats, root: THREE.Group) => {
   const ff = [0, 1, 2].map((i) => { const c = mesh(new THREE.ConeGeometry(0.5 - i * 0.12, 1.0 - i * 0.25, 10), glow(["#ff5a10", "#ffa020", "#ffe070"][i], 0.9), [1.8, 0.5, FURN + 0.6], false); furn.add(c); return c; });
   const furL = new THREE.PointLight("#ff8a30", 0, 14, 2); furL.position.set(1.8, 0.9, FURN); furn.add(furL);
   for (let i = 0; i < 5; i++) { const l = mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 8), M.dark, [3.3 + (i % 2) * 0.22, 0.12 + Math.floor(i / 2) * 0.2, FURN + 2.9]); l.rotation.z = Math.PI / 2; furn.add(l); }
+  B(M.dirt, [0, 0, RZ1 + WT], [9, 0.05, FURN + 5.5], 2);
+  for (let i = 0; i < 9; i++) { const l = mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.3, 8), M.dark, [5.0 + (i % 3) * 0.24, 0.16 + Math.floor(i / 3) * 0.21, FURN - 0.4]); l.rotation.z = Math.PI / 2; l.rotation.y = Math.PI / 2; add(l); }
+  for (let i = 0; i < 3; i++) { const a = add(new THREE.Group()); a.position.set(5.2 + i * 0.5, 0.05, FURN + 2.6 + (i % 2) * 0.4); a.add(mesh(new THREE.SphereGeometry(0.22, 12, 10), M.red, [0, 0.42, 0])); a.children[0].scale.set(1, 1.5, 1); a.add(mesh(new THREE.ConeGeometry(0.14, 0.25, 10), M.red, [0, 0.08, 0])); a.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.16, 10), M.red, [0, 0.82, 0])); }
   // torches on the back wall (warm interior)
   const lamps = [-3.45, -1.05, 1.35, 3.75].map((z) => {
     const l = new THREE.PointLight("#ffb060", 0, 9, 2); l.position.set(RX - 1.3, 3.6, z); add(l);
@@ -124,13 +127,13 @@ const shots: Shot[] = [
   { at: 0, cam: side(T.q, T.qb, { z: 2.0, y: 1.6, d: 8, h: 0.4, yaw: -12 }, { z: 2.2, y: 1.6, d: 7, h: 0.3, yaw: -8 }) },
   { at: T.qb, cam: side(T.qb, T.q2, { x: 0.9, z: 1.25, y: 1.95, d: 3.6, h: 0.15, yaw: -12 }, { x: 0.9, z: 1.25, y: 1.95, d: 3.2, h: 0.15, yaw: -6 }) },
   { at: T.q2, cam: side(T.q2, T.fire, { x: 1.4, z: 3.2, y: 1.3, d: 3.6, h: 0.3, yaw: -14 }, { x: 1.4, z: 3.2, y: 1.3, d: 3.2, h: 0.3, yaw: -6 }) },
-  { at: T.fire, cam: side(T.fire, T.smoke, { x: 1.6, z: -2.4, y: 1.0, d: 4.6, h: 0.3, yaw: -14 }, { x: 1.6, z: -2.4, y: 1.0, d: 4.0, h: 0.3, yaw: -6 }) },
+  { at: T.fire, cam: side(T.fire, T.smoke, { x: 1.4, z: -2.7, y: 1.1, d: 5.6, h: 0.3, yaw: -6 }, { x: 1.4, z: -2.7, y: 1.1, d: 5.0, h: 0.3, yaw: 0 }) },
   { at: T.smoke, cam: side(T.smoke, T.roof, { z: -1.6, y: 1.8, d: 8, h: 0.4, yaw: -12 }, { z: -1.8, y: 2.0, d: 7.5, h: 0.4, yaw: -6 }) },
   { at: T.roof, cam: side(T.roof, T.heatout, { z: -1.6, y: 3.6, d: 8.5, h: 0.6, yaw: -10 }, { z: -1.6, y: 3.6, d: 8, h: 0.6, yaw: -4 }) },
   { at: T.heatout, cam: side(T.heatout, T.coals, { z: -1.4, y: 2.4, d: 8.5, h: 0.5, yaw: -12 }, { z: -1.4, y: 2.6, d: 8, h: 0.5, yaw: -6 }) },
   { at: T.coals, cam: side(T.coals, T.feet, { z: -1.0, y: 1.4, d: 8, h: 0.4, yaw: -12 }, { z: -0.6, y: 1.4, d: 7.5, h: 0.4, yaw: -6 }) },
   { at: T.feet, cam: side(T.feet, T.outside, { x: 1.8, z: -0.8, y: 0.45, d: 3.0, h: 0.3, yaw: -8 }, { x: 1.8, z: -0.8, y: 0.45, d: 2.7, h: 0.3, yaw: 0 }) },
-  { at: T.outside, cam: side(T.outside, T.cold, { z: COURT + 1.5, y: 1.6, d: 9, h: 0.4, yaw: -10 }, { z: -2, y: 1.6, d: 11, h: 0.4, yaw: -6 }) },
+  { at: T.outside, cam: (f) => { const w = path(f, [[2.2, COURT + 0.9], [1.2, COURT + 2.5], [1.2, RZ0 - 1], [1.2, 1.2]], T.outside + 16, T.cold + 4); return side(0, 1, { x: 1.2, z: w.z + 0.1, y: 1.2, d: 5.2, h: 0.35, yaw: -14 }, { x: 1.2, z: w.z + 0.1, y: 1.2, d: 5.2, h: 0.35, yaw: -14 })(0); } },
   { at: T.cold, cam: side(T.cold, T.faster, { z: 2.0, y: 1.6, d: 7, h: 0.4, yaw: -12 }, { z: 2.4, y: 1.6, d: 6.5, h: 0.4, yaw: -6 }) },
   { at: T.faster, cam: side(T.faster, T.wild, { z: -6, y: 1.6, d: 11, h: 0.4, yaw: -10 }, { z: -2.5, y: 1.4, d: 10, h: 0.4, yaw: -4 }) },
   { at: T.wild, cam: side(T.wild, T.lifted, { z: -3.2, y: 1.7, d: 5.5, h: 0.4, yaw: -14 }, { z: -3.2, y: 1.8, d: 4.8, h: 0.4, yaw: -8 }) },
@@ -160,7 +163,7 @@ export class HypocaustStage extends HRStage {
   M = makeMats(); H: ReturnType<typeof build>;
   constructor() {
     super({ skyTop: "#4a8ad8", skyHor: "#f2e2c0", sun: [-30, 46, -14], shadow: 40 });
-    this.H = build(this.M, this.root); this.groundPlane("#7a9050", 60);
+    this.H = build(this.M, this.root); this.groundPlane("#3a2c20", 60, -8);
   }
   /** wooden sandals on a figure's feet */
   sandals(q: Figure, on: boolean) {

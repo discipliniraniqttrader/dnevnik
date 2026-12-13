@@ -130,7 +130,7 @@ export class YakhchalStage extends HRStage {
   M = makeMats(); H: ReturnType<typeof build>;
   constructor() {
     super({ skyTop: "#3a8ae0", skyHor: "#f6e6c8", sun: [-14, 30, -36], shadow: 46, sunI: 3.2 });
-    this.H = build(this.M, this.root); this.groundPlane("#d8b884", 80, -0.6);
+    this.H = build(this.M, this.root); this.groundPlane("#3a2c20", 80, -9);
   }
   pose(f: number): Cam {
     if (f < T.q) { const o = OPEN(f); this.body(o.g, OPEN(f < T.open2 ? 0 : f < T.open3 ? T.open2 : T.open3).cam); return o.cam; }
