@@ -278,7 +278,7 @@ const shots: Shot[] = [
   { at: T.wine, cam: SH(T.wine, T.pour, RZ - 2.6, RZ - 2.4, SY + 1.9, SY + 1.9, 8, 7.4, -26, -20, 0.5, 1.2) },
   { at: T.pour, cam: SH(T.pour, T.cracks, RZ - 2.4, RZ - 2.0, SY + 1.9, SY + 2.0, 6.8, 6.0, -22, -14, 0.3, 1.0) },
   { at: T.cracks, cam: SH(T.cracks, T.cracks + 16, RZ - 0.6, RZ - 0.4, SY + 2.1, SY + 2.1, 7.2, 6.8, -8, -5, 0.2, 1.4) },
-  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [-3.5, SY + 5.5 - k, RZ + 10 + k], look: [LEDGE + 2.5, SY - 7 - 2 * k, RZ - 0.5] }; } },
+  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [LEDGE + 17 + k, SY + 3.5 - k, RZ - 11 - k], look: [LEDGE - 1, SY - 1.5 - 2 * k, RZ + 0.5] }; } },
   { at: T.hack, cam: SH(T.hack, T.walkin, RZ - 3.5, RZ - 3.0, SY + 2.0, SY + 2.0, 12, 11, -34, -28, 0.8, 2.0) },
   { at: T.walkin, cam: SH(T.walkin, T.died, RZ - 1, RZ + 3, SY + 2.0, SY + 1.8, 16, 16, -20, -14, 1.0) },
   { at: T.matter, cam: SH(T.matter, T.end, 88, 90, Hz(88) + 1.8, Hz(90) + 2.4, 12, 15, -16, -22, 1.0) },
