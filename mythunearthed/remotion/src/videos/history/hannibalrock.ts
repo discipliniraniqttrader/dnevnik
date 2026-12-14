@@ -400,7 +400,10 @@ export class HannibalStage extends HRStage {
     RK.cracks.forEach((c, i) => { const k = cl(crackK * 1.25 - (i % 2) * 0.12 - Math.floor(i / 2) * 0.1); c.visible = k > 0.01 && f < T.hack + 12; (c.geometry as THREE.BufferGeometry).setDrawRange(0, Math.floor((c.userData.full as number) * k / 6) * 6); });
     // split at the crack: chunks jolt open a few cm, then are levered over the edge one by one
     const broken = !open && f >= T.cracks + 6; RK.whole.visible = !broken;
-    RK.chunks.forEach(({ m, dir }, i) => { m.visible = broken; if (!broken) return; const jolt = 0.06 * E(f, T.cracks + 6, T.cracks + 10), t0 = T.hack + 10 + i * 4.6, k1 = E(f, t0, t0 + 9), k2 = cl((f - t0 - 9) / 22);
+    // the payoff: at "cracks" the rock bursts open (a big split), the far-side pieces tip straight down the cliff; the rest are levered off
+    const nC = RK.chunks.length;
+    RK.chunks.forEach(({ m, dir }, i) => { m.visible = broken; if (!broken) return; const early = dir.x > 0.25 && i >= nC - 3, jolt = 0.45 * E(f, T.cracks + 6, T.cracks + 12) + 0.04 * Math.sin((f - T.cracks) * 2.5) * (1 - E(f, T.cracks + 6, T.cracks + 16));
+      const t0 = early ? T.cracks + 12 + (nC - i) * 3 : T.hack + 10 + i * 4.6, k1 = E(f, t0, t0 + 9), k2 = cl((f - t0 - 9) / 22);
       const o = dir.clone().normalize().multiplyScalar(jolt + 0.25 * k1); m.position.set(o.x + 1.4 * k1 + 5 * k2, o.y - 30 * k2 * k2 + 0.5 * Math.sin(Math.PI * Math.min(1, k2 * 4)) * (k2 > 0 ? 1 : 0), o.z);
       m.rotation.set(2.5 * k2, 0, -0.4 * k1 - 4 * k2); m.visible = broken && k2 < 0.99; });
     // logs + fire
@@ -421,7 +424,11 @@ export class HannibalStage extends HRStage {
       this.puffs.column(rt, { at: [RC.x - 1.2, RC.y + 0.4, RC.z - 1.4], t0: -300, k: 60, life: 40, rise: 7, spread: 3.6, size: [0.6, 2.8], col: "#ffffff", op: 0.75 * steamK, drift: [1.5, 0, 2] });
     }
     if (atRock && crackK > 0.05 && hot > 0.2 && f < T.hack) RK.cracks.forEach((c, i) => { if (i % 2 || !c.visible) return; this.glowP.column(rt, { at: [RC.x - 1.9, RC.y + 0.3 - i * 0.2, RC.z - 0.3 + i * 0.2], t0: -300, k: 8, life: 14, rise: 0.8, spread: 1.4, size: [0.08, 0.03], col: "#ffd080", op: 0.8 * hot, seed: i + 90 }); });
-    if (!open && f >= T.cracks && f < T.cracks + 14) this.impact(f, "crack", T.cracks + 6, [RC.x - 2.0, RC.y + 0.4, RC.z - 0.4], "#fff0c0", 1.8);
+    if (!open && f >= T.cracks && f < T.cracks + 30) { this.impact(f, "crack", T.cracks + 6, [RC.x - 2.0, RC.y + 0.4, RC.z - 0.4], "#fff0c0", 2.6);
+      this.puffs.column(f, { at: [RC.x, RC.y, RC.z], t0: T.cracks + 6, t1: T.cracks + 12, k: 40, life: 26, rise: 2.5, spread: 5, size: [0.5, 1.8], col: "#cfc8c0", op: 0.8 });
+      this.glowP.column(f, { at: [RC.x - 1.2, RC.y, RC.z - 0.6], t0: T.cracks + 6, t1: T.cracks + 9, k: 40, life: 14, rise: 2.5, spread: 3.5, size: [0.12, 0.05], col: "#ffc060", op: 1 }); }
+    // dust trail where pieces go over the edge
+    if (!open && f >= T.cracks + 18 && f < T.walkin) this.puffs.column(f, { at: [LEDGE + 1.5, SY - 3, RC.z], t0: T.cracks + 18, k: 14, life: 30, rise: 3, spread: 3, size: [0.6, 1.6], col: "#d8d4d0", op: 0.5 });
     // labels (the reel section): FIRE -> VINEGAR -> CRACK
     if (!open) {
       if (f >= T.fire + 12 && f < T.wine - 2) this.labels.push({ t: "FIRE", col: "#ff6a1a", p: [RC.x - 2.3, SY + 1.0, RC.z - 1.8], a: E(f, T.fire + 12, T.fire + 20), off: [-120, -320] });
