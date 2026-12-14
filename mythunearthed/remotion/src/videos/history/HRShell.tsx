@@ -16,14 +16,28 @@ const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
   textShadow: `${outline(Math.max(4, size * 0.09))}, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.5)`, letterSpacing: 1,
 });
 
-type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; children?: React.ReactNode };
-export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, children }) => {
+/** reel captions: one short phrase per chunk (a sentence, or halves of a long one), natural case */
+const reelCaps = (W: Word[]) => {
+  const out: { w: string[]; s: number; e: number }[] = [];
+  const sents = [...new Set(W.map((w) => w.sent))];
+  sents.forEach((i) => {
+    const ws = W.filter((w) => w.sent === i); let parts: Word[][] = [ws];
+    if (ws.length > 5) { let k = ws.findIndex((w, j) => j >= 2 && j < ws.length - 2 && /,$/.test(w.w)); k = k < 0 ? Math.ceil(ws.length / 2) - 1 : k; parts = [ws.slice(0, k + 1), ws.slice(k + 1)]; }
+    parts.forEach((p) => out.push({ w: p.map((w) => w.w), s: p[0].s, e: p[p.length - 1].e }));
+  });
+  for (let i = 0; i < out.length - 1; i++) out[i].e = Math.max(out[i].e, Math.min(out[i + 1].s - 0.03, out[i].e + 0.35));
+  return out;
+};
+
+type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; labelSize?: number; reelKeys?: string[]; children?: React.ReactNode };
+export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, labelSize = 66, reelKeys, children }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null), lref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("HRShell init"));
   const st = useRef<{ r: THREE.WebGLRenderer; s: HRStage; cam: THREE.PerspectiveCamera } | null>(null);
   const [ready, setReady] = useState(false); const done0 = useRef(false);
   const caps = useMemo(() => autoCaps(words), [words]);
+  const rcaps = useMemo(() => (reelKeys ? reelCaps(words) : []), [words, reelKeys]);
 
   useEffect(() => {
     let live = true;
@@ -46,11 +60,13 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
     S.cam.fov = c.fov ?? 36; S.cam.position.set(...c.pos); S.cam.lookAt(...c.look); S.cam.updateProjectionMatrix();
     S.s.setView(height, S.cam.fov);
     S.r.render(S.s.scene, S.cam);
-    if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height, capTop);
+    if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height, capTop, labelSize);
     if (!done0.current) { done0.current = true; continueRender(h0); }
   }, [f, ready, height]);
 
-  const t = f / 30, cap = caps.find((c) => t >= c.s - 0.05 && t < c.e + 0.05);
+  const t = f / 30, cap = reelKeys ? undefined : caps.find((c) => t >= c.s - 0.05 && t < c.e + 0.05);
+  const rc = rcaps.find((c) => t >= c.s - 0.05 && t < c.e + 0.05);
+  const isKey = (w: string) => !!reelKeys && reelKeys.includes(w.replace(/[.,!?:;]+$/, "").toLowerCase());
   const pop = cap ? 0.85 + 0.15 * E(t, cap.s - 0.05, cap.s + 0.08) : 1;
   return (
     <AbsoluteFill style={{ backgroundColor: fog ?? "#000" }}>
@@ -62,26 +78,33 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
           <div style={{ ...textStyle(104), transform: `scale(${pop})` }}>{cap.t}</div>
         </div>
       ) : null}
+      {rc ? (
+        <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * capTop, display: "flex", justifyContent: "center", opacity: E(t, rc.s - 0.05, rc.s + 0.05) }}>
+          <div style={{ ...textStyle(64), textShadow: `${outline(5)}, 0 4px 10px rgba(0,0,0,0.35)`, letterSpacing: 0.5 }}>
+            {rc.w.map((w, i) => <span key={i} style={{ color: isKey(w) ? "#ffd21e" : "#ffffff" }}>{(i ? " " : "") + w}</span>)}
+          </div>
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
 
 /** machine part labels: a dot on the part, a leader line, a rounded pill in the part colour with outlined white text */
-const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCamera, W: number, H: number, capTop = 0.61) => {
+const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCamera, W: number, H: number, capTop = 0.61, lsz = 66) => {
   const g = cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, W, H);
   const v = new THREE.Vector3();
   L.filter((l) => l.a > 0.01).forEach((l) => {
     v.set(...l.p).project(cam); if (v.z > 1) return;
     const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; if (x < 20 || x > W - 20 || y < 20 || y > H - 20) return;
     const a = cl(l.a), pop = 0.7 + 0.3 * E(a, 0, 1) + 0.12 * Math.sin(Math.PI * cl(a * 1.4));
-    const [ox, oy] = l.off ?? [0, -190], size = 66 * pop;
+    const [ox, oy] = l.off ?? [0, -190], size = lsz * pop;
     g.globalAlpha = Math.min(1, a * 2);
     g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
     let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
     const c0 = capTop - 0.04, c1 = capTop + 0.1; if (py + ph / 2 > H * c0 && py - ph / 2 < H * c1) py = py < H * (c0 + c1) / 2 ? H * c0 - ph / 2 : H * c1 + ph / 2;   // keep clear of the captions
     g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 14; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
     g.strokeStyle = l.col; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
-    g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 17, 0, Math.PI * 2); g.fill(); g.fillStyle = l.col; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 17 * lsz / 66, 0, Math.PI * 2); g.fill(); g.fillStyle = l.col; g.beginPath(); g.arc(x, y, 11 * lsz / 66, 0, Math.PI * 2); g.fill();
     const r = ph / 2, x0 = px - pw / 2, y0 = py - ph / 2;
     g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + pw, y0, x0 + pw, y0 + ph, r); g.arcTo(x0 + pw, y0 + ph, x0, y0 + ph, r); g.arcTo(x0, y0 + ph, x0, y0, r); g.arcTo(x0, y0, x0 + pw, y0, r); g.closePath();
     g.fillStyle = l.col; g.fill(); g.lineWidth = 8; g.strokeStyle = "#000"; g.stroke();
