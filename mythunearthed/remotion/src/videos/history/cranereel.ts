@@ -65,15 +65,16 @@ const orb = (a: number, b: number, o0: O, o1: O) => (f: number): Cam => {
   return { pos: [c[0] - d * Math.cos(el) * Math.cos(az), c[1] + d * Math.sin(el), c[2] + d * Math.cos(el) * Math.sin(az)], look: c, fov: L(o0.fov ?? 36, o1.fov ?? 36) };
 };
 const SHOTS: { at: number; cam: (f: number) => Cam; focus: V3 }[] = [
-  { at: 0, focus: [RX, 0, -4], cam: orb(0, T.temple, { c: [RX, 1.2, -7], d: 27, el: 19, az: 52 }, { c: [RX, 0.9, 0.5], d: 14, el: 15, az: 46 }) },
+  { at: 0, focus: [RX, 0, -4], cam: (f) => (f < T.stone ? orb(0, T.stone, { c: [RX, 1.2, -9], d: 31, el: 21, az: 50 }, { c: [RX, 1.1, -6], d: 28, el: 19, az: 48 })(f)
+    : orb(T.stone, T.stone + 40, { c: [RX, 1.1, -6], d: 28, el: 19, az: 48 }, { c: [RX, 0.8, 2.2], d: 12, el: 16, az: 40 })(f)) },
   { at: T.temple, focus: [1, 4, 8], cam: orb(T.temple, T.more, { c: [1.2, 5.6, 7], d: 31, el: 8, az: -8 }, { c: [1.2, 6.4, 7.5], d: 27, el: 11, az: 4 }) },
-  { at: T.more, focus: [RX, 0, -8], cam: orb(T.more, T.ramp, { c: [RX, 0.9, -9], d: 26, el: 18, az: 56 }, { c: [RX, 0.8, -11], d: 29, el: 20, az: 61 }) },
-  { at: T.ramp, focus: [10, 0, -60], cam: (f) => { const k = E(f, T.ramp, T.build); return { pos: [lerp(-34, -52, k), lerp(40, 78, k), lerp(34, 58, k)], look: [lerp(6, 10, k), 0, lerp(-80, -108, k)], fov: 36 }; } },
-  { at: T.build, focus: [RX, 4, 1], cam: orb(T.build, T.walk, { c: [-1.2, 5.6, 1.2], d: 31, el: 10, az: -28 }, { c: [-1.2, 5.4, 1.2], d: 29, el: 8, az: -8 }) },
-  { at: T.walk, focus: [RX, 4, 2], cam: orb(T.walk, T.brake, { c: [-0.6, 4.6, 2], d: 30, el: 8, az: -6 }, { c: [-0.6, 6.4, 2.6], d: 30, el: 12, az: 16 }) },
-  { at: T.brake, focus: [RX, 4, 1], cam: orb(T.brake, T.years, { c: [-1.8, 4.8, 0.8], d: 21, el: 6, az: -12 }, { c: [-1.8, 4.6, 0.8], d: 20, el: 6, az: 4 }) },
-  { at: T.years, focus: [1, 4, 5], cam: orb(T.years, T.cath, { c: [0.4, 5.8, 4.5], d: 29, el: 10, az: 14 }, { c: [1.5, 6.2, 5.8], d: 40, el: 16, az: 30 }) },
-  { at: T.cath, focus: [0, 10, 400], cam: orb(T.cath, T.end, { c: [0, 14.5, 400], d: 52, el: 13, az: -32 }, { c: [0, 15.5, 400], d: 40, el: 11, az: -10 }) },
+  { at: T.more, focus: [RX, 0, -8], cam: orb(T.more, T.ramp, { c: [RX, 0.9, -5], d: 27, el: 18, az: 50 }, { c: [RX, 0.7, 0.2], d: 19, el: 17, az: 46 }) },
+  { at: T.ramp, focus: [10, 0, -60], cam: (f) => { const k = E(f, T.ramp, T.build); return { pos: [lerp(-18, -26, k), lerp(150, 290, k), lerp(70, 95, k)], look: [lerp(6, 10, k), 0, lerp(-40, -112, k)], fov: lerp(40, 46, k) }; } },
+  { at: T.build, focus: [RX, 4, 1], cam: orb(T.build, T.walk, { c: [-1.4, 5.6, 0.4], d: 33, el: 10, az: -22 }, { c: [-1.4, 5.4, 0.6], d: 31, el: 8, az: -6 }) },
+  { at: T.walk, focus: [RX, 4, 2], cam: orb(T.walk, T.brake, { c: [-1.2, 5.2, 0.6], d: 32, el: 8, az: -6 }, { c: [-1.0, 6.0, 1.2], d: 33, el: 11, az: 12 }) },
+  { at: T.brake, focus: [RX, 4, 1], cam: orb(T.brake, T.years, { c: [-1.6, 5.2, 1.0], d: 28, el: 7, az: -10 }, { c: [-1.6, 5.0, 1.0], d: 27, el: 7, az: 4 }) },
+  { at: T.years, focus: [1, 4, 5], cam: orb(T.years, T.cath, { c: [-1.0, 5.8, 1.4], d: 33, el: 10, az: 8 }, { c: [0.2, 6.2, 3.6], d: 44, el: 16, az: 24 }) },
+  { at: T.cath, focus: [0, 10, 400], cam: orb(T.cath, T.end, { c: [0, 14, 388], d: 88, el: 10, az: -40 }, { c: [0, 14, 392], d: 70, el: 9, az: -24 }) },
 ];
 
 export class CraneReelStage extends HRStage {
@@ -110,8 +111,8 @@ export class CraneReelStage extends HRStage {
     }
     const cloudM = M("#ffffff", 1, 0.45);
     for (let i = 0; i < 14; i++) {
-      const a = -1.4 + (i / 13) * 2.8 + 0.1 * hash(i), r = 420 + 140 * hash(i * 5.3), g = add(new THREE.Group());
-      g.position.set(r * Math.cos(a), 80 + 70 * hash(i * 2.9), 150 + r * Math.sin(a)); g.scale.setScalar(5 + 4 * hash(i * 4.1));
+      const a = -1.4 + (i / 13) * 2.8 + 0.1 * hash(i), r = 260 + 120 * hash(i * 5.3), g = add(new THREE.Group());
+      g.position.set(r * Math.cos(a), 45 + 40 * hash(i * 2.9), 150 + r * Math.sin(a)); g.scale.setScalar(6 + 4 * hash(i * 4.1));
       for (let j = 0; j < 5; j++) { const s = mesh(new THREE.SphereGeometry(1, 16, 12), cloudM, [(j - 2) * 1.3, j % 2 ? 0.5 : 0, 0.4 * hash(i + j)], false); s.scale.setScalar(j === 2 ? 1.6 : 1.1); g.add(s); }
     }
 
@@ -210,7 +211,7 @@ export class CraneReelStage extends HRStage {
     show("city", rampShot); this.ramp.visible = rampShot; show("cath", true);
     this.ramp.scale.z = Math.max(0.01, 262 * E(f, T.ramp + 4, T.city + 2));
     // the ghost slot pulses while the temple is introduced
-    this.ghost.visible = f >= T.temple + 8 && f < T.more; this.ghostM.opacity = 0.35 + 0.25 * Math.sin(f * 0.25);
+    this.ghost.visible = f >= T.temple + 8 && f < T.more; this.ghostM.opacity = 0.75 + 0.2 * Math.sin(f * 0.25);
 
     // stone + its rope position
     const za = zap(f), sz = za + PR, sy = crane || fails ? stoneY(crane ? f : 0) : SH;
