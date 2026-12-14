@@ -1,20 +1,21 @@
 // History Reloaded v3, "Hannibal's rock" (the Alps, 218 BC). Formula: question hook -> absurd fails -> real fix -> twist.
-// One world along z (cut plane x = 0, camera on -x): the sea set (z ~ -80) and the Alpine path:
-// flat foot (z < 6), a ledge climbing to the summit plateau (z 46..66, y 10) where the giant rock sits, then down into Italy.
-// Hannibal (purple tunic, gold cape, white crest, riding the lead elephant) is the recognisable hero.
-// REBUILT 13.12.2026 after the container loss: the header, T, stamps, shots, open, mountain/winter/Italy beats come from transcript
-// fragments (recovery/hannibalrock_fragments.txt); makeMats/build, ele(), the sea fail and the summit (rock) beats were rewritten.
+// REBUILT 14.12.2026 (v4 look, reel style): real Alps instead of the earth cross-section. One world along z (camera on -x):
+// a narrow snowy path (x 0..LEDGE) cut along a mountainside: a gentle snow slope on the camera side, a cliff edge on the far side
+// (+x) dropping to a valley ~60 m below, the far valley wall and three hazy layered ranges beyond. The path: flat foot (z < 6),
+// climbing to the summit plateau (z 46..66, y 10) where the giant rock sits, then down into Italy (green meadows, z > 94).
+// The rock: a noise-displaced boulder with vertex colour (lichen, strata, snow cap); three crack planes split it into convex
+// chunks (the crack lines are drawn on the same planes, so they open exactly where it breaks); the chunks are levered over the edge.
 import * as THREE from "three";
+import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import words from "../../../data/hr_hannibal_rock_words.json";
-import { noiseTex, soilTex, woodTex, block } from "./hrworld";
-import { HRStage, E, hump, cl, lerp, mesh, std, glow, side, shotAt, clock, flick, elephant, poseElephant, Shot, Cam, V3, Word, PersonOpts, skinTone } from "./hrkit";
+import { noiseTex, woodTex, soilTex } from "./hrworld";
+import { HRStage, E, hump, cl, lerp, mesh, side, shotAt, clock, flick, hash, phaseFn, elephant, poseElephant, Shot, Cam, V3, Word, PersonOpts, Figure, skinTone } from "./hrkit";
 
 export const HNW = words.words as Word[];
 export const HN_FRAMES = Math.ceil(words.duration * 30);
 const { S, SW } = clock(HNW);
 // sentence 0 = the cold open ("This rock is blocking Hannibal's army. So they set it on fire."), 1 = the question.
-// Cut from the voice (beats collapse to zero length): "218 BC" (now a caption), the coast/army fail, the boulders + keep climbing,
-// "Go back? Not after all this.", and the whole ending after "walk into Italy" (hard end: the Italy reveal lands on the last words).
 const ITALY = SW(19, "into") - 2;
 export const T = {
   open2: SW(0, "so") - 2, q: S(1) - 3, q2: SW(1, "elephants") - 2, qa: SW(1, "alps") - 2,
@@ -24,57 +25,184 @@ export const T = {
   pour: SW(16, "pour") - 2, cracks: S(17) - 4, hack: S(18) - 4, walkin: S(19) - 4, died: ITALY, matter: ITALY, italy: ITALY + 6, end: HN_FRAMES,
 };
 
-// ---------------- cast ----------------
-const HAN: PersonOpts = { tunic: "#5a2a8a", legs: "#5a2a8a", cape: "#e0a820", hat: "roman", hatCol: "#f4f0e8", beard: "#1a120c", skin: skinTone(2), sash: "#e0a820", belt: "#e0a820", shield: undefined };
-const SOL = (i: number): PersonOpts => ({ tunic: ["#b08a5a", "#8a7a4a", "#a0603a"][i % 3], legs: "#5a4a3a", skin: skinTone(1 + (i % 3)), hair: "#1a1410", beard: i % 2 ? "#2a1e16" : undefined, hat: i % 3 === 1 ? "headband" : "none", hatCol: "#e0a820", belt: "#4a3a2a", shield: i % 2 ? "#b8862a" : undefined });
+// ---------------- cast (winter kit: bronze helmets, wool cloaks, beards) ----------------
+const HAN: PersonOpts = { tunic: "#5a2a8a", legs: "#5a2a8a", cape: "#e0a820", hat: "roman", hatCol: "#f4f0e8", beard: "#1a120c", skin: skinTone(2), sash: "#e0a820", belt: "#e0a820" };
+const SOL = (i: number): PersonOpts => ({ tunic: ["#b08a5a", "#8a6a4a", "#a0603a", "#7a7a5a"][i % 4], legs: "#4a3a2e", skin: skinTone(1 + (i % 3)), hair: "#1a1410",
+  beard: i % 3 === 2 ? undefined : ["#2a1e16", "#4a3020"][i % 2], hat: "roman", hatCol: ["#b8862a", "#9a7a4a", "#a8782a"][i % 3], belt: "#3a2a1a",
+  cape: ["#6a2418", "#4a3a2a", "#5a4a3a", "#3a4a5a"][(i + 1) % 4], shield: i % 3 === 1 ? "#b8862a" : undefined });
 const ROMAN = (i: number): PersonOpts => ({ tunic: "#b8241c", legs: "#5a3a2a", hat: "roman", hatCol: "#c8241c", shield: "#b8241c", skin: skinTone(i % 3), beard: i % 3 === 2 ? "#2a1e16" : undefined, belt: "#3a2a1a" });
 const FACE = -Math.PI / 2, R = Math.PI;
 
 // ---------------- the Alpine profile ----------------
-const P0 = 6, SUM0 = 46, SUM1 = 66, SY = 10, RZ = 55, EL = 0.75;
-/** screen-space reaction stamps */
+const P0 = 6, SUM0 = 46, SUM1 = 66, SY = 10, RZ = 55, EL = 0.75, LEDGE = 3.4, VY = -58;
 export const hnStamps = () => [
   { a: T.open2 + 4, b: T.q - 2, text: "FIRE!", col: "#ff5a2a" },
   { a: T.q2, b: T.bc - 2, text: "x37", col: "#ffd84a" },
   { a: T.navy + 36, b: T.coast - 2, text: "X", col: "#ff3a2a" },
-  { a: T.army + 14, b: T.mtn - 2, text: "X", col: "#ff3a2a" },
   { a: T.slide + 10, b: T.boulders - 2, text: "WHOOPS", col: "#9ad8ff" },
-  { a: T.boulders + 20, b: T.climb - 2, text: "DUCK!", col: "#ffd84a" },
   { a: T.bounce + 2, b: T.push - 2, text: "CLANG!", col: "#ffffff" },
   { a: T.weighs + 6, b: T.back - 2, text: "X", col: "#ff3a2a" },
   { a: T.not + 4, b: T.trees - 2, text: "NO WAY", col: "#ff5a2a" },
-  { a: T.pour + 10, b: T.cracks - 2, text: "TSSSS", col: "#ffffff" },
   { a: T.cracks + 4, b: T.hack, text: "CRACK!", col: "#ffd84a" },
 ].filter((s) => s.b > s.a);
 /** height of the path at z */
 export const Hz = (z: number) => (z < P0 ? 0 : z < SUM0 ? ((z - P0) / (SUM0 - P0)) * SY : z < SUM1 ? SY : Math.max(0, SY - (z - SUM1) * 0.36));
-const wallH = (z: number) => (z < P0 - 2 ? 0 : z < SUM0 - 4 ? 7 + 1.5 * Math.sin(z * 0.7) + Math.sin(z * 1.9) * 0.6 : z < SUM1 ? 2.2 + 0.6 * Math.sin(z) : 0.6);
-const SEA = -82, CST = -140, LEDGE = 3.4, BOT = -8.6, Z0 = -40, Z1 = 130;
+const SEA = -82, Z0 = -40, Z1 = 140;
+
+// ---------------- noise ----------------
+const sm = (t: number) => t * t * (3 - 2 * t);
+const vn3 = (x: number, y: number, z: number) => {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = sm(x - i), v = sm(y - j), w = sm(z - k);
+  const h = (a: number, b: number, c: number) => hash(a * 157.31 + b * 311.7 + c * 74.7);
+  const l = (a: number, b: number, t: number) => a + (b - a) * t;
+  return l(l(l(h(i, j, k), h(i + 1, j, k), u), l(h(i, j + 1, k), h(i + 1, j + 1, k), u), v), l(l(h(i, j, k + 1), h(i + 1, j, k + 1), u), l(h(i, j + 1, k + 1), h(i + 1, j + 1, k + 1), u), v), w);
+};
+const fbm3 = (x: number, y: number, z: number, o = 4) => { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * vn3(x * f, y * f, z * f); n += a; a *= 0.5; f *= 2.03; } return s / n; };
+const fbm2 = (x: number, z: number, o = 4) => fbm3(x, 0.37, z, o);
+const ridged = (x: number, z: number) => { let s = 0, a = 0.55, f = 1; for (let i = 0; i < 5; i++) { s += a * (1 - Math.abs(2 * vn3(x * f, 1.7, z * f) - 1)) ** 2; a *= 0.48; f *= 2.1; } return s; };
+const C = (h: string) => new THREE.Color(h);
+const mixC = (a: THREE.Color, b: THREE.Color, t: number) => a.clone().lerp(b, cl(t));
+
+// ---------------- terrain ----------------
+const dropK = (z: number) => cl((z - P0 + 2) / 12) * cl((104 - z) / 22);
+/** terrain height: camera-side slope (x < 0), the path (0..LEDGE), the lip, the cliff, the valley, the far valley wall */
+const terrainY = (x: number, z: number) => {
+  const b = Hz(z), dk = dropK(z), n = fbm2(x * 0.22, z * 0.22);
+  if (x < 0) return b - -x * lerp(0.06, 0.3, dk) + 1.1 * (n - 0.5) * cl(-x / 3) + 0.03 * Math.sin(z * 3.1);
+  if (x <= LEDGE) return b + 0.05 * (n - 0.5) + 0.04 * Math.sin((x / LEDGE) * Math.PI);
+  const e = x - LEDGE, lip = 0.32 * Math.exp(-(((e - 0.35) / 0.3) ** 2)) * (0.5 + n);
+  const fall = (b - VY) * (1 - Math.exp(-Math.max(0, e - 0.45) / 3.2)), cliffN = 4.5 * (fbm2(x * 0.18 + 9, z * 0.35) - 0.5) * cl((e - 1) / 3) * cl((40 - e) / 10);
+  const far = e > 60 ? (e - 60) * 0.42 * (0.6 + 0.8 * fbm2(z * 0.03, 4.1)) : 0;
+  return lerp(b + 0.4 * (n - 0.5) * cl(e / 2), b + lip - fall + cliffN + far + 2.2 * (fbm2(x * 0.05, z * 0.05) - 0.5) * cl(e / 20), dk);
+};
+const buildTerrain = () => {
+  const xs: number[] = []; const pushR = (a: number, b: number, s: number) => { for (let x = a; x < b - 1e-6; x += s) xs.push(x); };
+  pushR(-46, -8, 2); pushR(-8, 0, 0.5); pushR(0, LEDGE, 0.34); pushR(LEDGE, LEDGE + 4, 0.2); pushR(LEDGE + 4, LEDGE + 22, 0.6); pushR(LEDGE + 22, 80, 2.4); pushR(80, 150, 5); xs.push(150);
+  const zs: number[] = []; for (let z = Z0; z <= Z1 + 1e-6; z += 0.5) zs.push(z);
+  const nx = xs.length, nz = zs.length, pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const o = (j * nx + i) * 3; pos[o] = xs[i]; pos[o + 1] = terrainY(xs[i], zs[j]); pos[o + 2] = zs[j]; }
+  const idx: number[] = [];
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const nrm = g.getAttribute("normal") as THREE.BufferAttribute;
+  const snow = C("#eef3f8"), snowB = C("#c8d6e6"), rock = C("#6c6660"), rockD = C("#46423e"), track = C("#8e8172"), grass = C("#6f8a4c"), italy = C("#7ea84a"), forest = C("#3e5a3c"), meadow = C("#8a9a5a");
+  const uv = new Float32Array(nx * nz * 2);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, x = xs[i], z = zs[j], y = pos[k * 3 + 1], ny = nrm.getY(k), n = fbm2(x * 0.6, z * 0.6), n2 = fbm2(x * 2.2 + 3, z * 2.2), hz = Hz(z), dk = dropK(z);
+    const high = cl((hz - 1.5) / 3) * (z < 100 ? 1 : 0), lowland = 1 - high;
+    let c: THREE.Color;
+    // rock everywhere steep; strata bands on the cliffs
+    const strata = 0.08 * Math.sin(y * 1.7 + n * 5) + 0.12 * (n2 - 0.5);
+    c = mixC(rockD, rock, 0.5 + strata * 3 + (n - 0.5));
+    const flat = sm(cl((ny - 0.62) / 0.2));
+    if (x >= -0.2 && x <= LEDGE + 0.15) {                                   // the path: trodden snow over gravel, bare at the foot
+      const tr = cl(0.5 + 1.6 * (n2 - 0.5) + 0.35 * Math.cos((x - LEDGE / 2) * 2.2));
+      c = high > 0.02 ? mixC(track, mixC(snowB, snow, n), tr * high + 0.15) : mixC(track, grass, cl(Math.abs(x - LEDGE / 2) / 2 - 0.3 + n2 * 0.5));
+    } else if (y < VY + 8 && dk > 0.5) {                                    // the valley floor: forest + meadows, cold shade
+      c = mixC(forest, meadow, sm(cl((fbm2(x * 0.12, z * 0.12) - 0.4) * 4)));
+      c = mixC(c, snow, flat * cl((y - VY - 3) / 4) * 0.5);
+    } else if (flat > 0) {
+      const snowy = high > 0.02 || y > 6 || (x > LEDGE + 30 && y > VY + 22);
+      const base = snowy ? mixC(snowB, snow, n + 0.2) : lowland > 0.5 && z > 90 ? mixC(italy, grass, n2) : mixC(grass, meadow, n2);
+      c = mixC(c, base, flat);
+    }
+    if (x < -0.2 && high > 0.02) c = mixC(c, snow, 0.55 + 0.45 * flat);      // camera-side slope: snowfield with rock showing through
+    const o = k * 3; col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
+    uv[k * 2] = (x + z) / 3; uv[k * 2 + 1] = (y + z * 0.5) / 3;
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  const dt = noiseTex(41, [238, 238, 238], 0.35).clone(); dt.repeat.set(1, 1); dt.needsUpdate = true;
+  void dt; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 })); m.receiveShadow = true; m.castShadow = true; return m;
+};
+/** a distant range: a ridged heightfield band at depth x0, vertex-coloured rock/snow, washed toward the haze colour */
+const ridgeRange = (x0: number, amp: number, haze: number, seed: number, y0: number) => {
+  const nx = 26, nz = 150, W = 140, z0 = -500, z1 = 620, pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const hz = C("#b9c9dc"), rock = C("#4a5260"), snow = C("#f4f8fc");
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = x0 - W / 2 + (i / nx) * W, z = z0 + (j / nz) * (z1 - z0), bell = Math.sin((i / nx) * Math.PI) ** 0.8;
+    const r = ridged((x + seed * 31) * 0.012, (z + seed * 17) * 0.009), y = y0 + amp * r * bell;
+    pos.push(x, y, z); const sn = sm(cl((y - y0 - amp * 0.42 + 8 * (fbm2(x * 0.05, z * 0.05) - 0.5)) / (amp * 0.12)));
+    const c = mixC(mixC(rock, snow, sn), hz, haze); col.push(c.r, c.g, c.b);
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false }));
+};
+
+// ---------------- the rock ----------------
+const RR = 2.05, RS = new THREE.Vector3(1.0, 0.92, 1.12), RC = new THREE.Vector3(1.6, SY + RR * 0.92 - 0.2, RZ);
+const FACETS = Array.from({ length: 16 }, (_, i) => { const a = hash(i * 3.1 + 1) * Math.PI * 2, y = hash(i * 5.7 + 2) * 1.6 - 0.75, r = Math.sqrt(1 - y * y); return { n: new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), h: 0.8 + 0.14 * hash(i * 7.3 + 3) }; });
+const rDir = (d: THREE.Vector3) => { let t = 1.15; for (const fc of FACETS) { const c = d.dot(fc.n); if (c > 0.05) t = Math.min(t, fc.h / c); }
+  return RR * t * (1 + 0.12 * (fbm3(d.x * 1.6 + 5, d.y * 1.6, d.z * 1.6) - 0.5) + 0.05 * (fbm3(d.x * 5.2, d.y * 5.2 + 3, d.z * 5.2) - 0.5) + 0.018 * (fbm3(d.x * 14, d.y * 14, d.z * 14) - 0.5)); };
+const surf = (d: THREE.Vector3) => d.clone().multiplyScalar(rDir(d)).multiply(RS);
+const rockCol = (p: THREE.Vector3, d: THREE.Vector3) => {
+  const n = fbm3(p.x * 1.1, p.y * 1.1, p.z * 1.1), n2 = fbm3(p.x * 3.3 + 2, p.y * 3.3, p.z * 3.3);
+  let c = mixC(C("#4e4a46"), C("#8a847c"), n * 0.9 + 0.12 * Math.sin(p.y * 4.5 + n * 6) + 0.25 * (n2 - 0.5));
+  if (fbm3(p.x * 2.1 + 7, p.y * 2.1, p.z * 2.1) > 0.6) c = mixC(c, C("#8a8450"), 0.45);                 // lichen
+  c = mixC(c, C("#2e2a28"), 0.5 * cl((-d.y - 0.55) / 0.3));                                                  // damp underside
+  return mixC(c, C("#f2f6fa"), sm(cl((d.y - 0.8 + 0.3 * (n2 - 0.5)) / 0.12)));                              // a little snow on top
+};
+/** emissive heat only near the fire (bottom of the rock), mottled */
+const heatGradient = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\n vHp = position;");
+  sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <emissivemap_fragment>",
+    "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.9, -1.5, vHp.y) * (0.55 + 0.45 * sin(vHp.x * 7.0 + sin(vHp.z * 9.0) * 2.0) * sin(vHp.z * 6.0 + vHp.y * 5.0));"); }; };
+const PLANES = [{ n: new THREE.Vector3(0.18, 0.12, 1).normalize(), c: 0.12 }, { n: new THREE.Vector3(0.12, 1, -0.2).normalize(), c: 0.1 }, { n: new THREE.Vector3(0.3, -0.5, 0.8).normalize(), c: -0.55 }];
+const makeRock = () => {
+  const g = new THREE.Group(); g.position.copy(RC);
+  let geo: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 30); geo.deleteAttribute("normal"); geo.deleteAttribute("uv"); geo = mergeVertices(geo);
+  const p = geo.getAttribute("position") as THREE.BufferAttribute, col = new Float32Array(p.count * 3), v = new THREE.Vector3(), surfPts: THREE.Vector3[] = [];
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const s = surf(v); p.setXYZ(i, s.x, s.y, s.z); const c = rockCol(s, v); col.set([c.r, c.g, c.b], i * 3); surfPts.push(s); }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, emissive: C("#ff4a10"), emissiveIntensity: 0 }); heatGradient(mat);
+  const whole = mesh(geo, mat); g.add(whole);
+  // crack curves on each plane, grown from the point facing the camera (-x) both ways
+  const crackMat = new THREE.MeshBasicMaterial({ color: "#1a0c06" });
+  const cracks: THREE.Mesh[] = [], planePts: THREE.Vector3[][] = [];
+  PLANES.forEach((pl, k) => {
+    const u = new THREE.Vector3().crossVectors(pl.n, new THREE.Vector3(1, 0, 0)); if (u.lengthSq() < 1e-3) u.set(0, 1, 0); u.normalize(); const w = new THREE.Vector3().crossVectors(pl.n, u).normalize();
+    const cc = pl.c / RR, rr = Math.sqrt(1 - cc * cc), at = (a: number, wig: number) => { const d = pl.n.clone().multiplyScalar(cc).addScaledVector(u, rr * Math.cos(a)).addScaledVector(w, rr * Math.sin(a));
+      d.addScaledVector(pl.n, wig * (0.16 * (fbm3(a * 4 + k * 9, 1, 2) - 0.5) + 0.07 * (fbm3(a * 22, k, 5) - 0.5) + 0.025 * (hash(Math.floor(a * 40) + k * 99) - 0.5))).normalize(); return d; };
+    let a0 = 0, best = -9; for (let a = 0; a < Math.PI * 2; a += 0.02) { const s = -at(a, 0).x; if (s > best) { best = s; a0 = a; } }
+    const pts: THREE.Vector3[] = []; for (let a = 0; a < Math.PI * 2; a += 0.05) pts.push(surf(at(a, 0))); planePts.push(pts);
+    for (const sg of [-1, 1]) { const cp: THREE.Vector3[] = []; for (let s = 0; s <= 1.0001; s += 1 / 110) { const d = at(a0 + sg * s * 2.7, 1); cp.push(surf(d).multiplyScalar(1.012)); }
+      const t = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp, false, "centripetal"), 200, 0.032, 5, false), crackMat, [0, 0, 0], false); t.userData.full = (t.geometry.index as THREE.BufferAttribute).count; g.add(t); cracks.push(t); }
+  });
+  // chunks: convex hulls of the surface points in each sign cell + the plane rims + the centre
+  const sgn = (q: THREE.Vector3, k: number) => { const d = q.clone().divide(RS); return d.dot(PLANES[k].n) - PLANES[k].c >= 0 ? 1 : 0; };
+  const chunks: { m: THREE.Mesh; dir: THREE.Vector3 }[] = [];
+  const cmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: C("#ff5a18"), emissiveIntensity: 0 }); heatGradient(cmat);
+  for (let cell = 0; cell < 8; cell++) {
+    const pts = surfPts.filter((q) => sgn(q, 0) === (cell & 1) && sgn(q, 1) === ((cell >> 1) & 1) && sgn(q, 2) === ((cell >> 2) & 1));
+    if (pts.length < 40) continue;
+    planePts.forEach((pp, k) => pp.forEach((q) => { let ok = true; for (let j = 0; j < 3; j++) if (j !== k && sgn(q, j) !== ((cell >> j) & 1)) ok = false; if (ok) pts.push(q.clone().multiplyScalar(0.995)); }));
+    const ctr = new THREE.Vector3(); PLANES.forEach((pl) => ctr.addScaledVector(pl.n, pl.c * 0.6)); pts.push(ctr);
+    const hg = new ConvexGeometry(pts), hp = hg.getAttribute("position") as THREE.BufferAttribute, hc = new Float32Array(hp.count * 3);
+    for (let i = 0; i < hp.count; i++) { v.fromBufferAttribute(hp, i); const d = v.clone().divide(RS).normalize(), inner = v.clone().divide(RS).length() < 0.93 * rDir(d);
+      const c = inner ? mixC(C("#a89a88"), C("#cfc2b0"), fbm3(v.x * 3, v.y * 3, v.z * 3)) : rockCol(v, d); hc.set([c.r, c.g, c.b], i * 3); }
+    hg.setAttribute("color", new THREE.BufferAttribute(hc, 3));
+    const dir = pts.reduce((a, q) => a.add(q), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const m = mesh(hg, cmat); g.add(m); m.visible = false; chunks.push({ m, dir });
+  }
+  chunks.sort((a, b) => a.dir.z - b.dir.z || a.dir.y - b.dir.y);
+  return { g, whole, mat, cracks, crackMat, chunks, cmat };
+};
+/** the rock surface along z in front of the rock (for placing people against it): the z where the -z face is at height y, lateral x */
+const faceZ = (x: number, y: number) => { const dx = (x - RC.x) / (RR * RS.x * 1.05), dy = (y - RC.y) / (RR * RS.y * 1.05); return RC.z - RR * RS.z * 1.02 * Math.sqrt(Math.max(0.05, 1 - dx * dx - dy * dy)); };
 
 // ---------------- materials + world ----------------
 const makeMats = () => {
   const S2 = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
-  const st = soilTex().clone(); st.repeat.set(1 / 3, 1 / 3); st.needsUpdate = true;
+  const bark = woodTex().clone(); bark.repeat.set(1, 3); bark.needsUpdate = true;
   return {
-    face: S2({ map: st, color: "#b8b0a8" }), rock: S2({ map: (() => { const t = noiseTex(31, [150, 144, 136], 0.45).clone(); t.repeat.set(0.25, 0.25); t.needsUpdate = true; return t; })() }), rock2: S2({ map: noiseTex(33, [120, 112, 104], 0.5) }),
-    big: new THREE.MeshStandardMaterial({ map: noiseTex(27, [128, 120, 112], 0.55), roughness: 0.9, emissive: new THREE.Color("#ff5a18"), emissiveMap: noiseTex(29, [255, 150, 90], 0.9), emissiveIntensity: 0 }),
-    snow: S2({ color: "#eef2f6", roughness: 0.7 }), path: S2({ color: "#a89880" }),
-    grass: S2({ map: noiseTex(5, [110, 150, 70], 0.4), roughness: 1 }), italy: S2({ map: noiseTex(6, [120, 170, 70], 0.35), roughness: 1 }),
-    water: new THREE.MeshStandardMaterial({ color: "#2a7ab0", roughness: 0.15, transparent: true, opacity: 0.8 }), sea: S2({ color: "#1a4a70", transparent: true, opacity: 0.55, depthWrite: false }),
-    sand: S2({ map: noiseTex(9, [214, 196, 150], 0.25) }), wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }),
+    rock2: S2({ map: noiseTex(33, [118, 112, 106], 0.5) }), snow: S2({ color: "#eef2f6", roughness: 0.7 }),
+    sea: new THREE.MeshStandardMaterial({ color: "#1e5a8a", roughness: 0.18, metalness: 0.15 }), seabed: S2({ map: soilTex() }),
+    wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }), log: S2({ map: bark, color: "#6a4a2e", emissive: C("#ff5a10"), emissiveIntensity: 0 }),
     red: S2({ color: "#a82418" }), sail: S2({ color: "#f0e6d0", side: THREE.DoubleSide }), bronze: S2({ color: "#b8862a", metalness: 0.6, roughness: 0.4 }),
-    pine: S2({ color: "#2f5a34" }), ember: glow("#ff6a1a", 0.9),
+    pine: S2({ color: "#2a4a30" }), pineS: S2({ color: "#e8eef4", roughness: 0.8 }), shoulder: S2({ color: "#f4f8fc", roughness: 0.75 }),
   };
 };
 type Mats = ReturnType<typeof makeMats>;
-
-/** a profile (z, y) pairs extruded along x from x0 to x1: section face at x0 shows the cut */
-const slab = (m: THREE.Material | THREE.Material[], pts: [number, number][], x0: number, x1: number) => {
-  const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([z, y]) => sh.lineTo(z, y));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: x1 - x0, bevelEnabled: false, curveSegments: 1 });
-  const o = new THREE.Mesh(g, m); o.rotation.y = -Math.PI / 2; o.position.x = x1; o.castShadow = true; o.receiveShadow = true; return o;
-};
-const prof = (f: (z: number) => number, a: number, b: number, step = 0.5): [number, number][] => { const p: [number, number][] = [[a, BOT]]; for (let z = a; z <= b + 1e-6; z += step) p.push([z, f(z)]); p.push([b, BOT]); return p; };
 
 const galley = (M: Mats) => {
   const g = new THREE.Group();
@@ -84,253 +212,275 @@ const galley = (M: Mats) => {
   g.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 5, 8), M.dark, [0, 3.1, 0.6])); g.add(mesh(new THREE.BoxGeometry(0.05, 2.6, 3.2), M.sail, [0, 3.5, 0.6]));
   g.add(mesh(new THREE.BoxGeometry(0.06, 0.5, 3.2), M.red, [0, 4.6, 0.6]));
   for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { const o = mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 5), M.wood, [s * 1.6, 0.35, -3 + i * 0.95]); o.rotation.z = s * 1.1; g.add(o); }
-  const st = mesh(new THREE.TorusGeometry(0.6, 0.08, 6, 12, Math.PI), M.dark, [0, 1.0, -4.4]); st.rotation.y = Math.PI / 2; g.add(st);
   return g;
 };
-const pineTree = (M: Mats, s = 1) => { const t = new THREE.Group(); t.add(mesh(new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 1.2 * s, 7), M.dark, [0, 0.6 * s, 0]));
-  for (let i = 0; i < 3; i++) t.add(mesh(new THREE.ConeGeometry((1.0 - i * 0.25) * s, 1.3 * s, 9), M.pine, [0, (1.3 + i * 0.75) * s, 0])); t.add(mesh(new THREE.ConeGeometry(0.35 * s, 0.4 * s, 9), M.snow, [0, 3.0 * s, 0])); return t; };
+const pineTree = (M: Mats, s = 1, snowy = true) => { const t = new THREE.Group(); t.add(mesh(new THREE.CylinderGeometry(0.1 * s, 0.16 * s, 1.4 * s, 7), M.dark, [0, 0.7 * s, 0]));
+  for (let i = 0; i < 5; i++) { const r = (1.05 - i * 0.18) * s, y = (1.0 + i * 0.62) * s; t.add(mesh(new THREE.ConeGeometry(r, 1.1 * s, 10), M.pine, [0, y, 0]));
+    if (snowy) { const c = mesh(new THREE.ConeGeometry(r * 0.78, 0.5 * s, 10), M.pineS, [0, y + 0.3 * s, 0]); t.add(c); } }
+  return t; };
+const boulder = (M: Mats, r: number, seed: number) => { let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(r, 3); g.deleteAttribute("normal"); g = mergeVertices(g); const p = g.getAttribute("position") as THREE.BufferAttribute, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.28 * (fbm3(v.x / r * 1.4 + seed, v.y / r * 1.4, v.z / r * 1.4) - 0.5); p.setXYZ(i, v.x * k, v.y * k * 0.75, v.z * k); }
+  g.computeVertexNormals(); return mesh(g, M.rock2); };
 
 const build = (M: Mats, root: THREE.Group) => {
   const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o; };
-  // the mountain: path ledge (x 0..LEDGE) and the cliff wall behind it, both cut at x = 0 (section face shows strata)
-  add(slab([M.face, M.path], prof(Hz, Z0, Z1), 0, LEDGE));
-  add(slab([M.rock, M.rock], prof((z) => Hz(z) + wallH(z), Z0, Z1, 0.4), LEDGE, 40));
-  // snow on the high path and wall tops, grass at the foot, Italian meadows beyond
-  const band = (top: (z: number) => number, bot: (z: number) => number, a: number, b: number, st = 0.5): [number, number][] => { const p: [number, number][] = [];
-    for (let z = a; z <= b + 1e-6; z += st) p.push([z, top(z)]); for (let z = b; z >= a - 1e-6; z -= st) p.push([z, bot(z)]); return p; };
-  add(slab([M.snow, M.snow], band((z) => Hz(z) + 0.12, (z) => Hz(z) - 0.3, 18, SUM1 + 8), 0.02, LEDGE));
-  add(slab([M.snow, M.snow], band((z) => Hz(z) + wallH(z) + 0.1, (z) => Hz(z) + wallH(z) - 0.6, 14, SUM1 + 2, 0.4), LEDGE, 40));
-  add(block(M.grass, [0, -0.02, Z0], [LEDGE, 0.04, P0], 3)); add(block(M.italy, [0, -0.02, 94], [40, 0.04, Z1], 3));
-  // distant peaks
-  for (let i = 0; i < 9; i++) { const h = 22 + 14 * Math.sin(i * 2.3) ** 2, z = -20 + i * 18; const pk = add(mesh(new THREE.ConeGeometry(16 + 5 * Math.cos(i), h, 7), M.rock, [70 + 15 * Math.sin(i * 1.7), h / 2 - 2, z])); pk.add(mesh(new THREE.ConeGeometry((16 + 5 * Math.cos(i)) * 0.35, h * 0.33, 7), M.snow, [0, h * 0.34 + 0.4, 0])); }
-  // pines on the wall top at the foot and in Italy
-  for (let i = 0; i < 10; i++) { const z = 7 + i * 3.6, t = add(pineTree(M, 0.9 + 0.3 * Math.sin(i))); t.position.set(6 + 2 * Math.sin(i * 3.1), Hz(z) + wallH(z), z); }
-  for (let i = 0; i < 8; i++) { const z = 96 + i * 3.4, t = add(pineTree(M, 1.1)); t.position.set(5 + 3 * Math.sin(i * 2.1), 0, z); }
-  // summit: landslide scar + rubble on the plateau behind the rock
-  for (let i = 0; i < 14; i++) { const r = add(mesh(new THREE.DodecahedronGeometry(0.25 + 0.35 * ((i * 37) % 10) / 10, 0), M.rock2, [LEDGE - 0.4 + (i % 4) * 0.5, SY + 0.2, RZ - 1.8 + (i * 0.71) % 4])); r.rotation.set(i, i * 2, 0); }
-  // the giant rock: two halves (split by the hacking), cracks on its face
-  const rock = new THREE.Group(); rock.position.set(1.6, SY, RZ); add(rock);
-  const rg = new THREE.DodecahedronGeometry(2.0, 2), rp = rg.getAttribute("position") as THREE.BufferAttribute;
-  for (let i = 0; i < rp.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(rp, i), n = 1 + 0.09 * Math.sin(v.x * 2.1 + v.y * 1.3) + 0.07 * Math.sin(v.z * 2.7 - v.y * 1.9); rp.setXYZ(i, v.x * n, v.y * n, v.z * n); }
-  rg.computeVertexNormals();
-  const whole = mesh(rg, M.big, [0, 1.85, 0]); whole.scale.set(0.95, 1.0, 1.1); rock.add(whole);
-  const halves = [-1, 1].map((s) => { const h = new THREE.Group(); rock.add(h);
-    const m = mesh(rg, M.big, [0, 1.85, s * 0.55]); m.scale.set(0.95, 1.0, 0.55); h.add(m); return h; });
-  const cracks = [0, 1, 2, 3].map((i) => { const c = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.75), new THREE.MeshBasicMaterial({ color: "#1a0a04" }), [-1.95 + 0.12 * Math.abs(i - 1.5), 1.1 + i * 0.5, 0.15 * Math.sin(i * 2)], false); c.rotation.x = Math.PI / 2 + (i % 2 ? 0.7 : -0.7); rock.add(c); return c; });
-  const rockMat = M.big;
-  // the fire: logs around the rock + flames
-  const pile = add(new THREE.Group()); pile.position.set(1.6, SY, RZ);
-  const logs = Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, l = mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.6, 7), M.dark, [1.9 * Math.cos(a) * 0.7, 0.18 + (i % 3) * 0.22, 1.9 * Math.sin(a)]); l.rotation.set(Math.PI / 2, 0, a + 0.4); pile.add(l); return l; });
-  const flames = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2, c = mesh(new THREE.ConeGeometry(0.45, 1.8, 9), glow(["#ff5a10", "#ffa020", "#ffd060"][i % 3], 0.85), [1.9 * Math.cos(a) * 0.7, 0.9, 1.9 * Math.sin(a)], false); pile.add(c); return c; });
-  const fl = new THREE.PointLight("#ff8a30", 0, 26, 1.6); fl.position.set(-0.8, 2.2, 0); pile.add(fl);
-  // the sea set: water box with a see-through section, seabed, the raft
-  add(block(M.sand, [0, -6, SEA - 30], [40, -5.8, SEA + 30], 3));
-  const water = add(block(M.water, [0, -5.8, SEA - 30], [40, 0, SEA + 30], 6)); water.castShadow = false;
+  const terrain = add(buildTerrain());
+  const ranges = [ridgeRange(230, 75, 0.25, 1, VY + 10), ridgeRange(400, 130, 0.5, 2, VY), ridgeRange(640, 190, 0.72, 3, VY - 20)]; ranges.forEach((r) => add(r));
+  // rocks along the path lip and the camera-side slope; pines below the snow line and in Italy; forest dots in the valley
+  for (let i = 0; i < 70; i++) { const z = Z0 + 4 + i * 2.5 + 1.3 * Math.sin(i * 7.1), far = i % 3 !== 0, x = far ? LEDGE + 0.25 + 0.6 * hash(i) : -0.8 - 4 * hash(i + 9), r = 0.18 + 0.4 * hash(i + 3);
+    if (Math.abs(z - RZ) < 4) continue; const b = add(boulder(M, r, i)); b.position.set(x, terrainY(x, z) + r * 0.25, z); b.rotation.y = i; }
+  for (let i = 0; i < 8; i++) { const z = -30 + i * 4.3, x = LEDGE + 2 + 6 * hash(i + 40); const t = add(pineTree(M, 0.9 + 0.3 * hash(i), Hz(z) > 2)); t.position.set(x, terrainY(x, z) - 0.1, z); }
+  for (let i = 0; i < 18; i++) { const z = 92 + i * 2.6, x = -1.5 - 6 * hash(i + 60) + (i % 2 ? 12 : 0); const t = add(pineTree(M, 1.1, false)); t.position.set(x, terrainY(x, z) - 0.1, z); }
+  for (let i = 0; i < 90; i++) { const x = LEDGE + 24 + 50 * hash(i + 200), z = Z0 + (Z1 - Z0) * hash(i + 300); if (dropK(z) < 0.7) continue; const t = add(pineTree(M, 2.4, false)); t.position.set(x, terrainY(x, z) - 0.2, z); }
+  // the landslide on the summit: rubble heaped on the path behind the rock
+  for (let i = 0; i < 18; i++) { const r = 0.25 + 0.5 * hash(i + 70), b = add(boulder(M, r, i + 70)); b.position.set(0.3 + 3.0 * hash(i + 80), SY + r * 0.3, RZ + 2.2 + 3.5 * hash(i + 90)); }
+  const rock = makeRock(); add(rock.g);
+  // the fire: logs leaning against the rock (front + sides); flames are particles
+  const pile = add(new THREE.Group());
+  const logs = Array.from({ length: 20 }, (_, i) => { const a = -Math.PI * 0.95 + (i / 19) * Math.PI * 1.25, ca = Math.cos(a), sa = Math.sin(a);
+    const foot = new THREE.Vector3(RC.x + 2.9 * Math.cos(a + Math.PI), SY + 0.1, RC.z + 3.1 * Math.sin(a + Math.PI)), top = new THREE.Vector3(RC.x + 1.6 * Math.cos(a + Math.PI), SY + 1.5 + 0.4 * hash(i), RC.z + 1.9 * Math.sin(a + Math.PI));
+    void ca; void sa; const l = mesh(new THREE.CylinderGeometry(0.11, 0.14, 1, 8), M.log); const d = top.clone().sub(foot);
+    l.position.copy(foot).addScaledVector(d, 0.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); l.scale.y = d.length(); pile.add(l); return { l, foot, top }; });
+  const fl = new THREE.PointLight("#ff8a30", 0, 30, 1.5); fl.position.set(RC.x - 3.0, SY + 1.6, RC.z - 1.5); add(fl);
+  // the sea set: a wide sea plane, the raft, two galleys
+  const sea = add(new THREE.Group()); const sp = mesh(new THREE.PlaneGeometry(900, 200).rotateX(-Math.PI / 2), M.sea, [250, 0, SEA], false); sp.receiveShadow = true; sea.add(sp);
   const raft = add(new THREE.Group()); raft.position.set(1.8, 0, SEA);
   for (let i = 0; i < 9; i++) { const l = mesh(new THREE.CylinderGeometry(0.2, 0.2, 6, 8), M.wood, [-1.6 + i * 0.4, 0.05, 0]); l.rotation.x = Math.PI / 2; raft.add(l); }
   raft.add(mesh(new THREE.BoxGeometry(3.6, 0.08, 0.3), M.dark, [0, 0.27, 2.4])); raft.add(mesh(new THREE.BoxGeometry(3.6, 0.08, 0.3), M.dark, [0, 0.27, -2.4]));
   const gal = [0, 1].map(() => { const g = galley(M); add(g); return g; });
-  const pines = [0, 1, 2].map((i) => { const t = add(pineTree(M, 1.0)); t.position.set(2.7 + (i % 2) * 0.6, SY, RZ - 7.0 + i * 1.3); return t; });
-  return { pines, rock, whole, halves, cracks, rockMat, pile, logs, flames, fl, raft, gal, water };
+  const pines = [0, 1, 2].map((i) => { const t = add(pineTree(M, 1.0)); t.position.set(2.75 + (i % 2) * 0.4, SY, RZ - 7.2 + i * 1.3); return t; });
+  return { terrain, rock, pile, logs, fl, sea, raft, gal, pines };
 };
 
 // ---------------- shots ----------------
+const SH = (a: number, b: number, z0: number, z1: number, y0: number, y1: number, d0: number, d1: number, yaw0: number, yaw1: number, h = 0.8, x = 1.6) =>
+  side(a, b, { x, z: z0, y: y0, d: d0, h, yaw: yaw0 }, { x, z: z1, y: y1, d: d1, h, yaw: yaw1 });
 const shots: Shot[] = [
-  { at: 0, cam: side(T.q, T.q2, { z: -3, y: 2.4, d: 14, h: 0.8, yaw: -22 }, { z: -1, y: 2.6, d: 12, h: 0.8, yaw: -14 }) },
-  { at: T.q2, cam: side(T.q2, T.qa, { z: -2, y: 1.6, d: 10, h: -0.2, yaw: -34 }, { z: -1, y: 1.6, d: 9, h: -0.2, yaw: -28 }) },
-  { at: T.qa, cam: side(T.qa, T.bc, { z: 4, y: 3.0, d: 15, h: 0.4, yaw: -24 }, { z: 6, y: 4.0, d: 15, h: 0.4, yaw: -20 }) },
-  { at: T.bc, cam: side(T.bc, T.sail, { x: 1.6, z: 3.4 + T.bc * 0.035, y: 3.0, d: 8.5, h: 0.4, yaw: -32 }, { x: 1.6, z: 3.6 + T.sail * 0.035, y: 3.0, d: 7.5, h: 0.3, yaw: -24 }) },
-  { at: T.sail, cam: side(T.sail, T.navy, { z: SEA, y: 1.8, d: 9, h: 0.6, yaw: -16 }, { z: SEA, y: 1.8, d: 8, h: 0.6, yaw: -8 }) },
-  { at: T.navy, cam: side(T.navy, T.coast, { z: SEA + 3, y: 2.2, d: 13, h: 0.8, yaw: -12 }, { z: SEA + 2, y: 2.0, d: 12, h: 0.7, yaw: -6 }) },
-  { at: T.coast, cam: side(T.coast, T.army, { z: CST - 3.5, y: 1.9, d: 9, h: 0.5, yaw: -14 }, { z: CST - 2, y: 1.9, d: 8.5, h: 0.5, yaw: -8 }) },
-  { at: T.army, cam: side(T.army, T.mtn, { z: CST + 2, y: 1.8, d: 10, h: 0.5, yaw: -10 }, { z: CST + 2, y: 1.8, d: 9, h: 0.5, yaw: -4 }) },
-  { at: T.mtn, cam: side(T.mtn, T.walk, { z: 4, y: 3.0, d: 15, h: 0.4, yaw: -24 }, { z: 10, y: 7.0, d: 18, h: 0.4, yaw: -16 }) },
-  { at: T.walk, cam: side(T.walk, T.slide, { z: 16, y: Hz(16) + 2.2, d: 9.5, h: 0.6, yaw: -16 }, { z: 18, y: Hz(18) + 2.2, d: 8.5, h: 0.6, yaw: -10 }) },
-  { at: T.snow, cam: side(T.snow, T.slide, { x: 1.4, z: 18.0, y: Hz(18.0) + 3.0, d: 10.5, h: 0.6, yaw: -22 }, { x: 1.4, z: 18.6, y: Hz(18.6) + 3.0, d: 10, h: 0.6, yaw: -14 }) },
-  { at: T.slide, cam: side(T.slide, T.boulders, { z: 17.6, y: Hz(17.6) + 0.3, d: 15.5, h: 0.6, yaw: -30 }, { z: 17.6, y: Hz(17.6) + 0.1, d: 15.5, h: 0.6, yaw: -26 }) },
-  { at: T.boulders, cam: side(T.boulders, T.climb, { z: 22, y: Hz(22) + 2.6, d: 12, h: 0.6, yaw: -14 }, { z: 22.5, y: Hz(22.5) + 2.6, d: 11, h: 0.6, yaw: -8 }) },
-  { at: T.climb, cam: side(T.climb, T.top, { z: 30, y: Hz(30) + 2.4, d: 14, h: 1.0, yaw: -30 }, { z: 36, y: Hz(36) + 2.4, d: 13, h: 1.0, yaw: -24 }) },
-  { at: T.top, cam: side(T.top, T.rock, { z: 48, y: SY + 1.6, d: 9.5, h: 0.6, yaw: -18 }, { z: 50, y: SY + 1.8, d: 9.5, h: 0.6, yaw: -10 }) },
-  { at: T.rock, cam: side(T.rock, T.smash, { z: 52, y: SY + 2.2, d: 9, h: -0.6, yaw: -10 }, { z: 53, y: SY + 2.6, d: 11, h: -0.8, yaw: -4 }) },
-  { at: T.smash, cam: side(T.smash, T.push, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.6, h: 0.3, yaw: -18 }, { x: 1.4, z: RZ - 3.2, y: SY + 1.6, d: 4.2, h: 0.3, yaw: -10 }) },
-  { at: T.push, cam: side(T.push, T.weighs, { z: RZ - 3, y: SY + 1.8, d: 9.5, h: 0.4, yaw: -16 }, { z: RZ - 3, y: SY + 1.8, d: 8.5, h: 0.4, yaw: -8 }) },
-  { at: T.weighs, cam: side(T.weighs, T.back, { x: 0.9, z: RZ - 3.3, y: SY + 1.3, d: 5.2, h: 0.2, yaw: -20 }, { x: 0.9, z: RZ - 3.3, y: SY + 1.3, d: 4.6, h: 0.2, yaw: -12 }) },
-  { at: T.back, cam: side(T.back, T.not, { z: 40, y: SY - 0.5, d: 12, h: 2.4, yaw: 22 }, { z: 40, y: SY - 0.5, d: 13, h: 2.6, yaw: 26 }) },
-  { at: T.not, cam: side(T.not, T.trees, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 4.2, h: 0.2, yaw: -14 }, { x: 1.6, z: RZ - 5.5, y: SY + 2.6, d: 3.8, h: 0.2, yaw: -8 }) },
-  { at: T.trees, cam: side(T.trees, T.pile, { x: 1.4, z: RZ - 5.6, y: SY + 1.9, d: 8, h: 0.5, yaw: -22 }, { x: 1.4, z: RZ - 5.2, y: SY + 1.9, d: 7, h: 0.5, yaw: -14 }) },
-  { at: T.pile, cam: side(T.pile, T.fire, { z: RZ - 2, y: SY + 2.4, d: 12, h: 0.8, yaw: -16 }, { z: RZ - 1, y: SY + 2.4, d: 11, h: 0.8, yaw: -8 }) },
-  { at: T.fire, cam: side(T.fire, T.fire + 55, { z: RZ, y: SY + 2.6, d: 12, h: 0.4, yaw: -10 }, { z: RZ, y: SY + 3.0, d: 13.5, h: 0.4, yaw: -4 }) },
-  { at: T.fire + 55, cam: side(T.fire + 55, T.wine, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 6, h: 0.3, yaw: -24 }, { x: 1.2, z: RZ - 2.4, y: SY + 1.6, d: 5.4, h: 0.3, yaw: -16 }) },
-  { at: T.wine, cam: side(T.wine, T.cracks, { z: RZ - 1.5, y: SY + 2.2, d: 10, h: 0.4, yaw: -14 }, { z: RZ - 1.5, y: SY + 2.2, d: 9, h: 0.4, yaw: -8 }) },
-  { at: T.cracks, cam: side(T.cracks, T.hack, { z: RZ, y: SY + 2.4, d: 8, h: 0.2, yaw: -6 }, { z: RZ, y: SY + 2.4, d: 7, h: 0.2, yaw: -2 }) },
-  { at: T.hack, cam: side(T.hack, T.walkin, { x: 1.2, z: RZ - 4.5, y: SY + 2.2, d: 12, h: 0.6, yaw: -38 }, { x: 1.2, z: RZ - 4.5, y: SY + 2.2, d: 11, h: 0.6, yaw: -32 }) },
-  { at: T.walkin, cam: side(T.walkin, T.died, { z: RZ + 1, y: SY + 1.6, d: 11, h: 0.6, yaw: -16 }, { z: RZ + 7, y: SY + 1.0, d: 11, h: 0.6, yaw: -10 }) },
-  { at: T.died, cam: side(T.died, T.matter, { z: 30, y: Hz(30) + 1.6, d: 10, h: 0.8, yaw: -12 }, { z: 30, y: Hz(30) + 1.6, d: 9, h: 0.8, yaw: -6 }) },
-  { at: T.matter, cam: side(T.matter, T.end, { z: 88, y: Hz(88) + 1.6, d: 11, h: 0.6, yaw: -14 }, { z: 89, y: Hz(89) + 1.8, d: 12.5, h: 0.8, yaw: -20 }) },
+  { at: 0, cam: SH(T.q, T.q2, -4, -2, 3.2, 3.4, 16, 14, -24, -16, 1.6) },
+  { at: T.q2, cam: SH(T.q2, T.qa, -2, -1, 2.0, 2.0, 10, 9, -34, -28, 0.2) },
+  { at: T.qa, cam: SH(T.qa, T.bc, 4, 8, 4.5, 7.0, 22, 24, -26, -20, 2.0) },
+  { at: T.bc, cam: SH(T.bc, T.sail, 3.4 + T.bc * 0.035, 3.6 + T.sail * 0.035, 3.0, 3.0, 9, 8, -32, -24, 0.5) },
+  { at: T.sail, cam: SH(T.sail, T.navy, SEA, SEA, 1.8, 1.8, 10, 9, -16, -8, 1.0, 1.8) },
+  { at: T.navy, cam: SH(T.navy, T.coast, SEA + 3, SEA + 2, 2.2, 2.0, 15, 13, -12, -6, 1.4, 1.8) },
+  { at: T.mtn, cam: SH(T.mtn, T.walk, 12, 18, Hz(12) - 2, Hz(18) - 1, 26, 28, -30, -22, 7, 6) },
+  { at: T.walk, cam: SH(T.walk, T.snow, 15, 18, Hz(15) + 1.4, Hz(18) + 1.4, 11, 10, -22, -14, 2.6, 2.4) },
+  { at: T.snow, cam: SH(T.snow, T.slide, 18.0, 18.8, Hz(18) + 2.6, Hz(18.8) + 2.6, 11, 10, -22, -14, 1.0, 1.4) },
+  { at: T.slide, cam: SH(T.slide, T.boulders, 18.5, 18.5, Hz(18.5) - 1.5, Hz(18.5) - 2.5, 15, 15, -14, -8, 2.5, 2.4) },
+  { at: T.top, cam: SH(T.top, T.rock, 47, 49, SY + 1.8, SY + 2.0, 12, 11, -22, -14, 1.0) },
+  { at: T.rock, cam: SH(T.rock, T.smash, 52, 53, SY + 2.4, SY + 2.8, 10, 12, -12, -6, -0.4) },
+  { at: T.smash, cam: SH(T.smash, T.push, RZ - 3.6, RZ - 3.6, SY + 1.6, SY + 1.6, 5.4, 4.8, -20, -12, 0.3, 1.2) },
+  { at: T.push, cam: SH(T.push, T.weighs, RZ - 3.2, RZ - 3.2, SY + 1.8, SY + 1.8, 9.5, 8.5, -18, -10, 0.4) },
+  { at: T.weighs, cam: SH(T.weighs, T.back, RZ - 3.6, RZ - 3.6, SY + 1.3, SY + 1.3, 5.6, 5.0, -22, -14, 0.2, 1.0) },
+  { at: T.not, cam: SH(T.not, T.trees, RZ - 5.8, RZ - 5.8, SY + 2.6, SY + 2.6, 4.4, 4.0, -14, -8, 0.2, 1.6) },
+  { at: T.trees, cam: SH(T.trees, T.pile, RZ - 5.8, RZ - 5.4, SY + 1.9, SY + 1.9, 8.5, 7.5, -24, -16, 0.5, 1.6) },
+  { at: T.pile, cam: SH(T.pile, T.fire, RZ - 2.5, RZ - 1.5, SY + 2.2, SY + 2.2, 12, 11, -18, -10, 0.8) },
+  { at: T.fire, cam: SH(T.fire, T.wine, RZ - 1.0, RZ - 0.6, SY + 2.6, SY + 3.0, 11, 12.5, -14, -6, 0.4) },
+  { at: T.wine, cam: SH(T.wine, T.pour, RZ - 2.6, RZ - 2.4, SY + 1.9, SY + 1.9, 8, 7.4, -26, -20, 0.5, 1.2) },
+  { at: T.pour, cam: SH(T.pour, T.cracks, RZ - 2.4, RZ - 2.0, SY + 1.9, SY + 2.0, 6.8, 6.0, -22, -14, 0.3, 1.0) },
+  { at: T.cracks, cam: SH(T.cracks, T.hack, RZ - 0.6, RZ - 0.4, SY + 2.1, SY + 2.1, 7.2, 6.4, -8, -3, 0.2, 1.4) },
+  { at: T.hack, cam: SH(T.hack, T.walkin, RZ - 3.5, RZ - 3.0, SY + 2.0, SY + 2.0, 12, 11, -34, -28, 0.8, 2.0) },
+  { at: T.walkin, cam: SH(T.walkin, T.died, RZ + 1, RZ + 7, SY + 1.6, SY + 1.0, 12, 12, -16, -10, 0.8) },
+  { at: T.matter, cam: SH(T.matter, T.end, 88, 90, Hz(88) + 1.8, Hz(90) + 2.4, 12, 15, -16, -22, 1.0) },
 ];
 shots.sort((a, b) => a.at - b.at);
 export const HN_CUTS = () => [...new Set([0, T.open2, T.q, ...shots.map((s) => s.at).filter((a) => a > T.q)])];
-/** the cold open: the rock on fire (payoff) with the army behind, then the glowing rock up close */
-const OPEN = (f: number): { g: number; cam: Cam } => f < T.open2
-  ? { g: Math.max(T.fire + 46, T.pour - 18) + f * 0.25, cam: side(0, T.open2, { z: RZ - 2.5, y: SY + 2.2, d: 10, h: 0.5, yaw: -20 }, { z: RZ - 2.0, y: SY + 2.2, d: 9, h: 0.5, yaw: -14 })(f) }
-  : { g: Math.max(T.fire + 46, T.pour - 18) + 0.25 * T.open2 + (f - T.open2) * 0.25, cam: side(T.open2, T.q, { z: RZ - 1, y: SY + 2.8, d: 14, h: 0.4, yaw: -4 }, { z: RZ - 1, y: SY + 2.8, d: 12.5, h: 0.4, yaw: 2 })(f) };
+/** cold open: the whole trick in one wide shot (fire against the rock, men throwing vinegar, steam, glowing cracks, elephant behind), then closer */
+const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 3.4, RZ - 3.0, SY + 2.0, SY + 2.0, 12.5, 11.0, -30, -24, 0.9, 1.4)(f)
+  : SH(T.open2, T.q, RZ - 1.4, RZ - 1.2, SY + 2.0, SY + 2.1, 7.0, 6.2, -14, -8, 0.3, 1.2)(f);
+
+// the reel clock at the rock: normal, slow motion for the vinegar + the crack, then a time-lapse for "for days"
+const RC_T = phaseFn([[0, 1], [T.wine - 10, 1], [T.pour - 6, 0.4], [T.cracks + 22, 0.4], [T.cracks + 30, 1], [T.hack + 2, 1], [T.hack + 10, 1.8]]);
+export const HN_SLOW = { a: T.pour - 6, b: T.cracks + 24 };
 
 type Pose = "walk" | "stand" | "cheer" | "shock" | "point" | "sit" | "carry" | "kneel" | "stir" | "dig" | "climb";
 type FaceK = "calm" | "o" | "smile" | "frown" | "grin";
+const _v = new THREE.Vector3();
 
 // ---------------- the stage ----------------
 export class HannibalStage extends HRStage {
-  M = makeMats(); H: ReturnType<typeof build>; sunOff: V3 = [-30, 46, -18];
+  M = makeMats(); H: ReturnType<typeof build>; sunOff: V3 = [-34, 40, -26]; rim: THREE.DirectionalLight;
   constructor() {
-    super({ skyTop: "#3a7ad0", skyHor: "#e8eef4", sun: [-30, 46, -18], shadow: 34 });
-    this.H = build(this.M, this.root); this.groundPlane("#4a4038", 40, BOT);
+    super({ skyTop: "#3a74c0", skyHor: "#dbe6f0", sun: [-34, 40, -26], shadow: 34, sunI: 2.8 });
+    this.H = build(this.M, this.root);
+    this.hemi.color.set("#dfeaff"); this.hemi.groundColor.set("#6a6a70");
+    this.rim = new THREE.DirectionalLight("#9fd0ff", 1.7); this.rim.position.set(30, 18, 14); this.scene.add(this.rim); this.scene.add(this.rim.target);
   }
-  /** an elephant on the path (or on a given floor height), with optional Hannibal riding it */
-  ele(key: string, x: number, z: number, y: number | null, walk: number, o: { ry?: number; curl?: number; flap?: number; pitch?: number; rider?: boolean; face?: FaceK; armR?: number; riderPose?: Pose } = {}) {
+  /** snow on the shoulders + breath fog for a figure */
+  winter(fig: Figure, key: string, f: number) {
+    const P = fig.userData.parts as { torso: THREE.Group; head: THREE.Group };
+    if (!fig.userData.snowed) { fig.userData.snowed = true; for (const s of [-1, 1]) { const m = mesh(new THREE.SphereGeometry(0.1, 10, 6), this.M.shoulder, [s * 0.17, 0.5, -0.01]); m.scale.set(1.2, 0.35, 1.0); P.torso.add(m); } }
+    fig.updateMatrixWorld(true); P.head.getWorldPosition(_v); const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(fig.quaternion);
+    const k = hash(key.length * 7.7 + key.charCodeAt(key.length - 1));
+    this.puffs.column(f, { at: [_v.x + fw.x * 0.22, _v.y - 0.04, _v.z + fw.z * 0.22], t0: -200 + k * 40, k: 3, life: 26, rise: 0.22, spread: 0.3, size: [0.05, 0.3], col: "#ffffff", op: 0.42, drift: [fw.x * 0.3, 0, fw.z * 0.3], seed: k * 50 });
+  }
+  person(key: string, o: PersonOpts, p: V3, ry: number, pose: string, ph: number, a: Parameters<HRStage["act"]>[6] = {}, f = 0, cold = true) {
+    const fig = this.act(key, o, p, ry, pose, ph, a); if (cold) this.winter(fig, key, f); return fig;
+  }
+  /** an elephant on the path, with weight: sway, foot puffs, Hannibal riding the first */
+  ele(f: number, key: string, x: number, z: number, y: number | null, walk: number, o: { ry?: number; curl?: number; flap?: number; pitch?: number; rider?: boolean; face?: FaceK; armR?: number; riderPose?: Pose; moving?: boolean } = {}) {
     const g = this.prop("el" + key, () => { const e = elephant({ blanket: key === "0" ? "#5a2a8a" : ["#a8302a", "#2a5a8a", "#4a7a3a"][Number(key) % 3] || "#a8302a" }); e.scale.setScalar(EL); return e; });
-    const yy = y ?? Hz(z); g.position.set(x, yy, z); g.rotation.set(o.pitch ?? 0, o.ry ?? 0, 0);
+    const yy = y ?? Hz(z); g.position.set(x, yy, z); g.rotation.set(o.pitch ?? 0, o.ry ?? 0, 0.03 * Math.sin(walk * 1.0));
     poseElephant(g, walk, { curl: o.curl, flap: o.flap });
+    if (o.moving && yy > 1.5) for (const [dx, dz] of [[-0.45, 1.0], [0.45, -0.9]]) this.puffs.column(f, { at: [x + dx, yy + 0.08, z + dz], t0: 0, k: 5, life: 14, rise: 0.25, spread: 0.7, size: [0.12, 0.4], col: "#f4f8fc", op: 0.55, seed: Number(key) * 3 + dx });
     if (o.rider) {
-      // Hannibal sits on the saddle pad (local y 3.31, z 0.2): follow the elephant's transform
-      g.updateMatrixWorld(true); const seat = new THREE.Vector3(0, 3.31, 0.15).applyMatrix4(g.matrixWorld);
-      const pose = o.riderPose ?? "sit", off = pose === "sit" ? 0.47 : pose === "cheer" || pose === "point" ? 0.47 : 0.47;
-      const q = this.act("han", HAN, [seat.x, seat.y - off, seat.z], o.ry ?? 0, "sit", walk, { face: o.face ?? "grin", armR: pose === "point" ? (o.armR ?? -1.5) : pose === "cheer" ? -2.7 : o.armR, armL: pose === "cheer" ? -2.7 : undefined, pitch: o.pitch });
-      void q;
+      g.updateMatrixWorld(true); const seat = new THREE.Vector3(0, 3.31, 0.15).applyMatrix4(g.matrixWorld); const pose = o.riderPose ?? "sit";
+      this.person("han", HAN, [seat.x, seat.y - 0.47, seat.z], o.ry ?? 0, "sit", walk, { face: o.face ?? "grin", armR: pose === "point" ? (o.armR ?? -1.5) : pose === "cheer" ? -2.7 : o.armR, armL: pose === "cheer" ? -2.7 : undefined, pitch: o.pitch }, f, yy > 1.5);
     }
     return g;
   }
-  pose(f: number): Cam {
-    if (f < T.q) { const o = OPEN(f); this.body(o.g, OPEN(f < T.open2 ? 0 : T.open2).cam); return o.cam; }
-    return this.body(f);
+  snowfall(f: number, c: Cam, k = 1) {
+    const L = c.look, P = c.pos, at: V3 = [lerp(P[0], L[0], 0.55), lerp(P[1], L[1], 0.5) + 6, lerp(P[2], L[2], 0.55)];
+    this.puffs.column(f, { at, t0: -400, k: Math.round(220 * k), life: 70, rise: -12, spread: 22, size: [0.05, 0.05], col: "#ffffff", op: 0.95, drift: [1.5, 0, 3.5], seed: 11 });
   }
-  body(f: number, ocam?: Cam): Cam {
+  pose(f: number): Cam {
+    if (f < T.q) { const c = OPEN(f); return this.body(f, c, OPEN(f < T.open2 ? 0 : T.open2)); }
+    const sh = shotAt(shots, f); return this.body(f, shots[sh].cam(f), shots[sh].cam(shots[sh].at));
+  }
+  body(f: number, cam: Cam, c0: Cam): Cam {
     this.reset();
-    const H = this.H, M = this.M, act = this.act.bind(this);
-    const sh = shotAt(shots, f), cam = shots[sh].cam(f), c0 = ocam ?? shots[sh].cam(shots[sh].at);
-    // the sun's shadow box follows the shot (fixed within a shot: no shimmer)
+    const H = this.H, M = this.M, open = f < T.q;
     this.sun.target.position.set(...c0.look); this.sun.position.set(c0.look[0] + this.sunOff[0], c0.look[1] + this.sunOff[1], c0.look[2] + this.sunOff[2]);
-    const winter = f >= T.died && f < T.matter;
+    this.rim.target.position.set(...c0.look); this.rim.position.set(c0.look[0] + 30, c0.look[1] + 18, c0.look[2] + 14);
     const lapN = f >= T.hack + 6 && f < T.walkin - 4 ? 0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * cl((f - T.hack - 6) / (T.walkin - T.hack - 10))) : 0;
-    this.hemi.intensity = this.base.hemi * (winter ? 0.8 : 1) * (1 - 0.6 * lapN); this.sun.intensity = this.base.sun * (winter ? 0.35 : 1) * (1 - 0.85 * lapN);
-    if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(new THREE.Color("#0a1430"), lapN); this.skyMat.uniforms.hor.value.lerp(new THREE.Color("#2a2a4a"), lapN); }
+    this.hemi.intensity = this.base.hemi * (1 - 0.6 * lapN); this.sun.intensity = this.base.sun * (1 - 0.85 * lapN); this.rim.intensity = 1.7 * (1 - 0.5 * lapN);
+    if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(C("#0a1430"), lapN); this.skyMat.uniforms.hor.value.lerp(C("#2a2a4a"), lapN); }
+    const atSea = f >= T.sail && f < T.coast;
+    H.sea.visible = atSea; H.terrain.visible = true;
+    if (!atSea && (f < T.sail ? false : true)) this.snowfall(f, cam, f >= T.top || open ? 0.8 : 1);
 
     // ---- hook + 218 BC: a line of elephants at the foot of the Alps, Hannibal on the first ----
-    if (f < T.sail) {
+    if (f >= T.q && f < T.sail) {
       for (let i = 0; i < 7; i++) {
         const z = 2.2 - i * 4.4 + f * 0.035, x = 1.7 + 0.15 * Math.sin(i * 2);
-        this.ele("" + i, x, z, 0, f * 0.18 + i, { rider: i === 0, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
-        if (i < 6) act("s" + i, SOL(i), [0.7, 0, z - 2.2], 0, "walk", f * 0.3 + i, { held: i % 2 ? "spear" : "none", face: "calm" });
+        this.ele(f, "" + i, x, z, 0, f * 0.18 + i, { rider: i === 0, moving: true, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
+        if (i < 6) this.person("s" + i, SOL(i), [0.55, terrainY(0.55, z - 2.2), z - 2.2], 0, "walk", f * 0.3 + i, { held: i % 2 ? "spear" : "none", face: "calm" }, f);
       }
-      if (f >= T.bc && f < T.bc + 30) this.glowP.column(f, { at: [1.7, 3.0, 3.6 + f * 0.035], t0: T.bc, t1: T.bc + 24, k: 8, life: 12, rise: 1.2, spread: 0.6, size: [0.2, 0.5], col: "#ffffff", op: 0.6 });
     }
     H.gal.forEach((g) => (g.visible = false)); H.raft.visible = false;
     // ---- fail 1: the raft at sea, rammed by the Roman navy ----
-    if (f >= T.sail && f < T.coast) {
+    if (atSea) {
       const ram = T.navy + 30, hit = E(f, ram, ram + 16), bob = 0.08 * Math.sin(f * 0.12);
       H.raft.visible = true; H.raft.position.set(1.8, bob - 0.9 * hit * hit, SEA); H.raft.rotation.set(0.35 * hit, 0, -0.5 * hit);
       for (let i = 0; i < 2; i++) { const z = SEA - 1.4 + i * 2.8, slide = hit * (1.6 + i * 0.8);
-        this.ele("" + i, 1.6 - slide * 0.6, z, bob + 0.3 - 1.8 * hit * hit, f < ram ? 0 : 0, { rider: i === 1, ry: 0, curl: f >= ram ? 1 : 0.3 * Math.sin(f * 0.07 + i), flap: f >= ram ? 1 : 0.5, pitch: 0.3 * hit, face: f >= ram ? "o" : "smile", riderPose: "sit" }); }
-      for (let i = 0; i < 3; i++) act("s" + i, SOL(i), [0.4 + i * 0.3 - hit * 1.2, bob + 0.3 - 2.2 * hit * hit, SEA + 2.4 - i * 0.8], FACE + 0.4, f >= ram ? "shock" : i === 0 ? "point" : "stand", f * 0.3 + i, { face: f >= ram ? "o" : "grin", pitch: -0.8 * hit, held: i === 2 ? "spear" : "none" });
-      // the navy: two galleys sweep in from both ends; the first one rams
+        this.ele(f, "" + i, 1.6 - slide * 0.6, z, bob + 0.3 - 1.8 * hit * hit, 0, { rider: i === 1, curl: f >= ram ? 1 : 0.3 * Math.sin(f * 0.07 + i), flap: f >= ram ? 1 : 0.5, pitch: 0.3 * hit, face: f >= ram ? "o" : "smile" }); }
+      for (let i = 0; i < 3; i++) this.person("s" + i, SOL(i), [0.4 + i * 0.3 - hit * 1.2, bob + 0.3 - 2.2 * hit * hit, SEA + 2.4 - i * 0.8], FACE + 0.4, f >= ram ? "shock" : i === 0 ? "point" : "stand", f * 0.3 + i, { face: f >= ram ? "o" : "grin", pitch: -0.8 * hit, held: i === 2 ? "spear" : "none" }, f, false);
       if (f >= T.navy) { const k = E(f, T.navy, ram);
         H.gal[0].visible = true; H.gal[0].position.set(2.8, -0.2, lerp(SEA + 28, SEA + 6.2, k)); H.gal[0].rotation.set(0, R, -0.05 * Math.sin(f * 0.1));
         H.gal[1].visible = true; H.gal[1].position.set(6.5, -0.2, lerp(SEA - 30, SEA - 9, k)); H.gal[1].rotation.set(0, 0, 0.05 * Math.sin(f * 0.1));
-        for (let i = 0; i < 6; i++) act("rn" + i, ROMAN(i), [2.4 + (i % 2) * 0.8, 0.68 - 0.2, lerp(SEA + 28, SEA + 6.2, k) - 2 + Math.floor(i / 2) * 1.2], R, f >= ram ? "cheer" : "stand", f * 0.3 + i, { face: "grin", held: f >= ram ? "none" : "spear" });
+        for (let i = 0; i < 6; i++) this.act("rn" + i, ROMAN(i), [2.4 + (i % 2) * 0.8, 0.48, lerp(SEA + 28, SEA + 6.2, k) - 2 + Math.floor(i / 2) * 1.2], R, f >= ram ? "cheer" : "stand", f * 0.3 + i, { face: "grin", held: f >= ram ? "none" : "spear" });
         for (const g of H.gal) for (let j = 0; j < 2; j++) this.puffs.column(f, { at: [g.position.x, 0.1, g.position.z + (g.rotation.y ? -4.6 : 4.6)], t0: T.navy, k: 8, life: 14, rise: 0.4, spread: 1.2, size: [0.3, 0.7], col: "#ffffff", op: 0.6, seed: j });
         if (f >= ram) this.puffs.column(f, { at: [1.8, 0.2, SEA + 2.6], t0: ram, t1: ram + 12, k: 40, life: 22, rise: 3.2, spread: 3.6, size: [0.4, 1.1], col: "#ffffff", op: 0.85 });
         this.impact(f, "ram", ram, [2.2, 0.6, SEA + 3.2], "#ffd080", 1.4);
       }
     }
-    // ---- the mountains: the train starts up the path ----
+    // ---- the mountains: the train climbs the cliff path; a man slips over the edge ----
     if (f >= T.mtn && f < T.top) {
-      const lead = f < T.walk ? 6 + (f - T.mtn) * 0.05 : f < T.climb ? 16 + (f - T.walk) * 0.03 : 28 + (f - T.climb) * 0.09;
-      const slipping = f >= T.slide && f < T.boulders;
+      const lead = f < T.walk ? 8 + (f - T.mtn) * 0.05 : f < T.climb ? 16 + (f - T.walk) * 0.03 : 28 + (f - T.climb) * 0.09;
+      const slipping = f >= T.slide && f < T.boulders, slope = -Math.atan(SY / (SUM0 - P0));
       for (let i = 0; i < 4; i++) {
         let z = lead - i * 5.2; const slip = slipping && i === 1 ? 2.2 * E(f, T.slide + 10, T.slide + 30) : 0; z -= slip;
-        this.ele("" + i, 1.7, z, null, slipping ? 0 : f * 0.16 + i, { rider: i === 0, ry: 0, pitch: -Math.atan(SY / (SUM0 - P0)) * (z > P0 ? 1 : 0) + (slip ? 0.15 : 0), curl: slip ? 1 : 0.1, flap: slip ? 1 : 0.5, face: f >= T.boulders && f < T.climb ? "o" : "grin" });
-        if (i < 3) { const sz = z - 2.6, fall = slipping && i === 0 ? E(f, T.slide + 12, T.slide + 44) : 0;
-          act("s" + i, SOL(i), [0.8 - 1.6 * fall, Hz(sz) - 3.2 * fall * fall, sz], 0, fall > 0 ? "shock" : f >= T.boulders && f < T.climb ? "shock" : "walk", f * 0.3 + i, { face: fall > 0 || (f >= T.boulders && f < T.climb) ? "o" : "calm", pitch: fall * 2.2, held: i === 2 ? "spear" : "none" }); }
+        this.ele(f, "" + i, 1.75, z, null, slipping ? 0 : f * 0.16 + i, { rider: i === 0, moving: !slipping, pitch: slope * (z > P0 ? 1 : 0) + (slip ? 0.15 : 0), curl: slip ? 1 : 0.1, flap: slip ? 1 : 0.5, face: "grin" });
+        if (i < 3) { const sz = z - 2.6, fall = slipping && i === 0 ? E(f, T.slide + 12, T.slide + 50) : 0, fx = 0.7 + 4.5 * fall;
+          this.person("s" + i, SOL(i), [fx, fall > 0 ? Hz(sz) + 0.6 * Math.sin(Math.PI * cl(fall * 3)) - 22 * Math.max(0, fall - 0.3) ** 2 : terrainY(fx, sz), sz], fall > 0 ? Math.PI / 2 : 0, fall > 0 ? "shock" : "walk", f * 0.3 + i,
+            { face: fall > 0 ? "o" : "calm", pitch: fall * 2.4, held: i === 2 ? "spear" : "none" }, f); }
       }
-      // snow + wind
-      if (f >= T.walk) this.puffs.column(f, { at: [0.5, Hz(lead) + 5, lead - 4], t0: T.walk, k: 50, life: 30, rise: -5, spread: 12, size: [0.08, 0.08], col: "#ffffff", op: 0.9, drift: [0, 0, -3] });
-      if (f >= T.slide + 40 && f < T.boulders) this.puffs.column(f, { at: [-0.8, Hz(lead - 2.6) - 3.2, lead - 2.6], t0: T.slide + 40, k: 14, life: 16, rise: 1.2, spread: 1.2, size: [0.3, 0.8], col: "#ffffff", op: 0.9 });
+      if (f >= T.slide + 12 && f < T.boulders) this.puffs.column(f, { at: [LEDGE + 0.4, Hz(lead - 2.6) + 0.1, lead - 2.6], t0: T.slide + 12, t1: T.slide + 30, k: 18, life: 22, rise: -2.5, spread: 1.4, size: [0.2, 0.6], col: "#ffffff", op: 0.8 });
     }
-    // ---- the top: the landslide gap, the rock, the fails, the fire, the wine, the cracks, the hacking ----
-    const atRock = f >= T.top && f < T.walkin;
-    const glowK = E(f, T.fire + 40, T.wine + 30) * (1 - E(f, T.pour + 4, T.pour + 40));
-    H.rockMat.emissiveIntensity = 0.75 * glowK * flick(f, 1, 0.5);
-    const crackK = E(f, T.cracks, T.cracks + 10);
-    H.cracks.forEach((c, i) => { c.visible = f >= T.cracks && f < T.hack + 8; c.scale.z = Math.max(0.001, cl(crackK * 3 - i * 0.3)); });
-    // the rock splits along the cracks while they hack, the halves end up shoved aside for the walk-in
-    const split = E(f, T.hack + 8, T.walkin - 6);
-    H.halves[0].position.set(0, 0, -1.1 * split); H.halves[0].rotation.x = -0.25 * split;
-    H.halves[1].position.set(1.2 * split, 0, 2.2 * split); H.halves[1].rotation.x = 0.3 * split;
-    H.rock.visible = true; const broken = f >= T.hack + 8; H.whole.visible = !broken; H.halves.forEach((h) => (h.visible = broken));
+    // ---- the top ----
+    const atRock = open || (f >= T.top && f < T.walkin);
+    const rt = open ? T.pour + 4 + f * 0.25 : RC_T.at(f) - RC_T.at(T.wine) + T.wine;   // the reel clock (slow motion while the vinegar hits)
+    const burnRaw = E(f, T.fire, T.fire + 16) * (1 - E(f, T.pour + 30, T.cracks + 10));
+    const burn = open ? 0.85 : burnRaw, glowK = open ? 0.7 : E(f, T.fire + 6, T.wine + 30) * (1 - E(f, T.cracks + 10, T.hack));
+    const crackK = open ? 0.12 + 0.88 * E(f, 8, T.q - 20) : E(f, T.pour + 12, T.cracks + 8);
+    const pourOn = open || (f >= T.pour - 8 && f < T.cracks + 4);
+    const RK = H.rock; RK.g.visible = atRock || f >= T.walkin;
+    RK.mat.emissiveIntensity = 1.6 * glowK * flick(rt, 1, 0.5); RK.cmat.emissiveIntensity = RK.mat.emissiveIntensity;
+    const hot = open ? 1 : 1 - E(f, T.cracks + 10, T.hack);
+    RK.crackMat.color.copy(mixC(C("#1a0c06"), C("#ffb040"), hot * (crackK > 0 ? 1 : 0)));
+    RK.cracks.forEach((c, i) => { const k = cl(crackK * 1.25 - (i % 2) * 0.12 - Math.floor(i / 2) * 0.1); c.visible = k > 0.01 && f < T.hack + 12; (c.geometry as THREE.BufferGeometry).setDrawRange(0, Math.floor((c.userData.full as number) * k / 6) * 6); });
+    // split at the crack: chunks jolt open a few cm, then are levered over the edge one by one
+    const broken = !open && f >= T.cracks + 6; RK.whole.visible = !broken;
+    RK.chunks.forEach(({ m, dir }, i) => { m.visible = broken; if (!broken) return; const jolt = 0.06 * E(f, T.cracks + 6, T.cracks + 10), t0 = T.hack + 10 + i * 4.6, k1 = E(f, t0, t0 + 9), k2 = cl((f - t0 - 9) / 22);
+      const o = dir.clone().normalize().multiplyScalar(jolt + 0.25 * k1); m.position.set(o.x + 1.4 * k1 + 5 * k2, o.y - 30 * k2 * k2 + 0.5 * Math.sin(Math.PI * Math.min(1, k2 * 4)) * (k2 > 0 ? 1 : 0), o.z);
+      m.rotation.set(2.5 * k2, 0, -0.4 * k1 - 4 * k2); m.visible = broken && k2 < 0.99; });
     // logs + fire
-    H.pines.forEach((t, i) => { const fall = E(f, T.trees + 14 + i * 9, T.trees + 26 + i * 9); t.visible = f < T.pile + 6 * i + 10; t.rotation.set(0, 0, 1.5 * fall * fall); t.position.y = SY + 0.2 * fall; });
-    const nLogs = f < T.pile ? 0 : Math.min(H.logs.length, Math.floor((f - T.pile) / 2.5));
-    H.pile.visible = f >= T.pile && f < T.walkin;
-    H.logs.forEach((l, i) => { l.visible = i < nLogs && f < T.pour + 30; });
-    const burn = E(f, T.fire, T.fire + 16) * (1 - E(f, T.pour, T.pour + 24));
-    H.flames.forEach((c, i) => { c.visible = burn > 0.01; c.scale.set(burn * flick(f, i), burn * (0.8 + 0.5 * flick(f, i + 3, 1.5)), burn * flick(f, i)); });
-    H.fl.intensity = 60 * burn * flick(f, 2);
+    const nLogs = f < T.pile ? 0 : Math.min(H.logs.length, Math.floor((f - T.pile) / 2.2));
+    H.logs.forEach(({ l }, i) => { l.visible = open ? true : i < nLogs && f < T.cracks + 40; });
+    M.log.color.copy(mixC(C("#6a4a2e"), C("#2a1a12"), open ? 0.6 : E(f, T.fire, T.pour))); M.log.emissiveIntensity = 0.22 * burn * flick(rt, 4);
+    H.fl.intensity = 90 * burn * flick(rt, 2);
+    if (atRock && burn > 0.01) {
+      H.logs.forEach(({ foot, top }, i) => { if (i % 2) return; const at: V3 = [lerp(foot.x, top.x, 0.35), SY + 0.4, lerp(foot.z, top.z, 0.35)];
+        this.glowP.column(rt, { at, t0: -300, k: 26, life: 16, rise: 2.6 + 0.8 * hash(i), spread: 0.9, size: [0.5, 0.1], col: ["#ff5a10", "#ff8a20", "#ffb040"][i % 3], op: 0.6 * burn, seed: i });
+        this.glowP.column(rt, { at: [at[0], SY + 0.2, at[2]], t0: -300, k: 10, life: 10, rise: 1.0, spread: 0.5, size: [0.35, 0.15], col: "#ffe090", op: 0.45 * burn, seed: i + 50 }); });
+      this.glowP.column(rt, { at: [RC.x - 2.2, SY + 1.5, RC.z - 1.5], t0: -300, k: 60, life: 55, rise: 9, spread: 4, size: [0.06, 0.03], col: "#ffb050", op: burn, drift: [1, 0, 2.5], seed: 77 });   // embers
+      this.puffs.column(rt, { at: [RC.x - 0.6, SY + 3.6, RC.z - 0.6], t0: -300, k: 40, life: 60, rise: 12, spread: 3.5, size: [1.0, 3.6], col: "#4a4644", op: 0.5 * burn, drift: [3, 0, 4] });
+    }
+    // vinegar streams + steam on the hot rock
+    if (atRock && pourOn) {
+      const steamK = open ? 1 : E(f, T.pour, T.pour + 16) * (1 - E(f, T.cracks + 20, T.hack + 10));
+      this.puffs.column(rt, { at: [RC.x - 1.2, RC.y + 0.4, RC.z - 1.4], t0: -300, k: 60, life: 40, rise: 7, spread: 3.6, size: [0.6, 2.8], col: "#ffffff", op: 0.75 * steamK, drift: [1.5, 0, 2] });
+    }
+    if (atRock && crackK > 0.05 && hot > 0.2 && f < T.hack) RK.cracks.forEach((c, i) => { if (i % 2 || !c.visible) return; this.glowP.column(rt, { at: [RC.x - 1.9, RC.y + 0.3 - i * 0.2, RC.z - 0.3 + i * 0.2], t0: -300, k: 8, life: 14, rise: 0.8, spread: 1.4, size: [0.08, 0.03], col: "#ffd080", op: 0.8 * hot, seed: i + 90 }); });
+    if (!open && f >= T.cracks && f < T.cracks + 14) this.impact(f, "crack", T.cracks + 6, [RC.x - 2.0, RC.y + 0.4, RC.z - 0.4], "#fff0c0", 1.8);
+    // labels (the reel section): FIRE -> VINEGAR -> CRACK
+    if (!open) {
+      if (f >= T.fire + 12 && f < T.wine - 2) this.labels.push({ t: "FIRE", col: "#ff6a1a", p: [RC.x - 2.3, SY + 1.0, RC.z - 1.8], a: E(f, T.fire + 12, T.fire + 20), off: [-120, -320] });
+      if (f >= T.pour && f < T.cracks) this.labels.push({ t: "VINEGAR", col: "#d0408a", p: [RC.x - 2.0, RC.y + 0.5, RC.z - 1.8], a: E(f, T.pour, T.pour + 8), off: [-160, -300] });
+      if (f >= T.cracks + 4 && f < T.hack) this.labels.push({ t: "CRACK", col: "#ffd23a", p: [RC.x - RR * 0.98, RC.y + 0.2, RC.z - 0.15], a: E(f, T.cracks + 4, T.cracks + 12), off: [-150, -340] });
+    }
     if (atRock) {
-      if (burn > 0.01) { this.glowP.column(f, { at: [1.6, SY + 1.0, RZ], t0: T.fire, k: 40, life: 22, rise: 3.2, spread: 3.6, size: [0.5, 0.15], col: "#ffa040", op: 0.9 * burn });
-        this.puffs.column(f, { at: [1.6, SY + 3.6, RZ], t0: T.fire, k: 36, life: 50, rise: 9, spread: 3, size: [1.0, 3.2], col: "#5a5a5a", op: 0.55 * burn, drift: [2, 0, 3] }); }
-      // steam when the wine hits the hot rock
-      if (f >= T.pour && f < T.cracks + 20) this.puffs.column(f, { at: [1.4, SY + 2.0, RZ], t0: T.pour, t1: T.pour + 60, k: 50, life: 40, rise: 6, spread: 3.4, size: [0.8, 2.6], col: "#ffffff", op: 0.85 });
-      if (f >= T.cracks && f < T.cracks + 14) this.impact(f, "crack", T.cracks + 2, [0.2, SY + 2.0, RZ], "#ffffff", 1.6);
-      // Hannibal's elephant: arrives, faces the rock
-      const elZ = f < T.rock ? lerp(RZ - 12, RZ - 6.5, E(f, T.top, T.rock)) : f >= T.back && f < T.fire ? RZ - 10.5 : RZ - 6.5;
-      this.ele("0", 1.7, elZ, SY, f < T.rock ? f * 0.16 : 0, { rider: true, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2, flap: 0.5 + 0.5 * Math.sin(f * 0.2),
-        face: f >= T.not && f < T.trees ? "frown" : f >= T.rock && f < T.trees ? "o" : "grin", riderPose: f >= T.not && f < T.trees ? "point" : "sit", armR: f >= T.not && f < T.trees ? -1.5 : undefined });
-      for (let i = 1; i < 3; i++) this.ele("" + i, 1.9, RZ - 6.5 - i * 5.0, null, 0, { curl: 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.15 + i), pitch: RZ - 6.5 - i * 5 < SUM0 ? -Math.atan(SY / (SUM0 - P0)) : 0 });
-      const sw = (i: number, p: V3, pose: Pose, o: { held?: string; face?: FaceK; armR?: number; armL?: number; pitch?: number }, ry = 0) => act("w" + i, SOL(i), p, ry, pose, f * 0.5 + i, o);
-      if (f < T.smash) {                                    // arrival: men gather in front of the rock
-        for (let i = 0; i < 4; i++) sw(i, [0.5 + (i % 2) * 1.2, SY, RZ - 4 - Math.floor(i / 2) * 0.9], f < T.rock ? "walk" : "shock", { face: f < T.rock ? "calm" : "o", held: i % 2 ? "spear" : "none" });
-      } else if (f < T.push) {                              // smash it: swords bounce off
-        for (let i = 0; i < 4; i++) { const ph = (f + i * 4) % 12 < 6, bounced = f >= T.bounce;
-          sw(i, [0.5 + (i % 2) * 1.1, SY, RZ - 2.9 - Math.floor(i / 2) * 0.5], bounced && (f - T.bounce) < 18 ? "shock" : ph ? "dig" : "point", { held: "spear", face: bounced ? "o" : "grin", armR: ph ? undefined : -2.4 });
-          if ((f + i * 4) % 12 === 0 && f >= T.smash + 4) this.impact(f, "sm" + i + Math.floor(f / 12), f, [0.3 + (i % 2), SY + 1.4, RZ - 2.2], "#fff2a0", 0.7); }
-      } else if (f < T.back) {                              // push it: nothing moves
-        const tired = f >= T.weighs;
-        for (let i = 0; i < 5; i++) sw(i, [0.4 + (i % 3) * 0.8, SY, RZ - 2.5 - (tired ? 0.8 : 0)], tired ? "sit" : "carry", { face: tired ? "frown" : "frown", pitch: tired ? 0 : 0.45, armR: tired ? undefined : -1.6, armL: tired ? undefined : -1.6 }, tired ? R : 0);
-      } else if (f < T.pile) {                              // cut down trees: axes at the pines beside the rock
-        for (let i = 0; i < 3; i++) { const ph = (f + i * 4) % 10 < 5; sw(i, [1.7 + (i % 2) * 0.5, SY, RZ - 7.2 + i * 1.3], ph ? "dig" : "point", { held: "axe", face: "grin", armR: ph ? undefined : -2.5 }, Math.PI / 2 + 0.2);
-          if ((f + i * 4) % 10 === 0) this.impact(f, "ax" + i + Math.floor(f / 10), f, [2.5, SY + 0.8, RZ - 7.2 + i * 1.3], "#e8c890", 0.5); }
-        sw(3, [0.4, SY, RZ - 5.0], "point", { face: "grin", armR: -1.6 }, Math.PI / 2);
-      } else if (f < T.wine) {                              // pile them, fire
-        for (let i = 0; i < 4; i++) { const k = ((f - T.pile) * 0.04 + i * 0.25) % 1, z = lerp(RZ - 7.5, RZ - 3.4, k);
-          if (f < T.fire) sw(i, [0.6 + (i % 2) * 1.0, Hz(z), z], "carry", { held: "log", face: "grin" });
-          else sw(i, [0.3 + (i % 2) * 2.4, SY, RZ - 4.6 - (i % 2) * 0.6], i % 2 ? "cheer" : "point", { face: "grin", held: i % 2 ? "torch" : "none" }, 0); }
-      } else if (f < T.hack) {                              // the wine: buckets poured on the glowing rock; then cracks
-        for (let i = 0; i < 4; i++) { const pour = f >= T.pour - 6 + i * 4;
-          sw(i, [0.3 + (i % 2) * 1.0, SY, RZ - 3.0 - Math.floor(i / 2) * 0.8], f >= T.cracks ? "cheer" : "stand", { held: f >= T.cracks ? "none" : "bucket", face: f >= T.cracks ? "grin" : "calm", armR: f < T.cracks && pour ? -2.4 : undefined }); }
-        if (f >= T.pour) for (let i = 0; i < 2; i++) this.puffs.column(f, { at: [0.3 + i, SY + 2.6, RZ - 2.4], t0: T.pour, t1: T.cracks, k: 16, life: 10, rise: -1.4, spread: 0.3, size: [0.15, 0.3], col: "#8a1a3a", op: 0.9, seed: 4 + i });
-      } else {                                              // hack a path through it, for days (sun and moon go round)
-        for (let i = 0; i < 4; i++) { const ph = (f + i * 5) % 14 < 7; sw(i, [0.5 + (i % 2) * 1.1, SY, RZ - 2.8 - Math.floor(i / 2) * 0.5], ph ? "dig" : "point", { held: "pick", face: "frown", armR: ph ? undefined : -2.6 }); if ((f + i * 5) % 14 === 0) this.impact(f, "pk" + i + Math.floor(f / 14), f, [0.3, SY + 1.4, RZ - 2.4 + i * 0.3], "#ffffff", 0.6); }
-        for (let i = 0; i < 8; i++) { const t0 = T.hack + 6 + i * 6; if (f < t0) continue; const k = cl((f - t0) / 12), c = this.prop("chip" + i, () => mesh(new THREE.DodecahedronGeometry(0.25, 0), M.rock2)); c.position.set(0.8 + (i % 3) * 0.6 - 1.4 * k, SY + 1.6 + 1.0 * Math.sin(Math.PI * k) - 1.4 * k, RZ - 1.8 + (i % 2) * 0.8); }
+      // Hannibal's elephant waits behind the men
+      const elZ = open ? RZ - 6.6 : f < T.rock ? lerp(RZ - 14, RZ - 7.5, E(f, T.top, T.rock)) : f >= T.back && f < T.fire ? RZ - 11 : RZ - 8.5;
+      this.ele(f, "0", open ? 2.9 : 2.0, elZ, SY, f < T.rock && !open ? f * 0.16 : 0, { rider: true, moving: f < T.rock && !open, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2 + 0.2 * Math.sin(f * 0.05), flap: 0.5 + 0.5 * Math.sin(f * 0.2),
+        face: f >= T.not && f < T.trees ? "frown" : f >= T.rock && f < T.trees && !open ? "o" : "grin", riderPose: f >= T.not && f < T.trees ? "point" : "sit", armR: f >= T.not && f < T.trees ? -1.5 : undefined });
+      if (!open) for (let i = 1; i < 3; i++) { const z = RZ - 8.5 - i * 5.0; this.ele(f, "" + i, 2.0, z, null, 0, { curl: 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.15 + i), pitch: z < SUM0 ? -Math.atan(SY / (SUM0 - P0)) : 0 }); }
+      const sw = (i: number, p: V3, pose: Pose, o: { held?: string; face?: FaceK; armR?: number; armL?: number; pitch?: number }, ry = 0) => this.person("w" + i, SOL(i), p, ry, pose, f * 0.5 + i, o, f);
+      const g = open ? T.pour + 6 : f;
+      if (g < T.smash) {
+        for (let i = 0; i < 4; i++) sw(i, [0.5 + (i % 2) * 1.2, SY, RZ - 4.5 - Math.floor(i / 2) * 0.9], g < T.rock ? "walk" : "shock", { face: g < T.rock ? "calm" : "o", held: i % 2 ? "spear" : "none" });
+      } else if (g < T.push) {                              // smash it: swords bounce off
+        for (let i = 0; i < 4; i++) { const ph = (g + i * 4) % 12 < 6, bounced = g >= T.bounce, x = 0.4 + (i % 2) * 1.2, z = faceZ(x, SY + 1.3) - 0.85 - Math.floor(i / 2) * 0.7;
+          sw(i, [x, SY, z], bounced && g - T.bounce < 18 ? "shock" : ph ? "dig" : "point", { held: "spear", face: bounced ? "o" : "grin", armR: ph ? undefined : -2.2 });
+          if ((g + i * 4) % 12 === 0 && g >= T.smash + 4) this.impact(f, "sm" + i + Math.floor(g / 12), f, [x, SY + 1.4, faceZ(x, SY + 1.4) - 0.05], "#fff2a0", 0.7); }
+      } else if (g < T.back) {                              // push it: hands on the rock, nothing moves
+        const tired = g >= T.weighs;
+        for (let i = 0; i < 5; i++) { const x = 0.2 + i * 0.6, z = faceZ(x, SY + 1.25) - (tired ? 1.6 : 0.62);
+          sw(i, [x, SY, z], tired ? "sit" : "carry", { face: "frown", pitch: tired ? 0 : 0.38, armR: tired ? undefined : -1.45, armL: tired ? undefined : -1.45 }, tired ? R : 0); }
+      } else if (g < T.pile) {                              // cut down trees beside the rock
+        for (let i = 0; i < 3; i++) { const ph = (g + i * 4) % 10 < 5; sw(i, [1.85, SY, RZ - 7.2 + i * 1.3], ph ? "dig" : "point", { held: "axe", face: "grin", armR: ph ? undefined : -2.5 }, Math.PI / 2);
+          if ((g + i * 4) % 10 === 0) this.impact(f, "ax" + i + Math.floor(g / 10), f, [2.6, SY + 0.8, RZ - 7.2 + i * 1.3], "#e8c890", 0.5); }
+        sw(3, [0.3, SY, RZ - 5.2], "point", { face: "grin", armR: -1.6 }, Math.PI / 2);
+      } else if (g < T.wine) {                              // pile the logs, light it
+        for (let i = 0; i < 4; i++) { const k = ((g - T.pile) * 0.04 + i * 0.25) % 1, z = lerp(RZ - 8.0, RZ - 4.6, k);
+          if (g < T.fire) sw(i, [0.4 + (i % 2) * 1.0, SY, z], "carry", { held: "log", face: "grin" });
+          else sw(i, [0.2 + (i % 2) * 2.2, SY, RZ - 5.4 - (i % 2) * 0.6], i % 2 ? "cheer" : "point", { face: "grin", held: i % 2 ? "torch" : "none" }); }
+      } else if (g < T.hack) {                              // the vinegar: thrown from jars at the glowing rock
+        for (let i = 0; i < 4; i++) { const x = -0.1 + i * 0.75, z = RZ - 4.3 - (i % 2) * 0.7, throwK = pourOn ? 0.5 + 0.5 * Math.sin(rt * 0.35 + i * 1.7) : 0;
+          const fig = sw(i, [x, SY, z], g >= T.cracks + 6 && !open ? "cheer" : "stand", { held: g >= T.cracks + 6 && !open ? "none" : "bucket", face: g >= T.cracks + 6 && !open ? "grin" : "o", armR: pourOn ? -1.4 - 1.0 * throwK : undefined, pitch: -0.12 * throwK }, 0.12 * (i - 1.5));
+          if (pourOn) { const P = fig.userData.parts as { hand: THREE.Group }; P.hand.getWorldPosition(_v); const a: V3 = [_v.x, _v.y + 0.05, _v.z], b: V3 = [lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y + 0.2 + 0.3 * Math.sin(i), faceZ(lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y) - 0.05];
+            for (let j = 0; j < 70; j++) { const u = ((j / 70 + rt * 0.03 + i * 0.13) % 1), p: V3 = [lerp(a[0], b[0], u) + 0.04 * Math.sin(j * 1.7), lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), lerp(a[2], b[2], u)];
+              this.puffs.put(p, 0.11 + 0.05 * u, j % 3 ? "#7a1a34" : "#a8304a", 0.95 * cl(throwK * 2)); }
+            this.puffs.column(rt, { at: b, t0: -300, k: 10, life: 18, rise: 1.6, spread: 0.7, size: [0.2, 0.9], col: "#ffffff", op: 0.8 * cl(throwK * 2), seed: i * 13 }); } }
+      } else {                                              // hack and lever the chunks over the edge, for days
+        for (let i = 0; i < 4; i++) { const ph = (rt + i * 5) % 14 < 7, x = 0.0 + i * 0.85, z = faceZ(x, SY + 1.0) - 1.1 - (i % 2) * 0.3;
+          sw(i, [x, SY, z], ph ? "dig" : "point", { held: "pick", face: "frown", armR: ph ? undefined : -2.6 });
+          if (Math.floor((rt + i * 5) % 14) === 0) this.impact(f, "pk" + i + Math.floor(rt / 14), f, [x + 0.2, SY + 0.9, z + 0.8], "#ffffff", 0.6); }
       }
     }
-    // ---- into Italy ----
+    // ---- into Italy: through the gap ----
     if (f >= T.walkin && f < T.died) {
-      for (let i = 0; i < 3; i++) { const z = RZ - 2 + (f - T.walkin) * 0.12 - i * 5.5; const tilt = z > SUM1 ? Math.atan(0.36) : 0; this.ele("" + i, 1.6, z, null, f * 0.18 + i, { rider: i === 0, pitch: tilt, curl: i === 0 ? 0.8 : 0.2, flap: 0.6, face: "grin", riderPose: "cheer" }); }
-      for (let i = 0; i < 3; i++) { const z = RZ - 4.5 + (f - T.walkin) * 0.12 - i * 5.5; act("s" + i, SOL(i), [0.6, Hz(z), z], 0, "walk", f * 0.3 + i, { face: "grin", held: i ? "spear" : "none" }); }
-    }
-    // ---- most of them died that winter (cut from the voice; kept for completeness) ----
-    if (winter) {
-      this.puffs.column(f, { at: [0.5, Hz(30) + 5, 30], t0: T.died - 30, k: 60, life: 30, rise: -5, spread: 14, size: [0.08, 0.08], col: "#ffffff", op: 0.9, drift: [0, 0, -2] });
-      const g = this.ele("0", 1.7, 30, null, 0, { curl: -0.8, flap: 0.1, ry: 0.4 }); g.position.y -= 0.05;
-      act("s0", SOL(0), [0.7, Hz(28), 28], 0.3, "stand", 0, { face: "frown" }); act("s1", SOL(1), [0.6, Hz(32.5), 32.5], R - 0.3, "stand", 0, { face: "frown" });
+      for (let i = 0; i < 3; i++) { const z = RZ - 2 + (f - T.walkin) * 0.12 - i * 5.5; const tilt = z > SUM1 ? Math.atan(0.36) : 0; this.ele(f, "" + i, 1.7, z, null, f * 0.18 + i, { rider: i === 0, moving: true, pitch: tilt, curl: i === 0 ? 0.8 : 0.2, flap: 0.6, face: "grin", riderPose: "cheer" }); }
+      for (let i = 0; i < 3; i++) { const z = RZ - 4.5 + (f - T.walkin) * 0.12 - i * 5.5; this.person("s" + i, SOL(i), [0.5, Hz(z), z], 0, "walk", f * 0.3 + i, { face: "grin", held: i ? "spear" : "none" }, f); }
     }
     // ---- twist: Hannibal already in Italy; Romans flee ----
     if (f >= T.matter) {
-      this.ele("0", 1.7, 86 + (f - T.matter) * 0.04, null, f * 0.16, { rider: true, pitch: Math.atan(0.36), curl: f >= T.italy ? 1 : 0.4, flap: 1, face: "grin", riderPose: f >= T.italy ? "cheer" : "sit" });
-      for (let i = 0; i < 2; i++) act("s" + i, SOL(i), [0.6, Hz(82 - i * 2), 82 - i * 2], 0, "walk", f * 0.3 + i, { face: "grin", held: "spear" });
+      this.ele(f, "0", 1.7, 86 + (f - T.matter) * 0.04, null, f * 0.16, { rider: true, moving: true, pitch: Math.atan(0.36), curl: f >= T.italy ? 1 : 0.4, flap: 1, face: "grin", riderPose: f >= T.italy ? "cheer" : "sit" });
+      for (let i = 0; i < 2; i++) this.person("s" + i, SOL(i), [0.5, Hz(82 - i * 2), 82 - i * 2], 0, "walk", f * 0.3 + i, { face: "grin", held: "spear" }, f);
       const run = E(f, T.italy, T.italy + 40);
-      for (let i = 0; i < 5; i++) { const z = 94 + (i % 3) * 0.8 + run * 8; act("rf" + i, ROMAN(i), [0.9 + (i % 2) * 1.0, Hz(z), z], run > 0 ? 0 : R, run > 0 ? "walk" : "shock", f * 0.6 + i, { face: "o", held: run > 0 ? "none" : "spear", armR: run > 0 ? -2.8 : undefined, armL: run > 0 ? -2.8 : undefined }); }
+      for (let i = 0; i < 5; i++) { const z = 94 + (i % 3) * 0.8 + run * 8; this.act("rf" + i, ROMAN(i), [0.9 + (i % 2) * 1.0, Hz(z), z], run > 0 ? 0 : R, run > 0 ? "walk" : "shock", f * 0.6 + i, { face: "o", held: run > 0 ? "none" : "spear", armR: run > 0 ? -2.8 : undefined, armL: run > 0 ? -2.8 : undefined }); }
     }
-    void std; void lerp;
+    // the felled pines (trees beat)
+    H.pines.forEach((t, i) => { const fall = E(f, T.trees + 14 + i * 9, T.trees + 26 + i * 9); t.visible = !open && f < T.pile + 6 * i + 10; t.rotation.set(0, 0, -1.5 * fall * fall); t.position.y = SY + 0.2 * fall; });
     this.finish();
     return cam;
   }

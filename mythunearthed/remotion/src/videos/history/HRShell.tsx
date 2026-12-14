@@ -16,8 +16,8 @@ const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
   textShadow: `${outline(Math.max(4, size * 0.09))}, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.5)`, letterSpacing: 1,
 });
 
-type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; children?: React.ReactNode };
-export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, children }) => {
+type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; children?: React.ReactNode };
+export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, children }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null), lref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("HRShell init"));
@@ -46,7 +46,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
     S.cam.fov = c.fov ?? 36; S.cam.position.set(...c.pos); S.cam.lookAt(...c.look); S.cam.updateProjectionMatrix();
     S.s.setView(height, S.cam.fov);
     S.r.render(S.s.scene, S.cam);
-    if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height);
+    if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height, capTop);
     if (!done0.current) { done0.current = true; continueRender(h0); }
   }, [f, ready, height]);
 
@@ -58,7 +58,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
       <canvas ref={lref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       {children}
       {cap ? (
-        <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * 0.61, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * capTop, display: "flex", justifyContent: "center" }}>
           <div style={{ ...textStyle(104), transform: `scale(${pop})` }}>{cap.t}</div>
         </div>
       ) : null}
@@ -67,7 +67,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
 };
 
 /** machine part labels: a dot on the part, a leader line, a rounded pill in the part colour with outlined white text */
-const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCamera, W: number, H: number) => {
+const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCamera, W: number, H: number, capTop = 0.61) => {
   const g = cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, W, H);
   const v = new THREE.Vector3();
   L.filter((l) => l.a > 0.01).forEach((l) => {
@@ -78,7 +78,7 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
     g.globalAlpha = Math.min(1, a * 2);
     g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
     let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
-    if (py + ph / 2 > H * 0.57 && py - ph / 2 < H * 0.71) py = py < H * 0.64 ? H * 0.57 - ph / 2 : H * 0.71 + ph / 2;   // keep clear of the captions
+    const c0 = capTop - 0.04, c1 = capTop + 0.1; if (py + ph / 2 > H * c0 && py - ph / 2 < H * c1) py = py < H * (c0 + c1) / 2 ? H * c0 - ph / 2 : H * c1 + ph / 2;   // keep clear of the captions
     g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 14; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
     g.strokeStyle = l.col; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
     g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 17, 0, Math.PI * 2); g.fill(); g.fillStyle = l.col; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
