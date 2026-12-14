@@ -280,13 +280,13 @@ const shots: Shot[] = [
   { at: T.cracks, cam: SH(T.cracks, T.cracks + 16, RZ - 0.6, RZ - 0.4, SY + 2.1, SY + 2.1, 7.2, 6.8, -8, -5, 0.2, 1.4) },
   { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [-3.5, SY + 6.5 - k, RZ - 10 - k], look: [LEDGE + 2, SY - 4 - 2 * k, RZ + 0.5] }; } },
   { at: T.hack, cam: SH(T.hack, T.walkin, RZ - 3.5, RZ - 3.0, SY + 2.0, SY + 2.0, 12, 11, -34, -28, 0.8, 2.0) },
-  { at: T.walkin, cam: SH(T.walkin, T.died, RZ + 1, RZ + 7, SY + 1.6, SY + 1.0, 12, 12, -16, -10, 0.8) },
+  { at: T.walkin, cam: SH(T.walkin, T.died, RZ - 1, RZ + 3, SY + 2.0, SY + 1.8, 16, 16, -20, -14, 1.0) },
   { at: T.matter, cam: SH(T.matter, T.end, 88, 90, Hz(88) + 1.8, Hz(90) + 2.4, 12, 15, -16, -22, 1.0) },
 ];
 shots.sort((a, b) => a.at - b.at);
 export const HN_CUTS = () => [...new Set([0, T.open2, T.q, ...shots.map((s) => s.at).filter((a) => a > T.q)])];
 /** cold open: the whole trick in one wide shot (fire against the rock, men throwing vinegar, steam, glowing cracks, elephant behind), then closer */
-const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 2.4, RZ - 2.1, SY + 2.0, SY + 2.0, 13, 11.5, -34, -28, 1.0, 1.6)(f)
+const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 3.2, RZ - 2.9, SY + 2.2, SY + 2.2, 14.5, 13, -40, -34, 1.2, 1.8)(f)
   : SH(T.open2, T.q, RZ - 1.4, RZ - 1.2, SY + 2.0, SY + 2.1, 7.0, 6.2, -14, -8, 0.3, 1.2)(f);
 
 // the reel clock at the rock: normal, slow motion for the vinegar + the crack, then a time-lapse for "for days"
