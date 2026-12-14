@@ -94,13 +94,14 @@ const camOf = (o: O): Cam => { const el = (o.el * Math.PI) / 180, az = (o.az * M
   return { pos: [o.c[0] - o.d * Math.cos(el) * Math.cos(az), o.c[1] + o.d * Math.sin(el), o.c[2] + o.d * Math.cos(el) * Math.sin(az)], look: o.c, fov: o.fov ?? 36 }; };
 const mixO = (a: O, b: O, k: number): O => ({ c: L3(a.c, b.c, k), d: lerp(a.d, b.d, k), el: lerp(a.el, b.el, k), az: lerp(a.az, b.az, k), fov: lerp(a.fov ?? 36, b.fov ?? 36, k) });
 const KEYS = (): [number, O][] => ([
-  [0, { c: [RX, 3.4, -2.5], d: 28, el: 10, az: -78 }],
-  [T.push - 6, { c: [RX, 2.8, -4.5], d: 25, el: 12, az: -74 }],
+  [0, { c: [RX, 1.2, -3.5], d: 27, el: 13, az: -80 }],
+  [T.push - 6, { c: [RX, 1.1, -4.5], d: 25, el: 14, az: -76 }],
   [T.push + 24, { c: [RX, 1.2, -10.5], d: 21, el: 16, az: -48 }],
   [T.logs + 12, { c: [RX, 0.8, -7.6], d: 12, el: 14, az: -34 }],
   [T.rolls + 12, { c: [RX, 1.2, -5], d: 17, el: 14, az: -34 }],
   [T.flat + 24, { c: [RX, 1.4, 2.6], d: 17, el: 12, az: -30 }],
-  [T.wall + 24, { c: [0.8, 4.2, 5], d: 28, el: 12, az: -26 }],
+  [T.wall + 24, { c: [1.0, 5.2, 5.4], d: 22, el: 20, az: -58 }],
+  [T.legs - 2, { c: [1.0, 5.4, 5.6], d: 20, el: 20, az: -54 }],
   [T.legs + 14, { c: [RX, 5.8, 1.6], d: 31, el: 9, az: -22 }],
   [T.pullDown + 20, { c: [RX, 5.4, 0.2], d: 30, el: 9, az: -26 }],
   [T.pulley + 8, { c: [RX, 10.6, 3.0], d: 11, el: 6, az: -30 }],
@@ -190,7 +191,7 @@ export class CraneBuildStage extends HRStage {
     // rope pool
     for (let i = 0; i < 16; i++) { const r = add(mesh(cyl(0.065, 0.065, 1, 10), ropeM)); r.visible = false; this.ropes.push(r); }
     // the rope pile (step 9)
-    for (let i = 0; i < 7; i++) { const t = add(mesh(new THREE.TorusGeometry(0.48 - 0.03 * i, 0.075, 8, 28).rotateX(Math.PI / 2), ropeM, [RX + 1.1, 0.075 + 0.13 * i, -5.6])); this.pile.push(t); }
+    for (let i = 0; i < 7; i++) { const t = add(mesh(new THREE.TorusGeometry(0.48 - 0.03 * i, 0.075, 8, 28).rotateX(Math.PI / 2), ropeM, [RX + 1.4, 0.075 + 0.13 * i, -3.3])); this.pile.push(t); }
     // shear legs, crossbar, stays
     for (let i = 0; i < 2; i++) this.legs.push(add(mesh(cyl(0.2, 0.2, 1, 14), wood)));
     const top = grp("top"); top.add(mesh(box(2 * TOPW + 0.6, 0.32, 0.4), wood, [0, 0.36, 0]));
@@ -268,7 +269,7 @@ export class CraneBuildStage extends HRStage {
     if (f < T.wall + 24) {
       const moving = stoneZ(f + 1) - stoneZ(f) > 0.004;
       for (let i = 0; i < 24; i++) {
-        const r = Math.floor(i / 4), c = i % 4, k = pop(f, 2 + i, 8) * out(f, T.wall + i * 0.5, 10); if (k <= 0) continue;
+        const r = Math.floor(i / 4), c = i % 4, k = pop(f, T.push - 12 + i * 0.6, 8) * out(f, T.wall + i * 0.5, 10); if (k <= 0) continue;
         const fig = this.act(`c${i}`, MAN(i), [RX - 1.05 + 0.7 * c, 0, zs - 1.4 - 0.85 * r], 0, moving ? "walk" : "stand", f * 0.32 + i, { armR: -1.45, armL: -1.4, pitch: 0.2 + (moving ? 0 : 0.04 * Math.sin(f * 0.2 + i)) });
         fig.scale.setScalar(k);
       }
@@ -284,7 +285,7 @@ export class CraneBuildStage extends HRStage {
         const strain = f >= T.heavy1 ? 0.05 * Math.sin(f * 0.35 + i) : 0;
         this.act(key, o, wallPos(i), Math.atan2(-WALL_D[0], -WALL_D[1]), "stand", f, { armR: -1.25, armL: -1.2, pitch: -0.26 + strain }).scale.setScalar(k);
       } else if (f >= T.legs + 10 && f < T.windlass + 12) {
-        const k = pop(f, T.pullDown - 8 + i * 3, 8); if (k <= 0) continue;
+        const k = pop(f, T.legs + 20 + i * 3, 8); if (k <= 0) continue;
         const tired = E(f, T.longer + 20, T.longer + 34), strain = f >= T.heavy2 && f < T.lighter ? 0.05 * Math.sin(f * 0.35 + i) : 0;
         this.act(key, o, groundPos(i), 0, "stand", f, tired > 0.5 ? { pitch: 0.06, face: "frown" } : { armR: -2.5, armL: -2.6, pitch: -0.22 + strain }).scale.setScalar(k);
       } else if (f >= T.windlass + 12 && f < T.wheel + 2) {
@@ -338,7 +339,7 @@ export class CraneBuildStage extends HRStage {
       if (!toDrum) this.rope(handA, handB);
     }
     // the fraction badge on the pulling men
-    if (!end && f >= T.half && f < T.longer + 10 && n >= 2) this.labels.push({ t: `1/${n}`, col: "#2fae4a", p: [RX, 2.0, -2.4], a: E(f, T.half, T.half + 8) * out(f, T.longer + 2, 8), off: [-170, -140] });
+    if (!end && f >= T.half && f < T.longer + 10 && n >= 2) this.labels.push({ t: `1/${n}`, col: "#2fae4a", p: [RX + 0.3, botC[1], sz], a: E(f, T.half, T.half + 8) * out(f, T.longer + 2, 8), off: [-210, -70] });
     // the rope pile grows (five times longer), then goes onto the log
     const pileN = 7 * E(f, T.longer + 4, T.longer + 40) * out(f, T.windlass + 14, 10);
     this.pile.forEach((t, i) => { t.visible = !end && i < pileN; });
