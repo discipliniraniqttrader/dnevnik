@@ -99,6 +99,7 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
     const a = cl(l.a), pop = 0.7 + 0.3 * E(a, 0, 1) + 0.12 * Math.sin(Math.PI * cl(a * 1.4));
     const [ox, oy] = l.off ?? [0, -190], size = lsz * pop;
     g.globalAlpha = Math.min(1, a * 2);
+    if (l.t === "@hand") { drawHand(g, x + (l.off?.[0] ?? 0), y + (l.off?.[1] ?? -120), lsz * 1.6 * pop, l.col, x, y); return; }
     g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
     let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
     const c0 = capTop - 0.04, c1 = capTop + 0.1; if (py + ph / 2 > H * c0 && py - ph / 2 < H * c1) py = py < H * (c0 + c1) / 2 ? H * c0 - ph / 2 : H * c1 + ph / 2;   // keep clear of the captions
@@ -111,6 +112,18 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = size * 0.2; g.strokeStyle = "#000"; g.strokeText(l.t, px, py + size * 0.04); g.fillStyle = "#fff"; g.fillText(l.t, px, py + size * 0.04);
   });
   g.globalAlpha = 1;
+};
+
+/** a round icon badge with a white open hand (e.g. "the rope burns their hands"), with a leader to the point */
+const drawHand = (g: CanvasRenderingContext2D, px: number, py: number, d: number, col: string, x: number, y: number) => {
+  g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 12; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+  g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+  g.fillStyle = "#000"; g.beginPath(); g.arc(px, py, d / 2 + 5, 0, Math.PI * 2); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(px, py, d / 2, 0, Math.PI * 2); g.fill();
+  const u = d / 10; g.fillStyle = "#fff";
+  const rr = (cx: number, cy: number, w: number, h: number) => { g.beginPath(); g.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); };
+  rr(px, py + 1.2 * u, 4.4 * u, 4.2 * u);                                                   // palm
+  [-1.6, -0.55, 0.55, 1.6].forEach((dx, i) => { const h = [3.2, 3.9, 3.8, 3.0][i]; g.beginPath(); g.roundRect(px + dx * u - 0.5 * u, py - 0.6 * u - h * u, u, h * u + u, 0.5 * u); g.fill(); });
+  g.save(); g.translate(px - 2.2 * u, py + 0.8 * u); g.rotate(-0.8); g.beginPath(); g.roundRect(-0.5 * u, -2.8 * u, u, 3 * u, 0.5 * u); g.fill(); g.restore();
 };
 
 type TagP = { f: number; a: number; b: number; text: string; col?: string; size?: number; stamp?: boolean };
