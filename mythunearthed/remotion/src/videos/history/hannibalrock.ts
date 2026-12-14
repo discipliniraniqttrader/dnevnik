@@ -28,7 +28,7 @@ export const T = {
 // ---------------- cast (winter kit: bronze helmets, wool cloaks, beards) ----------------
 const HAN: PersonOpts = { tunic: "#5a2a8a", legs: "#5a2a8a", cape: "#e0a820", hat: "roman", hatCol: "#f4f0e8", beard: "#1a120c", skin: skinTone(2), sash: "#e0a820", belt: "#e0a820" };
 const SOL = (i: number): PersonOpts => ({ tunic: ["#b08a5a", "#8a6a4a", "#a0603a", "#7a7a5a"][i % 4], legs: "#4a3a2e", skin: skinTone(1 + (i % 3)), hair: "#1a1410",
-  beard: i % 3 === 2 ? undefined : ["#2a1e16", "#4a3020"][i % 2], hat: "roman", hatCol: ["#b8862a", "#9a7a4a", "#a8782a"][i % 3], belt: "#3a2a1a",
+  beard: i % 5 === 2 ? undefined : ["#2a1e16", "#5a3a20", "#1a1410", "#8a6a4a"][i % 4], hat: (["roman", "hood", "roman", "headband", "hood"] as const)[i % 5], hatCol: ["#b8862a", "#6a5a4a", "#c89a4a", "#a03a2a", "#4a5a6a"][i % 5], belt: "#3a2a1a",
   cape: ["#6a2418", "#4a3a2a", "#5a4a3a", "#3a4a5a"][(i + 1) % 4], shield: i % 3 === 1 ? "#b8862a" : undefined });
 const ROMAN = (i: number): PersonOpts => ({ tunic: "#b8241c", legs: "#5a3a2a", hat: "roman", hatCol: "#c8241c", shield: "#b8241c", skin: skinTone(i % 3), beard: i % 3 === 2 ? "#2a1e16" : undefined, belt: "#3a2a1a" });
 const FACE = -Math.PI / 2, R = Math.PI;
@@ -47,7 +47,7 @@ export const hnStamps = () => [
 ].filter((s) => s.b > s.a);
 /** height of the path at z */
 export const Hz = (z: number) => (z < P0 ? 0 : z < SUM0 ? ((z - P0) / (SUM0 - P0)) * SY : z < SUM1 ? SY : Math.max(0, SY - (z - SUM1) * 0.36));
-const SEA = -82, Z0 = -40, Z1 = 140;
+const SEA = -82, Z0 = -40, Z1 = 140, RAM = T.navy + 30;
 
 // ---------------- noise ----------------
 const sm = (t: number) => t * t * (3 - 2 * t);
@@ -85,7 +85,7 @@ const buildTerrain = () => {
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const nrm = g.getAttribute("normal") as THREE.BufferAttribute;
-  const snow = C("#d4dce6"), snowB = C("#aebdcf"), rock = C("#6c6660"), rockD = C("#46423e"), track = C("#8e8172"), grass = C("#6f8a4c"), italy = C("#7ea84a"), forest = C("#3e5a3c"), meadow = C("#8a9a5a");
+  const snow = C("#d4dce6"), snowB = C("#aebdcf"), rock = C("#6c6660"), rockD = C("#46423e"), track = C("#8e8172"), grass = C("#8a8466"), italy = C("#7ea84a"), forest = C("#3e5a3c"), meadow = C("#9a9070"), alpS = C("#c4ccd6");
   const uv = new Float32Array(nx * nz * 2);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, x = xs[i], z = zs[j], y = pos[k * 3 + 1], ny = nrm.getY(k), n = fbm2(x * 0.6, z * 0.6), n2 = fbm2(x * 2.2 + 3, z * 2.2), hz = Hz(z), dk = dropK(z);
@@ -103,7 +103,7 @@ const buildTerrain = () => {
       c = mixC(c, snow, flat * cl((y - VY - 3) / 4) * 0.5);
     } else if (flat > 0) {
       const snowy = high > 0.02 || y > 6 || (x > LEDGE + 30 && y > VY + 22);
-      const base = snowy ? mixC(snowB, snow, n + 0.2) : lowland > 0.5 && z > 90 ? mixC(italy, grass, n2) : mixC(grass, meadow, n2);
+      const base = snowy ? mixC(snowB, snow, n + 0.2) : lowland > 0.5 && z > 90 ? mixC(italy, C("#6f8a4c"), n2) : mixC(mixC(grass, meadow, n2), alpS, 0.35 + 0.5 * n);
       c = mixC(c, base, flat);
     }
     if (x < -0.2 && high > 0.02) c = mixC(c, snow, 0.55 + 0.45 * flat);      // camera-side slope: snowfield with rock showing through
@@ -114,6 +114,28 @@ const buildTerrain = () => {
   const dt = noiseTex(41, [238, 238, 238], 0.35).clone(); dt.repeat.set(1, 1); dt.needsUpdate = true;
   void dt; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 })); m.receiveShadow = true; m.castShadow = true; return m;
 };
+/** the cliff below the path's far edge: a near-vertical rock face (light grey, strata, snow on the ledges) down to the valley */
+const cliffX = (y: number, z: number, top: number) => { const s = (((y + 2 * fbm2(z * 0.08, y * 0.05)) / 3.2) % 1 + 1) % 1;
+  return LEDGE + 0.55 + (top - y) * 0.15 + 1.4 * fbm2(y * 0.12 + z * 0.04, z * 0.11) + 0.45 * (s < 0.16 ? 1 - s / 0.16 : 0) + 0.25 * (fbm2(y * 0.6, z * 0.6) - 0.5); };
+const buildCliff = () => {
+  const zs: number[] = []; for (let z = -8; z <= 106; z += 0.5) zs.push(z); const NY = 130, pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const lite = C("#a8a39b"), mid = C("#8a857e"), dark = C("#5c5852"), snow = C("#e4eaf2");
+  zs.forEach((z) => { const top = Hz(z) + 0.25, dk = dropK(z), bot = top - (top - VY + 2) * dk;
+    for (let j = 0; j <= NY; j++) { const y = lerp(top, bot, j / NY), x = dk < 0.02 ? LEDGE + 0.6 : cliffX(y, z, top), n = fbm2(y * 0.4 + 3, z * 0.4), s = (((y + 2 * fbm2(z * 0.08, y * 0.05)) / 3.2) % 1 + 1) % 1;
+      pos.push(x, y, z); let c = mixC(mid, lite, n + 0.15 * Math.sin(y * 3.1));
+      if (s > 0.84) c = mixC(c, dark, 0.7); if (s < 0.05 && fbm2(z * 0.5, y * 0.3 + 7) > 0.45) c = mixC(c, snow, 0.85);
+      c = mixC(c, C("#b8c6d6"), cl((top - y - 25) / 60) * 0.5); col.push(c.r, c.g, c.b); } });
+  for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < NY; j++) { const a = i * (NY + 1) + j, b = a + 1, c = a + NY + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); planarUV(g, 0.35);
+  const t = noiseTex(39, [220, 216, 210], 0.5).clone(); t.needsUpdate = true;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: t, bumpMap: t, bumpScale: 4, roughness: 0.95, side: THREE.DoubleSide })); m.receiveShadow = true; return m;
+};
+/** a thin river winding along the valley floor */
+const buildRiver = () => { const pos: number[] = [], idx: number[] = []; let n = 0;
+  for (let z = -4; z <= 100; z += 1) { const x = LEDGE + 32 + 8 * Math.sin(z * 0.045) + 3 * Math.sin(z * 0.13), w = 1.6 + 0.6 * Math.sin(z * 0.2);
+    const y = Math.min(terrainY(x - w, z), terrainY(x, z), terrainY(x + w, z)) + 0.35; pos.push(x - w, y, z, x + w, y, z); if (n) idx.push(n * 2 - 2, n * 2, n * 2 - 1, n * 2 - 1, n * 2, n * 2 + 1); n++; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#7ab8e8", emissive: C("#2a6aa0"), emissiveIntensity: 0.5, roughness: 0.15, side: THREE.DoubleSide })); };
 /** a distant range: a ridged heightfield band at depth x0, vertex-coloured rock/snow, washed toward the haze colour */
 const ridgeRange = (x0: number, amp: number, haze: number, seed: number, y0: number) => {
   const nx = 26, nz = 150, W = 140, z0 = -500, z1 = 620, pos: number[] = [], col: number[] = [], idx: number[] = [];
@@ -147,14 +169,20 @@ const heatGradient = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (s
   sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\n vHp = position;");
   sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <emissivemap_fragment>",
     "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.2, -1.7, vHp.y) * (0.55 + 0.45 * sin(vHp.x * 7.0 + sin(vHp.z * 9.0) * 2.0) * sin(vHp.z * 6.0 + vHp.y * 5.0));"); }; };
+const rockTex = () => { const t = noiseTex(37, [200, 196, 190], 0.7).clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t; };
+/** planar UVs from position (box-ish projection: the dominant normal axis picks the plane) */
+const planarUV = (g: THREE.BufferGeometry, k = 0.9) => { if (!g.getAttribute("normal")) g.computeVertexNormals(); const p = g.getAttribute("position") as THREE.BufferAttribute, n = g.getAttribute("normal") as THREE.BufferAttribute, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const [u, v] = ax >= ay && ax >= az ? [z, y] : ay >= az ? [x, z] : [x, y]; uv[i * 2] = u * k; uv[i * 2 + 1] = v * k; }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); };
 const PLANES = [{ n: new THREE.Vector3(0.18, 0.12, 1).normalize(), c: 0.12 }, { n: new THREE.Vector3(0.12, 1, -0.2).normalize(), c: 0.1 }, { n: new THREE.Vector3(0.3, -0.5, 0.8).normalize(), c: -0.55 }];
 const makeRock = () => {
   const g = new THREE.Group(); g.position.copy(RC);
   let geo: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 30); geo.deleteAttribute("normal"); geo.deleteAttribute("uv"); geo = mergeVertices(geo);
   const p = geo.getAttribute("position") as THREE.BufferAttribute, col = new Float32Array(p.count * 3), v = new THREE.Vector3(), surfPts: THREE.Vector3[] = [];
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const s = surf(v); p.setXYZ(i, s.x, s.y, s.z); const c = rockCol(s, v); col.set([c.r, c.g, c.b], i * 3); surfPts.push(s); }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, emissive: C("#ff4a10"), emissiveIntensity: 0 }); heatGradient(mat);
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals(); planarUV(geo);
+  const rt = rockTex(); const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, map: rt, bumpMap: rt, bumpScale: 2.5, emissive: C("#ff4a10"), emissiveIntensity: 0 }); heatGradient(mat);
   const whole = mesh(geo, mat); g.add(whole);
   // crack curves on each plane, grown from the point facing the camera (-x) both ways
   const crackMat = new THREE.MeshBasicMaterial({ color: "#1a0c06" });
@@ -171,7 +199,7 @@ const makeRock = () => {
   // chunks: convex hulls of the surface points in each sign cell + the plane rims + the centre
   const sgn = (q: THREE.Vector3, k: number) => { const d = q.clone().divide(RS); return d.dot(PLANES[k].n) - PLANES[k].c >= 0 ? 1 : 0; };
   const chunks: { m: THREE.Mesh; dir: THREE.Vector3 }[] = [];
-  const cmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: C("#ff5a18"), emissiveIntensity: 0 }); heatGradient(cmat);
+  const cmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: rt, bumpMap: rt, bumpScale: 3, emissive: C("#ff5a18"), emissiveIntensity: 0 }); heatGradient(cmat);
   for (let cell = 0; cell < 8; cell++) {
     const pts = surfPts.filter((q) => sgn(q, 0) === (cell & 1) && sgn(q, 1) === ((cell >> 1) & 1) && sgn(q, 2) === ((cell >> 2) & 1));
     if (pts.length < 40) continue;
@@ -180,7 +208,7 @@ const makeRock = () => {
     const hg = new ConvexGeometry(pts), hp = hg.getAttribute("position") as THREE.BufferAttribute, hc = new Float32Array(hp.count * 3);
     for (let i = 0; i < hp.count; i++) { v.fromBufferAttribute(hp, i); const d = v.clone().divide(RS).normalize(), inner = v.clone().divide(RS).length() < 0.93 * rDir(d);
       const c = inner ? mixC(C("#a89a88"), C("#cfc2b0"), fbm3(v.x * 3, v.y * 3, v.z * 3)) : rockCol(v, d); hc.set([c.r, c.g, c.b], i * 3); }
-    hg.setAttribute("color", new THREE.BufferAttribute(hc, 3));
+    hg.setAttribute("color", new THREE.BufferAttribute(hc, 3)); planarUV(hg);
     const dir = pts.reduce((a, q) => a.add(q), new THREE.Vector3()).multiplyScalar(1 / pts.length);
     const m = mesh(hg, cmat); g.add(m); m.visible = false; chunks.push({ m, dir });
   }
@@ -197,7 +225,7 @@ const makeMats = () => {
   return {
     rock2: S2({ map: noiseTex(33, [118, 112, 106], 0.5) }), snow: S2({ color: "#eef2f6", roughness: 0.7 }),
     sea: new THREE.MeshStandardMaterial({ color: "#1e5a8a", roughness: 0.18, metalness: 0.15 }), seabed: S2({ map: soilTex() }),
-    wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }), log: S2({ map: bark, color: "#4a3220", emissive: C("#c83a08"), emissiveIntensity: 0 }),
+    wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }), log: S2({ map: bark, color: "#7a5a3e", emissive: C("#a82a04"), emissiveIntensity: 0 }), logEnd: S2({ color: "#2a1a10", emissive: C("#ff4a08"), emissiveIntensity: 0 }),
     red: S2({ color: "#a82418" }), sail: S2({ color: "#f0e6d0", side: THREE.DoubleSide }), bronze: S2({ color: "#b8862a", metalness: 0.6, roughness: 0.4 }),
     pine: S2({ color: "#2a4a30" }), pineS: S2({ color: "#e8eef4", roughness: 0.8 }), shoulder: S2({ color: "#f4f8fc", roughness: 0.75 }),
   };
@@ -224,7 +252,7 @@ const boulder = (M: Mats, r: number, seed: number) => { let g: THREE.BufferGeome
 
 const build = (M: Mats, root: THREE.Group) => {
   const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o; };
-  const terrain = add(buildTerrain());
+  const terrain = add(buildTerrain()); add(buildCliff()); add(buildRiver());
   const ranges = [ridgeRange(230, 75, 0.25, 1, VY + 10), ridgeRange(400, 130, 0.5, 2, VY), ridgeRange(640, 190, 0.72, 3, VY - 20)]; ranges.forEach((r) => add(r));
   // rocks along the path lip and the camera-side slope; pines below the snow line and in Italy; forest dots in the valley
   for (let i = 0; i < 70; i++) { const z = Z0 + 4 + i * 2.5 + 1.3 * Math.sin(i * 7.1), far = i % 3 !== 0, x = far ? LEDGE + 0.25 + 0.6 * hash(i) : -0.8 - 4 * hash(i + 9), r = 0.18 + 0.4 * hash(i + 3);
@@ -239,7 +267,7 @@ const build = (M: Mats, root: THREE.Group) => {
   const pile = add(new THREE.Group());
   const logs = Array.from({ length: 20 }, (_, i) => { const a = -Math.PI * 0.95 + (i / 19) * Math.PI * 1.25, ca = Math.cos(a), sa = Math.sin(a);
     const foot = new THREE.Vector3(RC.x + 2.9 * Math.cos(a + Math.PI), SY + 0.1, RC.z + 3.1 * Math.sin(a + Math.PI)), top = new THREE.Vector3(RC.x + 1.6 * Math.cos(a + Math.PI), SY + 1.5 + 0.4 * hash(i), RC.z + 1.9 * Math.sin(a + Math.PI));
-    void ca; void sa; const l = mesh(new THREE.CylinderGeometry(0.11, 0.14, 1, 8), M.log); const d = top.clone().sub(foot);
+    void ca; void sa; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1, 9), [M.log, M.logEnd, M.logEnd]); l.castShadow = true; const d = top.clone().sub(foot);
     l.position.copy(foot).addScaledVector(d, 0.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); l.scale.y = d.length(); pile.add(l); return { l, foot, top }; });
   const fl = new THREE.PointLight("#ff8a30", 0, 30, 1.5); fl.position.set(RC.x - 3.0, SY + 1.6, RC.z - 1.5); add(fl);
   // the sea set: a wide sea plane, the raft, two galleys
@@ -260,8 +288,9 @@ const shots: Shot[] = [
   { at: T.q2, cam: SH(T.q2, T.qa, -2, -1, 2.0, 2.0, 10, 9, -34, -28, 0.2) },
   { at: T.qa, cam: SH(T.qa, T.bc, 4, 8, 4.5, 7.0, 22, 24, -26, -20, 2.0) },
   { at: T.bc, cam: SH(T.bc, T.sail, 3.4 + T.bc * 0.035, 3.6 + T.sail * 0.035, 3.0, 3.0, 9, 8, -32, -24, 0.5) },
-  { at: T.sail, cam: SH(T.sail, T.navy, SEA, SEA, 1.8, 1.8, 10, 9, -16, -8, 1.0, 1.8) },
-  { at: T.navy, cam: SH(T.navy, T.coast, SEA + 3, SEA + 2, 2.2, 2.0, 15, 13, -12, -6, 1.4, 1.8) },
+  { at: T.sail, cam: SH(T.sail, RAM - 8, 3.4 + T.sail * 0.035, 3.6 + RAM * 0.035, 3.2, 3.6, 12, 13, -40, -34, 0.8) },
+  { at: RAM - 8, cam: SH(RAM - 8, RAM + 8, SEA + 3, SEA + 2.6, 2.2, 2.1, 15, 14, -12, -10, 1.4, 1.8) },
+  { at: RAM + 8, cam: SH(RAM + 8, T.mtn, 3.6 + RAM * 0.035, 3.8 + T.mtn * 0.035, 3.0, 3.0, 9, 8, -28, -22, 0.5) },
   { at: T.mtn, cam: (f) => { const k = E(f, T.mtn, T.walk), z = 4 + 6 * k; return { pos: [-3.5, Hz(z) + 5.5, z - 13], look: [4.5, Hz(z + 14) - 1, z + 14] }; } },
   { at: T.walk, cam: SH(T.walk, T.snow, 15, 18, Hz(15) + 1.4, Hz(18) + 1.4, 11, 10, -22, -14, 2.6, 2.4) },
   { at: T.snow, cam: SH(T.snow, T.slide, 18.0, 18.8, Hz(18) + 2.6, Hz(18.8) + 2.6, 11, 10, -22, -14, 1.0, 1.4) },
@@ -286,7 +315,7 @@ const shots: Shot[] = [
 shots.sort((a, b) => a.at - b.at);
 export const HN_CUTS = () => [...new Set([0, T.open2, T.q, ...shots.map((s) => s.at).filter((a) => a > T.q)])];
 /** cold open: the whole trick in one wide shot (fire against the rock, men throwing vinegar, steam, glowing cracks, elephant behind), then closer */
-const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 3.2, RZ - 2.9, SY + 2.2, SY + 2.2, 14.5, 13, -40, -34, 1.2, 1.8)(f)
+const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 3.0, RZ - 2.8, SY + 2.9, SY + 2.9, 17.5, 16, -40, -35, 1.2, 1.8)(f)
   : SH(T.open2, T.q, RZ - 1.4, RZ - 1.2, SY + 2.0, SY + 2.1, 7.0, 6.2, -14, -8, 0.3, 1.2)(f);
 
 // the reel clock at the rock: normal, slow motion for the vinegar + the crack, then a time-lapse for "for days"
@@ -345,22 +374,22 @@ export class HannibalStage extends HRStage {
     const lapN = f >= T.hack + 6 && f < T.walkin - 4 ? 0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * cl((f - T.hack - 6) / (T.walkin - T.hack - 10))) : 0;
     const ln = 0.55 * lapN; this.hemi.intensity = this.base.hemi * (1 - 0.4 * ln); this.sun.intensity = this.base.sun * (1 - 0.7 * ln); this.rim.intensity = 1.7 * (1 + 0.6 * ln);
     if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(C("#1a2a5a"), ln); this.skyMat.uniforms.hor.value.lerp(C("#8a7aa0"), ln); }
-    const atSea = f >= T.sail && f < T.coast;
+    const atSea = f >= RAM - 8 && f < RAM + 8;
     H.sea.visible = atSea; H.terrain.visible = true;
-    if (!atSea && (f < T.sail ? false : true)) this.snowfall(f, cam, f >= T.top || open ? 0.8 : 1);
+    if (!atSea && f >= T.sail) this.snowfall(f, cam, f >= T.top || open ? 0.8 : 1);
 
     // ---- hook + 218 BC: a line of elephants at the foot of the Alps, Hannibal on the first ----
-    if (f >= T.q && f < T.sail) {
+    if (f >= T.q && f < T.mtn && !atSea) {
       for (let i = 0; i < 7; i++) {
         const z = 2.2 - i * 4.4 + f * 0.035, x = 1.7 + 0.15 * Math.sin(i * 2);
-        this.ele(f, "" + i, x, z, 0, f * 0.18 + i, { rider: i === 0, moving: true, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
+        this.ele(f, "" + i, x, z, null, f * 0.18 + i, { rider: i === 0, moving: true, pitch: z > P0 ? -Math.atan(SY / (SUM0 - P0)) : 0, curl: i === 0 && f >= T.bc ? hump(f, T.bc, T.bc + 30) : 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.2 + i), armR: f >= T.invade ? -1.5 : undefined, riderPose: f >= T.invade ? "point" : "sit" });
         if (i < 6) this.person("s" + i, SOL(i), [0.55, terrainY(0.55, z - 2.2), z - 2.2], 0, "walk", f * 0.3 + i, { held: i % 2 ? "spear" : "none", face: "calm" }, f);
       }
     }
     H.gal.forEach((g) => (g.visible = false)); H.raft.visible = false;
     // ---- fail 1: the raft at sea, rammed by the Roman navy ----
     if (atSea) {
-      const ram = T.navy + 30, hit = E(f, ram, ram + 16), bob = 0.08 * Math.sin(f * 0.12);
+      const ram = RAM, hit = E(f, ram, ram + 16), bob = 0.08 * Math.sin(f * 0.12);
       H.raft.visible = true; H.raft.position.set(1.8, bob - 0.9 * hit * hit, SEA); H.raft.rotation.set(0.35 * hit, 0, -0.5 * hit);
       for (let i = 0; i < 2; i++) { const z = SEA - 1.4 + i * 2.8, slide = hit * (1.6 + i * 0.8);
         this.ele(f, "" + i, 1.6 - slide * 0.6, z, bob + 0.3 - 1.8 * hit * hit, 0, { rider: i === 1, curl: f >= ram ? 1 : 0.3 * Math.sin(f * 0.07 + i), flap: f >= ram ? 1 : 0.5, pitch: 0.3 * hit, face: f >= ram ? "o" : "smile" }); }
@@ -405,24 +434,28 @@ export class HannibalStage extends HRStage {
     const nC = RK.chunks.length;
     RK.chunks.forEach(({ m, dir }, i) => { m.visible = broken; if (!broken) return; const early = dir.x > 0.25 && i >= nC - 3, jolt = 0.45 * E(f, T.cracks + 6, T.cracks + 12) + 0.04 * Math.sin((f - T.cracks) * 2.5) * (1 - E(f, T.cracks + 6, T.cracks + 16));
       const t0 = early ? T.cracks + 12 + (nC - i) * 3 : T.hack + 10 + i * 4.6, k1 = E(f, t0, t0 + 9), k2 = cl((f - t0 - 9) / 22);
-      const o = dir.clone().normalize().multiplyScalar(jolt + 0.25 * k1); m.position.set(o.x + 1.4 * k1 + 5 * k2, o.y - 30 * k2 * k2 + 0.5 * Math.sin(Math.PI * Math.min(1, k2 * 4)) * (k2 > 0 ? 1 : 0), o.z);
-      m.rotation.set(2.5 * k2, 0, -0.4 * k1 - 4 * k2); m.visible = broken && k2 < 0.99; });
+      const o = dir.clone().normalize().multiplyScalar(jolt + 0.25 * k1), at = (q: number): V3 => [o.x + 1.4 * k1 + 9 * q, o.y - 48 * q * q + 0.5 * Math.sin(Math.PI * Math.min(1, q * 4)) * (q > 0 ? 1 : 0), o.z + 1.5 * q];
+      const P = at(k2); m.position.set(...P); m.rotation.set(2.5 * k2 + 3 * k2 * k2, 0.6 * k2, -0.4 * k1 - 5 * k2); m.visible = broken && k2 < 0.99;
+      for (const h of [0.42, 0.75]) { const tH = Math.round(t0 + 9 + 22 * h), q = at(h), w: V3 = [RC.x + q[0] + 0.6, RC.y + q[1], RC.z + q[2]];
+        this.impact(f, "ch" + i + h, tH, w, "#ffffff", 2.4); this.puffs.column(f, { at: w, t0: tH, t1: tH + 4, k: 24, life: 24, rise: 2.2, spread: 3.2, size: [0.4, 1.4], col: "#e8ecf0", op: 0.85, seed: i * 7 + h }); } });
     // logs + fire
     const nLogs = f < T.pile ? 0 : Math.min(H.logs.length, Math.floor((f - T.pile) / 2.2));
     H.logs.forEach(({ l }, i) => { l.visible = open ? true : i < nLogs && f < T.cracks; });
-    M.log.color.copy(mixC(C("#4a3220"), C("#1e140e"), open ? 0.6 : E(f, T.fire, T.pour))); M.log.emissiveIntensity = 0.22 * burn * flick(rt, 4);
-    H.fl.intensity = 40 * burn * flick(rt, 2);
+    M.log.color.copy(mixC(C("#7a5a3e"), C("#3a2a1e"), open ? 0.6 : E(f, T.fire, T.pour))); M.log.emissiveIntensity = 0.05 * burn; M.logEnd.emissiveIntensity = 0.9 * burn * flick(rt, 4);
+    H.fl.intensity = 28 * burn * flick(rt, 2); H.fl.color.set("#ff9a50");
     if (atRock && burn > 0.01) {
       H.logs.forEach(({ foot, top }, i) => { if (i % 2) return; const at: V3 = [lerp(foot.x, top.x, 0.35), SY + 0.4, lerp(foot.z, top.z, 0.35)];
-        this.glowP.column(rt, { at, t0: -300, k: 26, life: 16, rise: 2.6 + 0.8 * hash(i), spread: 0.9, size: [0.5, 0.1], col: ["#ff5a10", "#ff8a20", "#ffb040"][i % 3], op: 0.6 * burn, seed: i });
-        this.glowP.column(rt, { at: [at[0], SY + 0.2, at[2]], t0: -300, k: 10, life: 10, rise: 1.0, spread: 0.5, size: [0.35, 0.15], col: "#ffe090", op: 0.45 * burn, seed: i + 50 }); });
-      this.glowP.column(rt, { at: [RC.x - 2.2, SY + 1.5, RC.z - 1.5], t0: -300, k: 60, life: 55, rise: 9, spread: 4, size: [0.06, 0.03], col: "#ffb050", op: burn, drift: [1, 0, 2.5], seed: 77 });   // embers
-      this.puffs.column(rt, { at: [RC.x - 0.6, SY + 3.6, RC.z - 0.6], t0: -300, k: 40, life: 60, rise: 12, spread: 3.5, size: [1.0, 3.6], col: "#4a4644", op: 0.5 * burn, drift: [3, 0, 4] });
+        // flame tongues: a yellow core low, orange body, red tips licking up the rock
+        this.glowP.column(rt, { at: [at[0], SY + 0.15, at[2]], t0: -300, k: 14, life: 9, rise: 0.9, spread: 0.35, size: [0.32, 0.1], col: "#ffe070", op: 0.55 * burn, seed: i + 50 });
+        this.glowP.column(rt, { at, t0: -300, k: 22, life: 14, rise: 2.0 + 0.6 * hash(i), spread: 0.45, size: [0.3, 0.06], col: "#ff8a1a", op: 0.5 * burn, seed: i });
+        this.glowP.column(rt, { at: [at[0], SY + 1.0, at[2]], t0: -300, k: 10, life: 12, rise: 1.8, spread: 0.4, size: [0.18, 0.04], col: "#ff3a0a", op: 0.45 * burn, seed: i + 20 }); });
+      this.glowP.column(rt, { at: [RC.x - 2.2, SY + 1.5, RC.z - 1.5], t0: -300, k: 60, life: 55, rise: 9, spread: 4, size: [0.045, 0.02], col: "#ffb050", op: burn, drift: [1, 0, 2.5], seed: 77 });   // embers
+      this.puffs.column(rt, { at: [RC.x - 0.6, SY + 3.6, RC.z - 0.6], t0: -300, k: 40, life: 60, rise: 12, spread: 3.5, size: [0.8, 3.0], col: "#4a4644", op: 0.32 * burn, drift: [3, 0, 4] });
     }
     // vinegar streams + steam on the hot rock
     if (atRock && pourOn) {
       const steamK = open ? 1 : E(f, T.pour, T.pour + 16) * (1 - E(f, T.cracks + 20, T.hack + 10));
-      this.puffs.column(rt, { at: [RC.x - 1.2, RC.y + 0.4, RC.z - 1.4], t0: -300, k: 60, life: 40, rise: 7, spread: 3.6, size: [0.6, 2.8], col: "#ffffff", op: 0.75 * steamK, drift: [1.5, 0, 2] });
+      this.puffs.column(rt, { at: [RC.x - 0.6, RC.y + 1.2, RC.z - 0.8], t0: -300, k: 40, life: 36, rise: 6, spread: 2.4, size: [0.4, 1.6], col: "#ffffff", op: 0.45 * steamK, drift: [1.5, 0, 2] });
     }
     if (atRock && crackK > 0.05 && hot > 0.2 && f < T.hack) RK.cracks.forEach((c, i) => { if (i % 2 || !c.visible) return; this.glowP.column(rt, { at: [RC.x - 1.9, RC.y + 0.3 - i * 0.2, RC.z - 0.3 + i * 0.2], t0: -300, k: 8, life: 14, rise: 0.8, spread: 1.4, size: [0.08, 0.03], col: "#ffd080", op: 0.8 * hot, seed: i + 90 }); });
     if (!open && f >= T.cracks && f < T.cracks + 30) { this.impact(f, "crack", T.cracks + 6, [RC.x - 2.0, RC.y + 0.4, RC.z - 0.4], "#fff0c0", 2.6);
@@ -453,7 +486,9 @@ export class HannibalStage extends HRStage {
       } else if (g < T.back) {                              // push it: hands on the rock, nothing moves
         const tired = g >= T.weighs;
         for (let i = 0; i < 5; i++) { const x = 0.2 + i * 0.6, z = faceZ(x, SY + 1.25) - (tired ? 1.6 : 0.62);
-          sw(i, [x, SY, z], tired ? "sit" : "carry", { face: "frown", pitch: tired ? 0 : 0.38, armR: tired ? undefined : -1.45, armL: tired ? undefined : -1.45 }, tired ? R : 0); }
+          const tp = (["sit", "kneel", "stand", "sit", "stand"] as const)[i], dz = [0, 0.5, -0.2, 0.9, 0.3][i];
+          sw(i, [x + (tired ? 0.15 * Math.sin(i * 2.3) : 0), SY, z + (tired ? dz : 0)], tired ? tp : "carry", { face: tired ? (["frown", "o", "frown", "calm", "o"] as const)[i] : "frown", pitch: tired ? [0, 0.2, 0.55, 0.1, 0][i] : 0.38,
+            armR: tired ? [undefined, -0.4, -0.6, undefined, -2.6][i] : -1.45, armL: tired ? [undefined, undefined, -0.6, -0.3, undefined][i] : -1.45 }, tired ? R + [0.3, -0.4, 0.1, -0.2, 0.5][i] : 0); }
       } else if (g < T.pile) {                              // cut down trees beside the rock
         for (let i = 0; i < 3; i++) { const ph = (g + i * 4) % 10 < 5; sw(i, [1.85, SY, RZ - 7.2 + i * 1.3], ph ? "dig" : "point", { held: "axe", face: "grin", armR: ph ? undefined : -2.5 }, Math.PI / 2);
           if ((g + i * 4) % 10 === 0) this.impact(f, "ax" + i + Math.floor(g / 10), f, [2.6, SY + 0.8, RZ - 7.2 + i * 1.3], "#e8c890", 0.5); }
@@ -468,7 +503,7 @@ export class HannibalStage extends HRStage {
           if (pourOn) { const P = fig.userData.parts as { hand: THREE.Group }; P.hand.getWorldPosition(_v); const a: V3 = [_v.x, _v.y + 0.05, _v.z], b: V3 = [lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y + 0.2 + 0.3 * Math.sin(i), faceZ(lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y) - 0.05];
             for (let j = 0; j < 70; j++) { const u = ((j / 70 + rt * 0.03 + i * 0.13) % 1), p: V3 = [lerp(a[0], b[0], u) + 0.04 * Math.sin(j * 1.7), lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), lerp(a[2], b[2], u)];
               this.puffs.put(p, 0.06 + 0.04 * u, j % 3 ? "#b03050" : "#d86080", 0.85 * cl(throwK * 2)); }
-            this.puffs.column(rt, { at: b, t0: -300, k: 10, life: 18, rise: 1.6, spread: 0.7, size: [0.2, 0.9], col: "#ffffff", op: 0.8 * cl(throwK * 2), seed: i * 13 }); } }
+            this.puffs.column(rt, { at: b, t0: -300, k: 10, life: 18, rise: 1.6, spread: 0.7, size: [0.15, 0.6], col: "#ffffff", op: 0.55 * cl(throwK * 2), seed: i * 13 }); } }
       } else {                                              // hack and lever the chunks over the edge, for days
         for (let i = 0; i < 4; i++) { const ph = (rt + i * 5) % 14 < 7, x = 0.0 + i * 0.85, z = faceZ(x, SY + 1.0) - 1.1 - (i % 2) * 0.3;
           sw(i, [x, SY, z], ph ? "dig" : "point", { held: "pick", face: "frown", armR: ph ? undefined : -2.6 });

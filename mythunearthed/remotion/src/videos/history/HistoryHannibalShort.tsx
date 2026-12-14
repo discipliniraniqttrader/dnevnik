@@ -10,7 +10,7 @@ const STAMPS = hnStamps();
 export const HistoryHannibalShort: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <HRShell make={make} words={HNW} fog="#d6e0ea" fogNear={90} fogFar={900} capTop={0.74}>
+    <HRShell make={make} words={HNW} fog="#d6e0ea" fogNear={60} fogFar={750} capTop={0.74}>
       <TopTag f={f} a={T.q} b={T.q2} text="ELEPHANTS OVER THE ALPS?" col="#ffd84a" size={84} />
       <TopTag f={f} a={T.q2} b={T.invade} text="THE ALPS, 218 BC" size={72} />
       <TopTag f={f} a={T.invade} b={T.sail} text="HANNIBAL" col="#ffc94a" size={96} stamp />
