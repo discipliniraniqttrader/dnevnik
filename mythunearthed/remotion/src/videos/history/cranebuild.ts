@@ -81,7 +81,7 @@ const nSheaves = (f: number) => SHEAVE().filter((t) => f >= t).length;
 const TUN = ["#e0483a", "#3a7ae0", "#2fa85a", "#f08a24", "#8a5ad0", "#18a8b8"];
 const MAN = (i: number): PersonOpts => ({ tunic: TUN[i % TUN.length], legs: "#5a4030", skin: skinTone(1 + (i % 4)), hair: ["#1a1410", "#3a2414", "#5a3a20"][i % 3], hat: "none", belt: "#3a2a1a" });
 const WALL_D: [number, number] = [0.635, 0.774];
-const wallPos = (i: number): V3 => [2.0 + WALL_D[0] * 0.7 * i, 6.0, 6.85 + WALL_D[1] * 0.7 * i];
+const wallPos = (i: number): V3 => [2.0 + WALL_D[0] * 0.55 * i, 6.0, 6.85 + WALL_D[1] * 0.55 * i];
 const groundPos = (i: number): V3 => [RX + (i % 2 ? 0.3 : -0.3), 0, -2.0 - 0.8 * i];
 const crankPos = (i: number): V3 => [-3.0 + 0.5 * i, 0, AZ - 1.4];
 const asidePos = (i: number): V3 => [-3.0 + 0.5 * i, 0, AZ - 3.2];
@@ -94,18 +94,18 @@ const camOf = (o: O): Cam => { const el = (o.el * Math.PI) / 180, az = (o.az * M
   return { pos: [o.c[0] - o.d * Math.cos(el) * Math.cos(az), o.c[1] + o.d * Math.sin(el), o.c[2] + o.d * Math.cos(el) * Math.sin(az)], look: o.c, fov: o.fov ?? 36 }; };
 const mixO = (a: O, b: O, k: number): O => ({ c: L3(a.c, b.c, k), d: lerp(a.d, b.d, k), el: lerp(a.el, b.el, k), az: lerp(a.az, b.az, k), fov: lerp(a.fov ?? 36, b.fov ?? 36, k) });
 const KEYS = (): [number, O][] => ([
-  [0, { c: [RX, 1.2, -3.5], d: 27, el: 13, az: -80 }],
+  [0, { c: [RX, 2.3, -1], d: 26, el: -1, az: -86, fov: 28 }],
   [T.push - 6, { c: [RX, 1.1, -4.5], d: 25, el: 14, az: -76 }],
   [T.push + 24, { c: [RX, 1.2, -10.5], d: 21, el: 16, az: -48 }],
   [T.logs + 12, { c: [RX, 0.8, -7.6], d: 12, el: 14, az: -34 }],
   [T.rolls + 12, { c: [RX, 1.2, -5], d: 17, el: 14, az: -34 }],
   [T.flat + 24, { c: [RX, 1.4, 2.6], d: 17, el: 12, az: -30 }],
-  [T.wall + 24, { c: [1.0, 5.2, 5.4], d: 22, el: 20, az: -58 }],
-  [T.legs - 2, { c: [1.0, 5.4, 5.6], d: 20, el: 20, az: -54 }],
+  [T.wall + 24, { c: [0.8, 4.6, 5.6], d: 27, el: 28, az: 22 }],
+  [T.legs - 2, { c: [0.8, 4.8, 5.8], d: 25, el: 28, az: 26 }],
   [T.legs + 14, { c: [RX, 5.8, 1.6], d: 31, el: 9, az: -22 }],
   [T.pullDown + 20, { c: [RX, 5.4, 0.2], d: 30, el: 9, az: -26 }],
-  [T.pulley + 8, { c: [RX, 10.6, 3.0], d: 11, el: 6, az: -30 }],
-  [T.same + 10, { c: [RX, 10.4, 3.0], d: 12.5, el: 6, az: -24 }],
+  [T.pulley + 8, { c: [RX, 9.6, 3.0], d: 18, el: 6, az: -30 }],
+  [T.same + 10, { c: [RX, 9.4, 3.0], d: 19, el: 6, az: -24 }],
   [T.second + 12, { c: [RX, 5.6, 2.6], d: 25, el: 7, az: -24 }],
   [T.third + 4, { c: [RX, 6.4, 3.0], d: 24, el: 7, az: -27 }],
   [T.lighter + 4, { c: [RX, 5.6, 1.4], d: 28, el: 8, az: -20 }],
@@ -254,7 +254,7 @@ export class CraneBuildStage extends HRStage {
     const P = this.P, show = (k: string, v: boolean) => { P[k].visible = v; };
     const end = f >= T.cath;
     const sAt = stoneAt(f), za = zap(f), sz = sAt[2], sy = sAt[1], hook: V3 = [RX, sy + SH + 0.42, sz];
-    show("cath", true);
+    show("cath", end);
     // the stone + its glowing slot
     show("stone", !end); P.stone.position.set(...sAt);
     this.ghost.visible = !end && f < T.four + 58; this.ghostM.opacity = 0.45 + 0.22 * Math.sin(f * 0.22);
@@ -278,8 +278,9 @@ export class CraneBuildStage extends HRStage {
 
     // ---- the crew of four: wall -> ground -> windlass -> wheel ----
     const th = theta(f);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const key = `w${i}`, o = MAN(i + 1);
+      if (i === 4 && !(f >= T.wall && f < T.legs + 10)) continue;    // the fifth man only pulls from the wall
       if (f >= T.wall && f < T.legs + 10) {
         const k = pop(f, T.wall + 10 + i * 4, 8) * out(f, T.legs, 8); if (k <= 0) continue;
         const strain = f >= T.heavy1 ? 0.05 * Math.sin(f * 0.35 + i) : 0;
@@ -324,7 +325,7 @@ export class CraneBuildStage extends HRStage {
     const toDrum = f >= T.windlass + 8, drumTop: V3 = [RX, axleY(f) + 0.34, AZ];
     if (!end && f >= T.wall + 6 && f < T.legs + 4) {                                        // from the wall
       const k = E(f, T.wall + 6, T.wall + 18), a: V3 = [2.0, 7.05, 6.85];
-      this.rope(hook, L3(hook, a, k)); if (k >= 1) this.rope(a, [3.45, 7.05, 8.65]);
+      this.rope(hook, L3(hook, a, k)); if (k >= 1) this.rope(a, [2.0 + WALL_D[0] * 2.6, 7.05, 6.85 + WALL_D[1] * 2.6]);
     } else if (!end && f >= T.legs + 14) {
       const lead: V3 = toDrum ? drumTop : handA;
       if (n === 0) {                                                                        // over the crossbar
