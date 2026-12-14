@@ -64,7 +64,7 @@ const C = (h: string) => new THREE.Color(h);
 const mixC = (a: THREE.Color, b: THREE.Color, t: number) => a.clone().lerp(b, cl(t));
 
 // ---------------- terrain ----------------
-const dropK = (z: number) => cl((z - P0 + 2) / 12) * cl((104 - z) / 22);
+const dropK = (z: number) => cl((z + 6) / 10) * cl((104 - z) / 22);
 /** terrain height: camera-side slope (x < 0), the path (0..LEDGE), the lip, the cliff, the valley, the far valley wall */
 const terrainY = (x: number, z: number) => {
   const b = Hz(z), dk = dropK(z), n = fbm2(x * 0.22, z * 0.22);
@@ -85,7 +85,7 @@ const buildTerrain = () => {
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const nrm = g.getAttribute("normal") as THREE.BufferAttribute;
-  const snow = C("#eef3f8"), snowB = C("#c8d6e6"), rock = C("#6c6660"), rockD = C("#46423e"), track = C("#8e8172"), grass = C("#6f8a4c"), italy = C("#7ea84a"), forest = C("#3e5a3c"), meadow = C("#8a9a5a");
+  const snow = C("#d4dce6"), snowB = C("#aebdcf"), rock = C("#6c6660"), rockD = C("#46423e"), track = C("#8e8172"), grass = C("#6f8a4c"), italy = C("#7ea84a"), forest = C("#3e5a3c"), meadow = C("#8a9a5a");
   const uv = new Float32Array(nx * nz * 2);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, x = xs[i], z = zs[j], y = pos[k * 3 + 1], ny = nrm.getY(k), n = fbm2(x * 0.6, z * 0.6), n2 = fbm2(x * 2.2 + 3, z * 2.2), hz = Hz(z), dk = dropK(z);
@@ -97,7 +97,7 @@ const buildTerrain = () => {
     const flat = sm(cl((ny - 0.62) / 0.2));
     if (x >= -0.2 && x <= LEDGE + 0.15) {                                   // the path: trodden snow over gravel, bare at the foot
       const tr = cl(0.5 + 1.6 * (n2 - 0.5) + 0.35 * Math.cos((x - LEDGE / 2) * 2.2));
-      c = high > 0.02 ? mixC(track, mixC(snowB, snow, n), tr * high + 0.15) : mixC(track, grass, cl(Math.abs(x - LEDGE / 2) / 2 - 0.3 + n2 * 0.5));
+      c = high > 0.02 ? mixC(track, mixC(snowB, snow, n), 0.25 + 0.55 * tr * high) : mixC(track, grass, cl(Math.abs(x - LEDGE / 2) / 2 - 0.3 + n2 * 0.5));
     } else if (y < VY + 8 && dk > 0.5) {                                    // the valley floor: forest + meadows, cold shade
       c = mixC(forest, meadow, sm(cl((fbm2(x * 0.12, z * 0.12) - 0.4) * 4)));
       c = mixC(c, snow, flat * cl((y - VY - 3) / 4) * 0.5);
@@ -146,7 +146,7 @@ const rockCol = (p: THREE.Vector3, d: THREE.Vector3) => {
 const heatGradient = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\n vHp = position;");
   sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <emissivemap_fragment>",
-    "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.9, -1.5, vHp.y) * (0.55 + 0.45 * sin(vHp.x * 7.0 + sin(vHp.z * 9.0) * 2.0) * sin(vHp.z * 6.0 + vHp.y * 5.0));"); }; };
+    "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.2, -1.7, vHp.y) * (0.55 + 0.45 * sin(vHp.x * 7.0 + sin(vHp.z * 9.0) * 2.0) * sin(vHp.z * 6.0 + vHp.y * 5.0));"); }; };
 const PLANES = [{ n: new THREE.Vector3(0.18, 0.12, 1).normalize(), c: 0.12 }, { n: new THREE.Vector3(0.12, 1, -0.2).normalize(), c: 0.1 }, { n: new THREE.Vector3(0.3, -0.5, 0.8).normalize(), c: -0.55 }];
 const makeRock = () => {
   const g = new THREE.Group(); g.position.copy(RC);
@@ -197,7 +197,7 @@ const makeMats = () => {
   return {
     rock2: S2({ map: noiseTex(33, [118, 112, 106], 0.5) }), snow: S2({ color: "#eef2f6", roughness: 0.7 }),
     sea: new THREE.MeshStandardMaterial({ color: "#1e5a8a", roughness: 0.18, metalness: 0.15 }), seabed: S2({ map: soilTex() }),
-    wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }), log: S2({ map: bark, color: "#6a4a2e", emissive: C("#ff5a10"), emissiveIntensity: 0 }),
+    wood: S2({ map: woodTex(), color: "#a87448" }), dark: S2({ map: woodTex(), color: "#5a3a22" }), log: S2({ map: bark, color: "#4a3220", emissive: C("#c83a08"), emissiveIntensity: 0 }),
     red: S2({ color: "#a82418" }), sail: S2({ color: "#f0e6d0", side: THREE.DoubleSide }), bronze: S2({ color: "#b8862a", metalness: 0.6, roughness: 0.4 }),
     pine: S2({ color: "#2a4a30" }), pineS: S2({ color: "#e8eef4", roughness: 0.8 }), shoulder: S2({ color: "#f4f8fc", roughness: 0.75 }),
   };
@@ -262,10 +262,10 @@ const shots: Shot[] = [
   { at: T.bc, cam: SH(T.bc, T.sail, 3.4 + T.bc * 0.035, 3.6 + T.sail * 0.035, 3.0, 3.0, 9, 8, -32, -24, 0.5) },
   { at: T.sail, cam: SH(T.sail, T.navy, SEA, SEA, 1.8, 1.8, 10, 9, -16, -8, 1.0, 1.8) },
   { at: T.navy, cam: SH(T.navy, T.coast, SEA + 3, SEA + 2, 2.2, 2.0, 15, 13, -12, -6, 1.4, 1.8) },
-  { at: T.mtn, cam: SH(T.mtn, T.walk, 12, 18, Hz(12) - 2, Hz(18) - 1, 26, 28, -30, -22, 7, 6) },
+  { at: T.mtn, cam: (f) => { const k = E(f, T.mtn, T.walk), z = 4 + 6 * k; return { pos: [-3.5, Hz(z) + 5.5, z - 13], look: [4.5, Hz(z + 14) - 1, z + 14] }; } },
   { at: T.walk, cam: SH(T.walk, T.snow, 15, 18, Hz(15) + 1.4, Hz(18) + 1.4, 11, 10, -22, -14, 2.6, 2.4) },
   { at: T.snow, cam: SH(T.snow, T.slide, 18.0, 18.8, Hz(18) + 2.6, Hz(18.8) + 2.6, 11, 10, -22, -14, 1.0, 1.4) },
-  { at: T.slide, cam: SH(T.slide, T.boulders, 18.5, 18.5, Hz(18.5) - 1.5, Hz(18.5) - 2.5, 15, 15, -14, -8, 2.5, 2.4) },
+  { at: T.slide, cam: (f) => { const k = E(f, T.slide, T.boulders), z = 17 + k; return { pos: [-4.5, Hz(z) + 4.5, z - 9], look: [LEDGE + 2.5, Hz(z) - 5, z + 1.5] }; } },
   { at: T.top, cam: SH(T.top, T.rock, 47, 49, SY + 1.8, SY + 2.0, 12, 11, -22, -14, 1.0) },
   { at: T.rock, cam: SH(T.rock, T.smash, 52, 53, SY + 2.4, SY + 2.8, 10, 12, -12, -6, -0.4) },
   { at: T.smash, cam: SH(T.smash, T.push, RZ - 3.6, RZ - 3.6, SY + 1.6, SY + 1.6, 5.4, 4.8, -20, -12, 0.3, 1.2) },
@@ -285,7 +285,7 @@ const shots: Shot[] = [
 shots.sort((a, b) => a.at - b.at);
 export const HN_CUTS = () => [...new Set([0, T.open2, T.q, ...shots.map((s) => s.at).filter((a) => a > T.q)])];
 /** cold open: the whole trick in one wide shot (fire against the rock, men throwing vinegar, steam, glowing cracks, elephant behind), then closer */
-const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 3.4, RZ - 3.0, SY + 2.0, SY + 2.0, 12.5, 11.0, -30, -24, 0.9, 1.4)(f)
+const OPEN = (f: number): Cam => f < T.open2 ? SH(0, T.open2, RZ - 2.4, RZ - 2.1, SY + 2.0, SY + 2.0, 13, 11.5, -34, -28, 1.0, 1.6)(f)
   : SH(T.open2, T.q, RZ - 1.4, RZ - 1.2, SY + 2.0, SY + 2.1, 7.0, 6.2, -14, -8, 0.3, 1.2)(f);
 
 // the reel clock at the rock: normal, slow motion for the vinegar + the crack, then a time-lapse for "for days"
@@ -300,9 +300,9 @@ const _v = new THREE.Vector3();
 export class HannibalStage extends HRStage {
   M = makeMats(); H: ReturnType<typeof build>; sunOff: V3 = [-34, 40, -26]; rim: THREE.DirectionalLight;
   constructor() {
-    super({ skyTop: "#3a74c0", skyHor: "#dbe6f0", sun: [-34, 40, -26], shadow: 34, sunI: 2.8 });
+    super({ skyTop: "#2f66b4", skyHor: "#d0dcea", sun: [-34, 40, -26], shadow: 34, sunI: 2.3 });
     this.H = build(this.M, this.root);
-    this.hemi.color.set("#dfeaff"); this.hemi.groundColor.set("#6a6a70");
+    this.hemi.color.set("#cfdcf4"); this.hemi.groundColor.set("#5a5a66"); this.base.hemi = 0.85;
     this.rim = new THREE.DirectionalLight("#9fd0ff", 1.7); this.rim.position.set(30, 18, 14); this.scene.add(this.rim); this.scene.add(this.rim.target);
   }
   /** snow on the shoulders + breath fog for a figure */
@@ -342,8 +342,8 @@ export class HannibalStage extends HRStage {
     this.sun.target.position.set(...c0.look); this.sun.position.set(c0.look[0] + this.sunOff[0], c0.look[1] + this.sunOff[1], c0.look[2] + this.sunOff[2]);
     this.rim.target.position.set(...c0.look); this.rim.position.set(c0.look[0] + 30, c0.look[1] + 18, c0.look[2] + 14);
     const lapN = f >= T.hack + 6 && f < T.walkin - 4 ? 0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * cl((f - T.hack - 6) / (T.walkin - T.hack - 10))) : 0;
-    this.hemi.intensity = this.base.hemi * (1 - 0.6 * lapN); this.sun.intensity = this.base.sun * (1 - 0.85 * lapN); this.rim.intensity = 1.7 * (1 - 0.5 * lapN);
-    if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(C("#0a1430"), lapN); this.skyMat.uniforms.hor.value.lerp(C("#2a2a4a"), lapN); }
+    const ln = 0.55 * lapN; this.hemi.intensity = this.base.hemi * (1 - 0.4 * ln); this.sun.intensity = this.base.sun * (1 - 0.7 * ln); this.rim.intensity = 1.7 * (1 + 0.6 * ln);
+    if (lapN > 0) { this.skyMat.uniforms.top.value.lerp(C("#1a2a5a"), ln); this.skyMat.uniforms.hor.value.lerp(C("#8a7aa0"), ln); }
     const atSea = f >= T.sail && f < T.coast;
     H.sea.visible = atSea; H.terrain.visible = true;
     if (!atSea && (f < T.sail ? false : true)) this.snowfall(f, cam, f >= T.top || open ? 0.8 : 1);
@@ -394,7 +394,7 @@ export class HannibalStage extends HRStage {
     const crackK = open ? 0.12 + 0.88 * E(f, 8, T.q - 20) : E(f, T.pour + 12, T.cracks + 8);
     const pourOn = open || (f >= T.pour - 8 && f < T.cracks + 4);
     const RK = H.rock; RK.g.visible = atRock || f >= T.walkin;
-    RK.mat.emissiveIntensity = 1.6 * glowK * flick(rt, 1, 0.5); RK.cmat.emissiveIntensity = RK.mat.emissiveIntensity;
+    RK.mat.emissiveIntensity = 0.9 * glowK * flick(rt, 1, 0.5); RK.cmat.emissiveIntensity = RK.mat.emissiveIntensity;
     const hot = open ? 1 : 1 - E(f, T.cracks + 10, T.hack);
     RK.crackMat.color.copy(mixC(C("#1a0c06"), C("#ffb040"), hot * (crackK > 0 ? 1 : 0)));
     RK.cracks.forEach((c, i) => { const k = cl(crackK * 1.25 - (i % 2) * 0.12 - Math.floor(i / 2) * 0.1); c.visible = k > 0.01 && f < T.hack + 12; (c.geometry as THREE.BufferGeometry).setDrawRange(0, Math.floor((c.userData.full as number) * k / 6) * 6); });
@@ -405,9 +405,9 @@ export class HannibalStage extends HRStage {
       m.rotation.set(2.5 * k2, 0, -0.4 * k1 - 4 * k2); m.visible = broken && k2 < 0.99; });
     // logs + fire
     const nLogs = f < T.pile ? 0 : Math.min(H.logs.length, Math.floor((f - T.pile) / 2.2));
-    H.logs.forEach(({ l }, i) => { l.visible = open ? true : i < nLogs && f < T.cracks + 40; });
-    M.log.color.copy(mixC(C("#6a4a2e"), C("#2a1a12"), open ? 0.6 : E(f, T.fire, T.pour))); M.log.emissiveIntensity = 0.22 * burn * flick(rt, 4);
-    H.fl.intensity = 90 * burn * flick(rt, 2);
+    H.logs.forEach(({ l }, i) => { l.visible = open ? true : i < nLogs && f < T.cracks; });
+    M.log.color.copy(mixC(C("#4a3220"), C("#1e140e"), open ? 0.6 : E(f, T.fire, T.pour))); M.log.emissiveIntensity = 0.22 * burn * flick(rt, 4);
+    H.fl.intensity = 40 * burn * flick(rt, 2);
     if (atRock && burn > 0.01) {
       H.logs.forEach(({ foot, top }, i) => { if (i % 2) return; const at: V3 = [lerp(foot.x, top.x, 0.35), SY + 0.4, lerp(foot.z, top.z, 0.35)];
         this.glowP.column(rt, { at, t0: -300, k: 26, life: 16, rise: 2.6 + 0.8 * hash(i), spread: 0.9, size: [0.5, 0.1], col: ["#ff5a10", "#ff8a20", "#ffb040"][i % 3], op: 0.6 * burn, seed: i });
@@ -430,8 +430,8 @@ export class HannibalStage extends HRStage {
     }
     if (atRock) {
       // Hannibal's elephant waits behind the men
-      const elZ = open ? RZ - 6.6 : f < T.rock ? lerp(RZ - 14, RZ - 7.5, E(f, T.top, T.rock)) : f >= T.back && f < T.fire ? RZ - 11 : RZ - 8.5;
-      this.ele(f, "0", open ? 2.9 : 2.0, elZ, SY, f < T.rock && !open ? f * 0.16 : 0, { rider: true, moving: f < T.rock && !open, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2 + 0.2 * Math.sin(f * 0.05), flap: 0.5 + 0.5 * Math.sin(f * 0.2),
+      const elZ = open ? RZ - 5.7 : f < T.rock ? lerp(RZ - 14, RZ - 7.5, E(f, T.top, T.rock)) : f >= T.back && f < T.fire ? RZ - 11 : RZ - 8.5;
+      this.ele(f, "0", open ? 3.15 : 2.0, elZ, SY, f < T.rock && !open ? f * 0.16 : 0, { rider: true, moving: f < T.rock && !open, curl: f >= T.rock && f < T.smash ? 1 : f >= T.weighs && f < T.back ? -0.5 : 0.2 + 0.2 * Math.sin(f * 0.05), flap: 0.5 + 0.5 * Math.sin(f * 0.2),
         face: f >= T.not && f < T.trees ? "frown" : f >= T.rock && f < T.trees && !open ? "o" : "grin", riderPose: f >= T.not && f < T.trees ? "point" : "sit", armR: f >= T.not && f < T.trees ? -1.5 : undefined });
       if (!open) for (let i = 1; i < 3; i++) { const z = RZ - 8.5 - i * 5.0; this.ele(f, "" + i, 2.0, z, null, 0, { curl: 0.2 * Math.sin(f * 0.05 + i), flap: 0.5 + 0.5 * Math.sin(f * 0.15 + i), pitch: z < SUM0 ? -Math.atan(SY / (SUM0 - P0)) : 0 }); }
       const sw = (i: number, p: V3, pose: Pose, o: { held?: string; face?: FaceK; armR?: number; armL?: number; pitch?: number }, ry = 0) => this.person("w" + i, SOL(i), p, ry, pose, f * 0.5 + i, o, f);
@@ -459,7 +459,7 @@ export class HannibalStage extends HRStage {
           const fig = sw(i, [x, SY, z], g >= T.cracks + 6 && !open ? "cheer" : "stand", { held: g >= T.cracks + 6 && !open ? "none" : "bucket", face: g >= T.cracks + 6 && !open ? "grin" : "o", armR: pourOn ? -1.4 - 1.0 * throwK : undefined, pitch: -0.12 * throwK }, 0.12 * (i - 1.5));
           if (pourOn) { const P = fig.userData.parts as { hand: THREE.Group }; P.hand.getWorldPosition(_v); const a: V3 = [_v.x, _v.y + 0.05, _v.z], b: V3 = [lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y + 0.2 + 0.3 * Math.sin(i), faceZ(lerp(RC.x - 1.6, RC.x - 0.4, i / 3), RC.y) - 0.05];
             for (let j = 0; j < 70; j++) { const u = ((j / 70 + rt * 0.03 + i * 0.13) % 1), p: V3 = [lerp(a[0], b[0], u) + 0.04 * Math.sin(j * 1.7), lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), lerp(a[2], b[2], u)];
-              this.puffs.put(p, 0.11 + 0.05 * u, j % 3 ? "#7a1a34" : "#a8304a", 0.95 * cl(throwK * 2)); }
+              this.puffs.put(p, 0.06 + 0.04 * u, j % 3 ? "#b03050" : "#d86080", 0.85 * cl(throwK * 2)); }
             this.puffs.column(rt, { at: b, t0: -300, k: 10, life: 18, rise: 1.6, spread: 0.7, size: [0.2, 0.9], col: "#ffffff", op: 0.8 * cl(throwK * 2), seed: i * 13 }); } }
       } else {                                              // hack and lever the chunks over the edge, for days
         for (let i = 0; i < 4; i++) { const ph = (rt + i * 5) % 14 < 7, x = 0.0 + i * 0.85, z = faceZ(x, SY + 1.0) - 1.1 - (i % 2) * 0.3;
