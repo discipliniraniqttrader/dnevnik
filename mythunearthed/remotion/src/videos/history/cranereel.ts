@@ -13,17 +13,18 @@ export const CRW = words.words as Word[];
 export const CR_FRAMES = Math.ceil(words.duration * 30);
 const { S, SW } = clock(CRW);
 export const T = {
-  stone: S(2), temple: S(3), more: S(4), snap: SW(5, "snaps"), ramp: S(6), city: SW(7, "city"), build: S(8), wheel: SW(8, "wheel"),
+  q: S(4), stone: S(2), temple: S(3), more: S(4), snap: SW(5, "snaps"), ramp: S(6), city: SW(7, "city"), build: S(8), wheel: SW(8, "wheel"),
   inside: S(9), hamster: S(10), walk: S(11), rope: SW(11, "rope"), four: S(12), brake: S(13), stop: SW(14, "stop"), back: SW(14, "backwards"),
   nobody: S(15), years: S(16), cath: S(17), end: CR_FRAMES,
 };
+export const CR_CUTS = () => [T.temple, T.more, T.ramp, T.build, T.walk, T.brake, T.years, T.cath];
 export const REEL_KEYS = ["fifty", "rope", "five-ton", "temple", "more", "snaps", "ramp", "city", "wheel", "inside", "hamsters", "rises", "four", "brake", "backwards", "nobody", "thousand", "cathedral"];
 
 // ---------------- palette ----------------
 const C = {
   grass: "#8fcf62", plaza: "#f0dfb2", river: "#4fb0ea", trunk: "#8a5a32", leaf: ["#4fb54f", "#67c45a", "#3fa84a"],
   marble: "#fbf6ea", temple: "#f3e7cc", podium: "#e2d1ae", stone: "#a9b1bd", rope: "#ffc41a", wheel: "#d88a3a", frame: "#a8642c", axle: "#6e4422",
-  stay: "#7a5a3a", ramp: "#d9ac66", wall: "#f8eedb", roof: "#d8603a", cath: "#efe2c8", slate: "#5f7290", glass: "#bfe0ff", win: "#38598e", red: "#e8362a",
+  stay: "#7a5a3a", ramp: "#b07a44", wall: "#f8eedb", roof: "#d8603a", cath: "#efe2c8", slate: "#5f7290", glass: "#bfe0ff", win: "#38598e", red: "#e8362a",
 };
 const M = (c: string, r = 0.8, e = 0) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: r }); if (e) { m.emissive.set(c); m.emissiveIntensity = e; } return m; };
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
@@ -65,16 +66,16 @@ const orb = (a: number, b: number, o0: O, o1: O) => (f: number): Cam => {
   return { pos: [c[0] - d * Math.cos(el) * Math.cos(az), c[1] + d * Math.sin(el), c[2] + d * Math.cos(el) * Math.sin(az)], look: c, fov: L(o0.fov ?? 36, o1.fov ?? 36) };
 };
 const SHOTS: { at: number; cam: (f: number) => Cam; focus: V3 }[] = [
-  { at: 0, focus: [RX, 0, -4], cam: (f) => (f < T.stone ? orb(0, T.stone, { c: [RX, 1.2, -9], d: 31, el: 21, az: 50 }, { c: [RX, 1.1, -6], d: 28, el: 19, az: 48 })(f)
-    : orb(T.stone, T.stone + 40, { c: [RX, 1.1, -6], d: 28, el: 19, az: 48 }, { c: [RX, 0.8, 2.2], d: 12, el: 16, az: 40 })(f)) },
+  { at: 0, focus: [RX, 0, -4], cam: (f) => (f < T.stone ? orb(0, T.stone, { c: [RX, 0.8, -5], d: 28, el: 21, az: 72 }, { c: [RX, 0.8, -3.5], d: 26, el: 20, az: 68 })(f)
+    : orb(T.stone, T.stone + 40, { c: [RX, 0.8, -3.5], d: 26, el: 20, az: 68 }, { c: [RX, 0.8, 2.2], d: 12, el: 16, az: 40 })(f)) },
   { at: T.temple, focus: [1, 4, 8], cam: orb(T.temple, T.more, { c: [1.2, 5.6, 7], d: 31, el: 8, az: -8 }, { c: [1.2, 6.4, 7.5], d: 27, el: 11, az: 4 }) },
   { at: T.more, focus: [RX, 0, -8], cam: orb(T.more, T.ramp, { c: [RX, 0.9, -5], d: 27, el: 18, az: 50 }, { c: [RX, 0.7, 0.2], d: 19, el: 17, az: 46 }) },
-  { at: T.ramp, focus: [10, 0, -60], cam: (f) => { const k = E(f, T.ramp, T.build); return { pos: [lerp(-18, -26, k), lerp(150, 290, k), lerp(70, 95, k)], look: [lerp(6, 10, k), 0, lerp(-40, -112, k)], fov: lerp(40, 46, k) }; } },
+  { at: T.ramp, focus: [10, 0, -60], cam: (f) => { const k = E(f, T.ramp, T.build); return { pos: [lerp(-10, -16, k), lerp(24, 58, k), lerp(40, 66, k)], look: [lerp(4, 8, k), lerp(2, 0, k), lerp(-70, -110, k)], fov: lerp(44, 48, k) }; } },
   { at: T.build, focus: [RX, 4, 1], cam: orb(T.build, T.walk, { c: [-1.4, 5.6, 0.4], d: 33, el: 10, az: -22 }, { c: [-1.4, 5.4, 0.6], d: 31, el: 8, az: -6 }) },
   { at: T.walk, focus: [RX, 4, 2], cam: orb(T.walk, T.brake, { c: [-1.2, 5.2, 0.6], d: 32, el: 8, az: -6 }, { c: [-1.0, 6.0, 1.2], d: 33, el: 11, az: 12 }) },
   { at: T.brake, focus: [RX, 4, 1], cam: orb(T.brake, T.years, { c: [-1.6, 5.2, 1.0], d: 28, el: 7, az: -10 }, { c: [-1.6, 5.0, 1.0], d: 27, el: 7, az: 4 }) },
   { at: T.years, focus: [1, 4, 5], cam: orb(T.years, T.cath, { c: [-1.0, 5.8, 1.4], d: 33, el: 10, az: 8 }, { c: [0.2, 6.2, 3.6], d: 44, el: 16, az: 24 }) },
-  { at: T.cath, focus: [0, 10, 400], cam: orb(T.cath, T.end, { c: [0, 14, 388], d: 88, el: 10, az: -40 }, { c: [0, 14, 392], d: 70, el: 9, az: -24 }) },
+  { at: T.cath, focus: [0, 10, 400], cam: orb(T.cath, T.end, { c: [0, 14, 392], d: 80, el: 10, az: -36 }, { c: [0, 16.2, 400], d: 21, el: 14, az: -16 }) },
 ];
 
 export class CraneReelStage extends HRStage {
@@ -100,7 +101,7 @@ export class CraneReelStage extends HRStage {
     for (let i = 0; i < 46; i++) {
       const a = hash(i * 3.1) * Math.PI * 2, r = 50 + hash(i * 7.7) * 28, x = 2 + r * Math.cos(a), z = r * Math.sin(a);
       if (x > 8 && x < 52 && z < -10 && z > -150) continue;          // the city
-      if (Math.abs(x - RX) < 9 && z < 0) continue;                    // the ramp line
+      if (Math.abs(x - 1.8) < 22 && z < 5) continue;                   // the ramp and its side slopes
       if (x < -30 && z > -10 && z < 70) continue;                     // camera side
       tree(x, z, 0.9 + 0.4 * hash(i * 1.3), i);
     }
@@ -140,10 +141,14 @@ export class CraneReelStage extends HRStage {
     this.tug = add(mesh(cyl(0.07, 0.07, 1, 10), ropeM)); this.tugCut = add(mesh(cyl(0.07, 0.07, 1, 10), ropeM));
 
     // the ramp (a wedge from the temple top running out along -z) and the city
-    const wg = box(1, 1, 1).translate(0, 0.5, -0.5), wp = wg.getAttribute("position") as THREE.BufferAttribute;
-    for (let i = 0; i < wp.count; i++) if (wp.getY(i) > 0.5 && wp.getZ(i) < -0.5) wp.setY(i, 0);
-    wg.computeVertexNormals();
-    this.ramp = add(mesh(wg, M(C.ramp, 0.95), [1.8, 0, 4.6])); this.ramp.scale.set(7.4, 8, 1);
+    // earth ramp: 8 m high at the temple, sloping to the ground over the length (scale.z), with 1:1.6 side slopes
+    const H = 8, rtw = 3.7, bw = rtw + 1.6 * H, wv = [
+      [-bw, 0, 0], [-rtw, H, 0], [rtw, H, 0], [bw, 0, 0],             // temple end
+      [-rtw, 0, -1], [rtw, 0, -1],                                     // far tip
+    ], tri = [[0, 1, 4], [1, 2, 5], [1, 5, 4], [2, 3, 5], [0, 4, 5], [0, 5, 3], [0, 3, 2], [0, 2, 1]];
+    const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(tri.flatMap((t) => t.flatMap((i) => wv[i])), 3)); wg.computeVertexNormals();
+    const rampM = M(C.ramp, 1); rampM.flatShading = true; rampM.side = THREE.DoubleSide;
+    this.ramp = add(mesh(wg, rampM, [1.8, 0, 4.6]));
     const city = grp("city");
     for (let gx = 0; gx < 6; gx++) for (let gz = 0; gz < 12; gz++) {
       const i = gx * 12 + gz, w = 4 + 1.4 * hash(i), h = 2.6 + 1.6 * hash(i * 2.3), d = 5 + 3 * hash(i * 3.7), x = 14 + gx * 6.6 + (hash(i * 5.1) - 0.5), z = -18 - gz * 10 + (hash(i * 6.3) - 0.5) * 2;
@@ -188,12 +193,13 @@ export class CraneReelStage extends HRStage {
     const roofShape = new THREE.Shape(); roofShape.moveTo(-6.4, 0); roofShape.lineTo(0, 7); roofShape.lineTo(6.4, 0); roofShape.lineTo(-6.4, 0);
     const slope = (s: number, m: THREE.Material) => { const L = Math.hypot(6.4, 7), p = mesh(box(L, 0.25, 30.6), m, [s * 3.2, 13.3 + 3.5, 0]); p.rotation.z = s * -Math.atan2(7, 6.4); return p; };
     ca.add(slope(1, M(C.slate, 0.7)));
-    const glassM = new THREE.MeshStandardMaterial({ color: C.glass, transparent: true, opacity: 0.22, roughness: 0.2, depthWrite: false }); const gs = slope(-1, glassM); gs.castShadow = false; ca.add(gs);
+    // near slope cut away cleanly: only a light cut rim along the eaves
+    ca.add(mesh(box(0.5, 0.3, 30.6), M("#d8c8a8"), [-6.2, 13.45, 0]));
     for (const z of [-15.1, 15.1]) { const g = mesh(new THREE.ExtrudeGeometry(roofShape, { depth: 0.2, bevelEnabled: false }), M(C.cath), [0, 13.3, z - 0.1]); ca.add(g); }
     const edgeM = M(C.slate, 0.6); for (const z of [-15.2, 15.2]) { const e = mesh(cyl(0.12, 0.12, Math.hypot(6.4, 7), 8), edgeM, [-3.2, 16.8, z]); e.rotation.z = -Math.atan2(6.4, 7); ca.add(e); }
     const ridge = mesh(cyl(0.16, 0.16, 30.6, 8).rotateX(Math.PI / 2), edgeM, [0, 20.3, 0]); ca.add(ridge);
     for (const z of [-11, -6, 6, 11]) { for (const s of [-1, 1]) { const t = mesh(box(0.22, Math.hypot(6, 6.6), 0.22), M(C.frame), [s * 3, 16.6, z]); t.rotation.z = s * Math.atan2(6, 6.6); ca.add(t); } ca.add(mesh(box(12, 0.22, 0.22), M(C.frame), [0, 13.45, z])); }
-    const oldW = new THREE.Group(); oldW.position.set(0, 13.3 + 2.55, 0); ca.add(oldW); this.P.oldWheel = oldW;
+    const oldW = new THREE.Group(); oldW.position.set(0, 13.3 + 2.9, 0); oldW.scale.setScalar(1.13); ca.add(oldW); this.P.oldWheel = oldW;
     for (const s of [-1, 1]) oldW.add(mesh(new THREE.TorusGeometry(2.3, 0.1, 10, 60).rotateY(Math.PI / 2), wm, [s * 0.6, 0, 0]));
     for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; for (const s of [-1, 1]) { const sp = mesh(box(0.12, 2.2, 0.14), wm, [s * 0.6, 1.1 * Math.cos(a), 1.1 * Math.sin(a)]); sp.rotation.x = -a; oldW.add(sp); } }
     for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, sl = mesh(box(1.2, 0.06, 0.28), wm, [0, -2.26 * Math.cos(a), 2.26 * Math.sin(a)]); sl.rotation.x = a; oldW.add(sl); }
@@ -274,7 +280,7 @@ export class CraneReelStage extends HRStage {
     show("arrow", crane && f >= T.back - 6 && f < T.nobody); P.arrow.scale.setScalar(Math.max(1e-3, pop(f, T.back - 6, 10)));
 
     // the cathedral label
-    if (f >= T.cath + 20) this.labels.push({ t: "TREADWHEEL", col: C.wheel, p: [-0.6, 13.3 + 2.55 + 1.2, 399], a: E(f, T.cath + 20, T.cath + 28), off: [-60, -280] });
+    if (f >= T.cath + 20) this.labels.push({ t: "TREADWHEEL", col: C.wheel, p: [-0.7, 13.3 + 2.9 + 1.5, 399], a: E(f, T.cath + 20, T.cath + 28), off: [-60, -280] });
 
     // camera + a sun that follows the subject so shadows stay crisp
     const sh = SHOTS[SHOTS.reduce((k, s, i) => (f >= s.at ? i : k), 0)], fo = sh.focus;
