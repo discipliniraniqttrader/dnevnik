@@ -228,7 +228,7 @@ const build = (M: Mats, root: THREE.Group) => {
   const ranges = [ridgeRange(230, 75, 0.25, 1, VY + 10), ridgeRange(400, 130, 0.5, 2, VY), ridgeRange(640, 190, 0.72, 3, VY - 20)]; ranges.forEach((r) => add(r));
   // rocks along the path lip and the camera-side slope; pines below the snow line and in Italy; forest dots in the valley
   for (let i = 0; i < 70; i++) { const z = Z0 + 4 + i * 2.5 + 1.3 * Math.sin(i * 7.1), far = i % 3 !== 0, x = far ? LEDGE + 0.25 + 0.6 * hash(i) : -0.8 - 4 * hash(i + 9), r = 0.18 + 0.4 * hash(i + 3);
-    if (Math.abs(z - RZ) < 4) continue; const b = add(boulder(M, r, i)); b.position.set(x, terrainY(x, z) + r * 0.25, z); b.rotation.y = i; }
+    if (Math.abs(z - RZ) < (far ? 4 : 14)) continue; const b = add(boulder(M, r, i)); b.position.set(x, terrainY(x, z) + r * 0.25, z); b.rotation.y = i; }
   for (let i = 0; i < 8; i++) { const z = -30 + i * 4.3, x = LEDGE + 2 + 6 * hash(i + 40); const t = add(pineTree(M, 0.9 + 0.3 * hash(i), Hz(z) > 2)); t.position.set(x, terrainY(x, z) - 0.1, z); }
   for (let i = 0; i < 18; i++) { const z = 92 + i * 2.6, x = -1.5 - 6 * hash(i + 60) + (i % 2 ? 12 : 0); const t = add(pineTree(M, 1.1, false)); t.position.set(x, terrainY(x, z) - 0.1, z); }
   for (let i = 0; i < 90; i++) { const x = LEDGE + 24 + 50 * hash(i + 200), z = Z0 + (Z1 - Z0) * hash(i + 300); if (dropK(z) < 0.7) continue; const t = add(pineTree(M, 2.4, false)); t.position.set(x, terrainY(x, z) - 0.2, z); }
@@ -278,7 +278,7 @@ const shots: Shot[] = [
   { at: T.wine, cam: SH(T.wine, T.pour, RZ - 2.6, RZ - 2.4, SY + 1.9, SY + 1.9, 8, 7.4, -26, -20, 0.5, 1.2) },
   { at: T.pour, cam: SH(T.pour, T.cracks, RZ - 2.4, RZ - 2.0, SY + 1.9, SY + 2.0, 6.8, 6.0, -22, -14, 0.3, 1.0) },
   { at: T.cracks, cam: SH(T.cracks, T.cracks + 16, RZ - 0.6, RZ - 0.4, SY + 2.1, SY + 2.1, 7.2, 6.8, -8, -5, 0.2, 1.4) },
-  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [-3.5, SY + 6.5 - k, RZ - 10 - k], look: [LEDGE + 2, SY - 4 - 2 * k, RZ + 0.5] }; } },
+  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [-3.5, SY + 5.5 - k, RZ + 10 + k], look: [LEDGE + 2.5, SY - 7 - 2 * k, RZ - 0.5] }; } },
   { at: T.hack, cam: SH(T.hack, T.walkin, RZ - 3.5, RZ - 3.0, SY + 2.0, SY + 2.0, 12, 11, -34, -28, 0.8, 2.0) },
   { at: T.walkin, cam: SH(T.walkin, T.died, RZ - 1, RZ + 3, SY + 2.0, SY + 1.8, 16, 16, -20, -14, 1.0) },
   { at: T.matter, cam: SH(T.matter, T.end, 88, 90, Hz(88) + 1.8, Hz(90) + 2.4, 12, 15, -16, -22, 1.0) },
