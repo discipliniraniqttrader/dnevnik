@@ -124,7 +124,7 @@ const buildCliff = () => {
     for (let j = 0; j <= NY; j++) { const y = lerp(top, bot, j / NY), x = dk < 0.02 ? LEDGE + 0.6 : cliffX(y, z, top), n = fbm2(y * 0.4 + 3, z * 0.4), s = (((y + 2 * fbm2(z * 0.08, y * 0.05)) / 3.2) % 1 + 1) % 1;
       pos.push(x, y, z); let c = mixC(mid, lite, n + 0.15 * Math.sin(y * 3.1));
       if (s > 0.84) c = mixC(c, dark, 0.7); if (s < 0.05 && fbm2(z * 0.5, y * 0.3 + 7) > 0.45) c = mixC(c, snow, 0.85);
-      c = mixC(c, C("#b8c6d6"), cl((top - y - 25) / 60) * 0.5); col.push(c.r, c.g, c.b); } });
+      c = mixC(c, C("#b8c6d6"), cl((top - y - 40) / 60) * 0.35); col.push(c.r, c.g, c.b); } });
   for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < NY; j++) { const a = i * (NY + 1) + j, b = a + 1, c = a + NY + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); planarUV(g, 0.35);
   const t = noiseTex(39, [220, 216, 210], 0.5).clone(); t.needsUpdate = true;
@@ -168,7 +168,7 @@ const rockCol = (p: THREE.Vector3, d: THREE.Vector3) => {
 const heatGradient = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\n vHp = position;");
   sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vHp;\nvoid main() {").replace("#include <emissivemap_fragment>",
-    "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.2, -1.7, vHp.y) * (0.55 + 0.45 * sin(vHp.x * 7.0 + sin(vHp.z * 9.0) * 2.0) * sin(vHp.z * 6.0 + vHp.y * 5.0));"); }; };
+    "#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.2, -1.7, vHp.y) * (0.75 + 0.25 * sin(vHp.x * 2.3 + vHp.z * 1.7 + vHp.y * 1.1));"); }; };
 const rockTex = () => { const t = noiseTex(37, [200, 196, 190], 0.7).clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t; };
 /** planar UVs from position (box-ish projection: the dominant normal axis picks the plane) */
 const planarUV = (g: THREE.BufferGeometry, k = 0.9) => { if (!g.getAttribute("normal")) g.computeVertexNormals(); const p = g.getAttribute("position") as THREE.BufferAttribute, n = g.getAttribute("normal") as THREE.BufferAttribute, uv = new Float32Array(p.count * 2);
@@ -307,7 +307,7 @@ const shots: Shot[] = [
   { at: T.wine, cam: SH(T.wine, T.pour, RZ - 2.6, RZ - 2.4, SY + 1.9, SY + 1.9, 8, 7.4, -26, -20, 0.5, 1.2) },
   { at: T.pour, cam: SH(T.pour, T.cracks, RZ - 2.4, RZ - 2.0, SY + 1.9, SY + 2.0, 6.8, 6.0, -22, -14, 0.3, 1.0) },
   { at: T.cracks, cam: SH(T.cracks, T.cracks + 16, RZ - 0.6, RZ - 0.4, SY + 2.1, SY + 2.1, 7.2, 6.8, -8, -5, 0.2, 1.4) },
-  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [LEDGE + 17 + k, SY + 3.5 - k, RZ - 11 - k], look: [LEDGE - 1, SY - 1.5 - 2 * k, RZ + 0.5] }; } },
+  { at: T.cracks + 16, cam: (f) => { const k = E(f, T.cracks + 16, T.hack); return { pos: [LEDGE + 24 + k, SY + 3 - k, RZ - 17 - k], look: [LEDGE + 1.5, SY - 11 - 2 * k, RZ + 0.5] }; } },
   { at: T.hack, cam: SH(T.hack, T.walkin, RZ - 3.5, RZ - 3.0, SY + 2.0, SY + 2.0, 12, 11, -34, -28, 0.8, 2.0) },
   { at: T.walkin, cam: SH(T.walkin, T.died, RZ - 1, RZ + 3, SY + 2.0, SY + 1.8, 16, 16, -20, -14, 1.0) },
   { at: T.matter, cam: SH(T.matter, T.end, 88, 90, Hz(88) + 1.8, Hz(90) + 2.4, 12, 15, -16, -22, 1.0) },
