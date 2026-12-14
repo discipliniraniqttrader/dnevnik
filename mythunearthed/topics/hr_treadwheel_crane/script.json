@@ -1,10 +1,11 @@
 {
  "series": "History Reloaded",
  "channel": "History Reloaded",
- "format": "MACHINE: strange-fact open + question + 3 absurd fails + machine cutaway (fast/slow/fast, colored part labels) + twist, hard end",
+ "format": "SIEGE-MINE TEMPLATE v2: payoff visual in frame 1, conflict by 3s, duel (each fix answered by a new problem), every line a visible action, weird detail before end, end on destruction/twist frame, no recap tail",
  "location_caption": "Rome, 1st century AD",
  "title": "How Romans Lifted 5-Ton Stones With No Engines",
- "open": "These men are walking inside a giant wheel. And they're lifting a five-ton stone.",
- "narration": "These men are walking inside a giant wheel. And they're lifting a five-ton stone. How do you build a temple... with no engines? Pull the stone up with ropes? Fifty men, and it barely moves. Use a ramp? It would be longer than the whole city. Use a lever? It snaps. So the Romans built this. A rope runs from the stone, over a pulley, and wraps around the axle of a huge wooden wheel. Men climb inside the wheel and walk. Like hamsters. Each step turns the axle a little. A small push, many times, becomes a huge lift. A few men lift what fifty couldn't. Builders used the same machine for over a thousand years. Some cathedrals still have one in the roof.",
- "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)"
+ "open": "Fifty men. One rope. A five-ton stone that won't move.",
+ "narration": "Fifty men. One rope. A five-ton stone that won't move. And it has to go on top of a temple. More men? The rope snaps. A ramp? It would be longer than the whole city. So the Romans build a giant wheel. And put men inside it. Like hamsters. They walk, the rope winds, and the stone rises. Four men now lift what fifty couldn't. But there's no brake. If they stop walking, the stone pulls the wheel backwards. So nobody stops. Builders used this machine for over a thousand years. One is still hidden inside a cathedral roof today.",
+ "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)",
+ "narration_v1": "These men are walking inside a giant wheel. And they're lifting a five-ton stone. How do you build a temple... with no engines? Pull the stone up with ropes? Fifty men, and it barely moves. Use a ramp? It would be longer than the whole city. Use a lever? It snaps. So the Romans built this. A rope runs from the stone, over a pulley, and wraps around the axle of a huge wooden wheel. Men climb inside the wheel and walk. Like hamsters. Each step turns the axle a little. A small push, many times, becomes a huge lift. A few men lift what fifty couldn't. Builders used the same machine for over a thousand years. Some cathedrals still have one in the roof."
 }

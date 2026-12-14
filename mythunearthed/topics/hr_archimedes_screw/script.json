@@ -1,10 +1,11 @@
 {
  "series": "History Reloaded",
  "channel": "History Reloaded",
- "format": "MACHINE: strange-fact open + question + 3 absurd fails + machine cutaway (fast/slow/fast, colored part labels) + twist, hard end",
+ "format": "SIEGE-MINE TEMPLATE v2: payoff visual in frame 1, conflict by 3s, duel (each fix answered by a new problem), every line a visible action, weird detail before end, end on destruction/twist frame, no recap tail",
  "location_caption": "Ancient Greece",
  "title": "How to Move Water Uphill With No Pump",
  "open": "This machine moves water uphill. No pump. No electricity.",
- "narration": "This machine moves water uphill. No pump. No electricity. How do you get water from a river up to your field? Carry buckets? Thousands of trips. A bucket on a swinging pole? Your back gives up by noon. Dig a channel? Water doesn't flow uphill. So you take a long wooden screw, inside a tube. Tilt it into the river, and turn the handle. Each turn scoops a little water into the bottom of the spiral, and the spiral carries it up. Turn after turn, it pours out at the top. It's named after Archimedes, over two thousand years ago. And giant ones still pump water in the Netherlands today.",
- "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)"
+ "narration": "This machine moves water uphill. No pump. No electricity. Your field is up here. The river is down there. And it hasn't rained in months. Carry buckets? A hundred trips, and the field is still dry. A bucket on a pole? Your back gives out. Dig a channel? Water won't flow uphill. So you wrap a spiral inside a tube, dip the end in the river, and turn the handle. Every turn scoops a little water, and lifts it one step higher. The water climbs, and pours out on top. It's named after Archimedes. And giant ones still keep parts of the Netherlands dry today.",
+ "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)",
+ "narration_v1": "This machine moves water uphill. No pump. No electricity. How do you get water from a river up to your field? Carry buckets? Thousands of trips. A bucket on a swinging pole? Your back gives up by noon. Dig a channel? Water doesn't flow uphill. So you take a long wooden screw, inside a tube. Tilt it into the river, and turn the handle. Each turn scoops a little water into the bottom of the spiral, and the spiral carries it up. Turn after turn, it pours out at the top. It's named after Archimedes, over two thousand years ago. And giant ones still pump water in the Netherlands today."
 }

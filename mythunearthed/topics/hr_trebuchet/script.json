@@ -1,10 +1,11 @@
 {
  "series": "History Reloaded",
  "channel": "History Reloaded",
- "format": "MACHINE: strange-fact open + question + 3 absurd fails + machine cutaway (fast/slow/fast, colored part labels) + twist, hard end",
+ "format": "SIEGE-MINE TEMPLATE v2: payoff visual in frame 1, conflict by 3s, duel (each fix answered by a new problem), every line a visible action, weird detail before end, end on destruction/twist frame, no recap tail",
  "location_caption": "Europe, 13th century",
  "title": "The Machine That Threw Dead Animals Over Castle Walls",
- "open": "This machine could throw a dead animal over a castle wall.",
- "narration": "This machine could throw a dead animal over a castle wall. How do you break a castle... from far away? Throw rocks by hand? They bounce off. Build a giant slingshot? The rope snaps. Pull a lever with forty men? They're exhausted after three shots. So you build this. A long wooden arm on a pivot. On the short end, a box filled with tons of rocks and dirt. On the long end, a sling. Let go of the weight. It drops. The long arm whips up, the sling swings open, and a hundred-kilo stone flies three hundred meters. Again, and again, all day long. And armies didn't only throw stones. They threw fire, and rotting animals, over the walls. On purpose.",
- "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)"
+ "open": "This machine threw dead animals over castle walls.",
+ "narration": "This machine threw dead animals over castle walls. The castle won't surrender. Climb the walls? Too high. Throw rocks? Your arm gets ten meters. Forty men on a lever? They're exhausted after three shots. So you hang a box of rocks and dirt, tons of it, on one end of a giant arm. Drop it. The long end whips up, the sling opens, and a hundred-kilo stone flies three hundred meters. The defenders patch the hole. You throw again. And again. All day. Sometimes not stones, but rotting animals. On purpose. Until the wall cracks, and comes down.",
+ "voice": "WikiBrad - Fast & Informative (Eleven v4, stability 35, similarity 75)",
+ "narration_v1": "This machine could throw a dead animal over a castle wall. How do you break a castle... from far away? Throw rocks by hand? They bounce off. Build a giant slingshot? The rope snaps. Pull a lever with forty men? They're exhausted after three shots. So you build this. A long wooden arm on a pivot. On the short end, a box filled with tons of rocks and dirt. On the long end, a sling. Let go of the weight. It drops. The long arm whips up, the sling swings open, and a hundred-kilo stone flies three hundred meters. Again, and again, all day long. And armies didn't only throw stones. They threw fire, and rotting animals, over the walls. On purpose."
 }
