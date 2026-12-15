@@ -16,9 +16,10 @@ export const T = {
   pins: s(10), stuck: s(11), pinlock: s(12), cantopen: s(13), key: s(14), pushlift: s(15), pegs: s(16), stick: s(17), heights: s(18), rightkey: s(19),
   wrong: s(20), nothing: s(21), more: s(22), five: s(23), seven: s(24), thousands: s(25), name: s(26), old: s(27), today: s(28), end: EL_FRAMES,
 };
-export const EL_CUTS = () => [T.today];
+export const EL_CUTS = () => [T.rock, T.cantin, T.bar, T.today];
 export const EL_KEYS = ["thieves", "close", "push", "rock", "either", "bar", "won't", "reach", "box", "hole", "pins", "stuck", "pin", "lock", "key",
   "pegs", "lift", "stick", "different", "heights", "right", "wrong", "nothing", "more", "five", "seven", "thousands", "egyptian", "four", "thousand", "front", "door"];
+export const EL_FAILS = () => [T.push + 16, T.cantin + 22, T.reach + 42, T.through + 46, T.cantopen + 20, T.stick + 64, T.nothing + 2];
 export const elTags = () => [
   { a: T.thousands + 4, b: T.name - 2, text: "1000s OF KEYS", col: "#ffd21e" },
   { a: T.old + 2, b: T.today - 2, text: "4,000 YEARS OLD", col: "#ffd21e" },
@@ -44,7 +45,7 @@ export class LockBuildStage extends BuildStage {
   rock!: THREE.Mesh; mod!: THREE.Group; mkey!: THREE.Group; mpins: THREE.Group[] = [];
   constructor() {
     super({ plaza: [[0, 0, 30], [0, MODZ, 14]], avoid: (x, z) => Math.abs(z - MODZ) < 16 && Math.abs(x) < 18 });
-    const R = this.root, mud = M(C.mud, 0.95), mud2 = M("#cfa46c", 0.95), wood = M(C.wood, 0.7), dwood = M("#8a5428", 0.75), ivory = M(C.ivory, 0.5, 0.08);
+    const R = this.root, mud = M("#f1e4c6", 0.95), mud2 = M("#e6d4ae", 0.95), wood = M("#c27a3a", 0.7), dwood = M("#7a4520", 0.75), ivory = M(C.ivory, 0.5, 0.08);
     // the house: the door wall (x 0..0.35) with the opening, two short side walls, a floor
     const H = this.grp("house");
     H.add(mesh(box(0.35, 3.4, 3), mud, [0.175, 1.7, HZ - 1.5])); H.add(mesh(box(0.35, 3.4, 3), mud, [0.175, 1.7, HZ + DW + 1.5]));
@@ -62,16 +63,16 @@ export class LockBuildStage extends BuildStage {
     this.door.add(mesh(box(0.16, 0.2, 0.18), M("#2a1a0e"), [-0.07, 1.62, 1.78], false));
     for (const z of [0.25, 1.92]) this.door.add(mesh(box(0.12, 0.34, 0.12), dwood, [-0.2, BY, z]));         // bar guides on the door
     // the bar: a U-channel open toward the camera so the key inside shows; holes on top for the pins
-    this.bar = this.grp("bar"); const bm = M("#b8783e", 0.7);
+    this.bar = this.grp("bar"); const bm = M("#f0b860", 0.6);
     this.bar.add(mesh(box(0.22, 0.05, BARL), bm, [0, 0.09, BARL / 2])); this.bar.add(mesh(box(0.22, 0.05, BARL), bm, [0, -0.09, BARL / 2]));
     this.bar.add(mesh(box(0.04, 0.22, BARL), bm, [0.1, 0, BARL / 2]));
     PINZ.forEach((z) => this.bar.add(mesh(cyl(0.05, 0.05, 0.052, 12), M("#3a2210"), [0, 0.09, z - BAR0], false)));
     // the lock box, cut open toward the camera
-    this.boxG = this.grp("box"); const bxm = M("#a86a34", 0.75);
+    this.boxG = this.grp("box"); const bxm = M("#3f7fd0", 0.7);
     this.boxG.add(mesh(box(0.5, 0.06, 1.3), bxm, [BX, 2.02, 0])); this.boxG.add(mesh(box(0.06, 0.57, 1.3), bxm, [BX + 0.22, 1.705, 0]));
     for (const z of [-0.66, 0.66]) this.boxG.add(mesh(box(0.5, 0.57, 0.06), bxm, [BX, 1.705, z]));
     // pins (ivory), key (gold), wrong key (grey), the thief's arm and stick, the rock
-    PINZ.forEach(() => { const p = mesh(cyl(0.045, 0.045, 1, 14), ivory); this.pins.push(p); R.add(p); });
+    PINZ.forEach(() => { const p = mesh(cyl(0.045, 0.045, 1, 14), ivory.clone()); this.pins.push(p); R.add(p); });
     const mkKey = (col: string) => { const g = new THREE.Group(), m = M(col, 0.4, 0.15); g.add(mesh(box(0.06, 0.05, 1.5), m, [0, 0, 0.75])); g.add(mesh(box(0.08, 0.3, 0.3), m, [0, 0, -0.15]));
       PINZ.forEach((z, i) => { const pg = mesh(cyl(0.03, 0.03, 0.06, 10), m, [0, 0.055, z - KEYZ]); pg.userData.i = i; g.add(pg); }); R.add(g); return g; };
     this.key = mkKey(C.gold); this.wkey = mkKey("#9aa0a8");
@@ -94,12 +95,12 @@ export class LockBuildStage extends BuildStage {
     const lock = LOCKED, open = SHIFT;
     // ---- tracks ----
     const doorA = track(f, -1.25, [
-      [T.close + 4, 18, 0], [T.push + 10, 14, -1.1], [T.rock - 8, 14, 0], ...jig(T.rock + 40, -0.06, 0), ...jig(T.wontopen + 8, -0.03, 0),
-      [T.reach + 44, 14, -0.6], [T.boxhide - 18, 12, 0], [T.through + 44, 12, -0.6], [T.pins - 18, 12, 0], [T.pegs + 34, 14, -1.0], [T.stick - 22, 12, 0],
-      [T.stick + 62, 12, -0.5], [T.heights - 16, 10, 0], [T.rightkey + 40, 12, -0.8], [T.wrong - 16, 10, 0]]);
+      [T.close + 4, 16, 0], [T.push + 6, 12, -1.1], [T.rock + 2, 12, 0], ...jig(T.cantin + 8, -0.06, 0), ...jig(T.wontopen + 8, -0.03, 0),
+      [T.reach + 40, 12, -0.6], [T.boxhide - 14, 10, 0], [T.through + 44, 12, -0.6], [T.pins - 18, 12, 0], ...jig(T.cantopen + 8, 0.03, 0),
+      [T.pegs + 34, 14, -1.0], [T.stick - 22, 12, 0], [T.stick + 62, 12, -0.5], [T.heights - 16, 10, 0], [T.rightkey + 40, 12, -0.8], [T.wrong - 16, 10, 0]]);
     const barOff = track(f, lock, [
       [T.reach + 26, 14, open], [T.boxhide - 4, 8, lock], [T.through + 26, 12, open], [T.pins - 6, 8, lock], ...jig(T.stuck + 8, lock - 0.05, lock),
-      ...jig(T.cantopen + 10, lock - 0.05, lock), [T.pegs + 16, 14, open], [T.stick - 8, 6, lock], [T.stick + 46, 12, open], [T.heights - 4, 6, lock],
+      ...jig(T.cantopen + 8, lock - 0.05, lock), [T.pegs + 16, 14, open], [T.stick - 8, 6, lock], [T.stick + 46, 12, open], [T.heights - 4, 6, lock],
       [T.rightkey + 26, 10, open], [T.wrong - 4, 6, lock], ...jig(T.nothing + 4, lock - 0.05, lock)]);
     const keyIn = track(f, 0, [[T.pushlift + 2, 14, 1], [T.stick - 14, 8, 0], [T.rightkey + 2, 12, 1], [T.wrong - 10, 8, 0]]);
     const keyUp = track(f, 0, [[T.pushlift + 20, 8, 1], [T.stick - 14, 6, 0], [T.rightkey + 16, 6, 1], [T.wrong - 10, 6, 0]]);
@@ -115,10 +116,10 @@ export class LockBuildStage extends BuildStage {
     { const p = toWorld(barStart - HZ, BY, BX); this.P.bar.position.set(...p); this.P.bar.rotation.y = doorA; }
     const bxk = this.part("box", f, T.boxhide + 4); { const p = toWorld(0 - HZ, 0, 0); this.P.box.position.set(p[0], 0, p[2]); this.P.box.rotation.y = doorA; }
     void bxk;
-    if (f >= T.bar + 12 && f < T.wontopen + 30) this.labels.push({ t: "BAR", col: "#b8783e", p: toWorld(0.4 - HZ, BY, BX), a: win(f, T.bar + 12, T.wontopen + 30), off: [-150, -200] });
+    if (f >= T.bar + 12 && f < T.wontopen + 30) this.labels.push({ t: "BAR", col: "#d8902a", p: toWorld(0.4 - HZ, BY, BX), a: win(f, T.bar + 12, T.wontopen + 30), off: [-150, -200] });
 
     // ---- the rock (3-4) ----
-    const rk = f >= T.rock ? E(f, T.rock + 4, T.rock + 30) : 0, gone = out(f, T.bar - 10, 10);
+    const rk = f >= T.rock ? E(f, T.rock + 14, T.rock + 40) : 0, gone = out(f, T.bar - 10, 10);
     this.rock.visible = rk > 0 && gone > 0.01; this.rock.position.set(lerp(-3.2, -0.95, rk), 0.62, lerp(1.6, -0.1, rk)); this.rock.rotation.set(rk * 6, 0, rk * 2); this.rock.scale.setScalar(Math.max(1e-3, gone));
 
     // ---- pins: drop in (10), more (22-24), different lengths from (18) ----
@@ -139,9 +140,9 @@ export class LockBuildStage extends BuildStage {
       (p.material as THREE.MeshStandardMaterial).color.set(bad > 0.5 && ERR[i] < 0 ? C.red : C.ivory);
     });
     if (f >= T.stuck + 6 && f < T.pinlock) this.labels.push({ t: "STUCK", col: C.red, p: toWorld(0.4 - HZ, BY, BX), a: win(f, T.stuck + 6, T.pinlock), off: [150, 170] });
-    if (f >= T.pinlock && f < T.cantopen) this.labels.push({ t: "PIN LOCK", col: "#a86a34", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.pinlock, T.cantopen), off: [-60, -260] });
-    if (f >= T.five + 6 && f < T.seven) this.labels.push({ t: "5 PINS", col: "#a86a34", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.five + 6, T.seven), off: [-160, -220] });
-    if (f >= T.seven + 6 && f < T.thousands) this.labels.push({ t: "7 PINS", col: "#a86a34", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.seven + 6, T.thousands), off: [-160, -220] });
+    if (f >= T.pinlock && f < T.cantopen) this.labels.push({ t: "PIN LOCK", col: "#3f7fd0", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.pinlock, T.cantopen), off: [-60, -260] });
+    if (f >= T.five + 6 && f < T.seven) this.labels.push({ t: "5 PINS", col: "#3f7fd0", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.five + 6, T.seven), off: [-160, -220] });
+    if (f >= T.seven + 6 && f < T.thousands) this.labels.push({ t: "7 PINS", col: "#3f7fd0", p: toWorld(1 - HZ, 2.05, BX), a: win(f, T.seven + 6, T.thousands), off: [-160, -220] });
 
     // ---- keys and the stick: slide in from the left along the bar's channel, lift, then pull the bar along ----
     const place = (g: THREE.Object3D, inK: number, up: number, slide: number) => {
@@ -159,11 +160,9 @@ export class LockBuildStage extends BuildStage {
       place(this.wkey, wIn, wUp, 0); this.wkey.scale.setScalar(Math.max(1e-3, pop(f, T.wrong, 10)));
       this.wkey.children.forEach((c) => { const i = c.userData.i; if (i !== undefined) c.visible = i < nPins; });
     }
-    if (f >= T.nothing && f < T.more) this.labels.push({ t: "X", col: C.red, p: toWorld(0.6 - HZ, BY + 0.9, BX), a: win(f, T.nothing, T.more), off: [170, -200] });
     const stVis = f >= T.stick + 8 && f < T.heights - 2; this.stick.visible = stVis;
     if (stVis) {
       place(this.stick, stIn, stUp, (barOff - lock) * stIn); this.stick.scale.setScalar(Math.max(1e-3, pop(f, T.stick + 8, 10)));
-      if (f >= T.stick + 50 && f < T.heights) this.labels.push({ t: "!", col: C.red, p: toWorld(1 - HZ, BY + 0.9, BX), a: win(f, T.stick + 50, T.heights), off: [170, -200] });
     }
 
     // ---- the thief's arm through the hole by the latch (7, 9, 11) ----
@@ -176,16 +175,27 @@ export class LockBuildStage extends BuildStage {
     }
 
     // ---- people: the thief outside, the owner inside ----
-    const thief = MAN(5, { tunic: "#3a3a44", hat: "headband", hatCol: "#1a1a1a" }), owner = MAN(1, { tunic: C.blue });
-    if (f < T.heights) {
-      const pushing = (f >= T.push && f < T.rock + 60) || (f >= T.wontopen && f < T.reach);
+    const thief = MAN(5, { tunic: "#8a4fc0", hat: "headband", hatCol: "#1a1a1a" }), owner = MAN(1, { tunic: C.blue });
+    if (f < T.heights && !(f >= T.cantin - 8 && f < T.bar)) {
+      const pushing = (f >= T.push && f < T.rock) || (f >= T.wontopen && f < T.reach);
       this.act("thief", thief, [1.35, 0, 0.1], -Math.PI / 2, "stand", f * 0.3, pushing ? { armR: -1.5, armL: -1.5, pitch: 0.12 } : {});
     }
-    if (f >= T.cantin - 6 && f < T.bar) this.act("owner", owner, [1.4, 0, 1.6], -Math.PI / 2, "shock", f).scale.setScalar(pop(f, T.cantin - 6, 8));
-    if (f >= T.cantopen - 4 && f < T.today) this.act("owner", owner, [-1.1, 0, -1.6], 0.5, f < T.key ? "shock" : "stand", f, f >= T.key && f < T.thousands ? { armR: -1.2 } : {}).scale.setScalar(pop(f, T.cantopen - 4, 8));
+    if (f >= T.cantin - 6 && f < T.bar) this.act("owner", owner, [1.05, 0, 0.2], -Math.PI / 2, "stand", f, { armR: -1.5, armL: -1.5, pitch: 0.14 }).scale.setScalar(pop(f, T.cantin - 6, 8));
+    if (f >= T.cantopen - 4 && f < T.today) this.act("owner", owner, [-1.7, 0, 2.1], 2.2, f < T.key ? "shock" : "stand", f, f >= T.key && f < T.thousands ? { armR: -1.2 } : {}).scale.setScalar(pop(f, T.cantopen - 4, 8));
+
+    // ---- the failed attempts: a red X on each (the mix adds a fail sting at EL_FAILS) ----
+    const X = (t: number, p: V3, off: [number, number], len = 36) => { if (f >= t && f < t + len) this.labels.push({ t: "@x", col: C.red, p, a: pop(f, t, 8) * out(f, t + len - 8, 8), off }); };
+    const latch = toWorld(1.6 - HZ + HZ + 0.6, 1.4, -0.3);
+    X(T.push + 16, latch, [-170, -160]);
+    X(T.cantin + 22, [0.9, 1.6, 0.3], [170, -170]);
+    X(T.reach + 42, toWorld(0.75 + barOff - HZ, BY, BX), [-160, -170]);
+    X(T.through + 46, toWorld(0.75 + barOff - HZ, BY, BX), [-160, -170]);
+    X(T.cantopen + 20, toWorld(1 - HZ, BY, BX), [-170, 160]);
+    X(T.stick + 64, toWorld(0.3 - HZ, BY, BX), [-170, -170]);
+    X(T.nothing + 2, toWorld(0.6 - HZ, BY + 0.5, BX), [-170, -200], 30);
 
     // ---- the name, then today ----
-    if (f >= T.name && f < T.old) this.labels.push({ t: "EGYPTIAN PIN LOCK", col: "#a86a34", p: toWorld(0.2 - HZ, 2.05, BX), a: win(f, T.name, T.old), off: [-20, -300] });
+    if (f >= T.name && f < T.old) this.labels.push({ t: "EGYPTIAN PIN LOCK", col: "#3f7fd0", p: toWorld(0.2 - HZ, 2.05, BX), a: win(f, T.name, T.old), off: [-20, -300] });
     const mk = f >= T.today; this.show("mod", true);
     const mi = E(f, T.today + 16, T.today + 46), tip = lerp(-0.5, 0.3, mi) + 0.5;
     this.mkey.position.set(-0.16, 0.86, tip - 0.5);
@@ -193,9 +203,11 @@ export class LockBuildStage extends BuildStage {
     if (mk && f >= T.today + 8) this.labels.push({ t: "YOUR FRONT DOOR", col: C.iron, p: [-0.1, 1.15, MODZ + 0.5], a: E(f, T.today + 8, T.today + 16), off: [0, -330] });
 
     const K: [number, O, boolean?][] = [
-      [0, { c: [0.6, 1.5, 0], d: 15, el: 16, az: -32 }],
-      [T.close + 2, { c: [0.2, 1.4, 0], d: 10, el: 10, az: -24 }],
-      [T.rock + 4, { c: [-0.4, 1.1, 0], d: 10, el: 16, az: -30 }],
+      [0, { c: [0.8, 1.5, 0.2], d: 11, el: 12, az: 145 }],
+      [T.push - 4, { c: [0.6, 1.4, 0.2], d: 9, el: 10, az: 150 }],
+      [T.rock, { c: [-0.8, 1.2, 0.2], d: 9, el: 18, az: -34 }, true],
+      [T.cantin, { c: [0.6, 1.4, 0.3], d: 8.5, el: 10, az: 150 }, true],
+      [T.bar, { c: [-0.3, 1.4, 0.3], d: 7.5, el: 10, az: -26 }, true],
       [T.bar + 2, { c: [-0.3, 1.35, 0.3], d: 6, el: 8, az: -22 }],
       [T.boxhide + 2, { c: [-0.3, 1.45, 0.2], d: 5, el: 8, az: -20 }],
       [T.pins + 4, { c: [-0.3, 1.55, 0.1], d: 3.8, el: 10, az: -18 }],
@@ -210,6 +222,7 @@ export class LockBuildStage extends BuildStage {
       [T.today, { c: [-0.2, 1.0, MODZ + 0.5], d: 2.6, el: 8, az: -22 }, true],
       [T.end, { c: [-0.2, 1.05, MODZ + 0.5], d: 2.2, el: 8, az: -16 }],
     ];
-    return this.end(keyCam(K, f));
+    const cam = keyCam(K, f); this.sunOff = cam.az > 90 ? [30, 60, 26] : [-30, 60, -22];
+    return this.end(cam);
   }
 }

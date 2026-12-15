@@ -47,6 +47,7 @@ export const keyCam = (K0: [number, O, boolean?][], f: number): O => {
 export type WorldO = { plaza?: [number, number, number][]; river?: { x: number; w: number }; avoid?: (x: number, z: number) => boolean; trees?: number; treeR?: [number, number]; center?: [number, number] };
 export class BuildStage extends HRStage {
   P: Record<string, THREE.Object3D> = {};
+  sunOff: V3 = [-30, 60, -22];                                 // the sun, relative to the camera's focus
   ropes: THREE.Mesh[] = []; nRope = 0; ropeM = M(C.rope, 0.6, 0.12);
   constructor(w: WorldO = {}) {
     super({ skyTop: "#3f8fe2", skyHor: "#c4e3ff", sun: [-30, 60, -20], shadow: 70, sunI: 2.4 });
@@ -83,7 +84,7 @@ export class BuildStage extends HRStage {
   ropePath(pts: V3[], r = 1) { for (let i = 0; i < pts.length - 1; i++) this.rope(pts[i], pts[i + 1], r); }
   begin() { this.reset(); this.nRope = 0; this.ropes.forEach((r) => (r.visible = false)); }
   end(o: O): Cam {
-    const fo = o.c; this.sun.position.set(fo[0] - 30, fo[1] + 60, fo[2] - 22); this.sun.target.position.set(...fo); this.sun.target.updateMatrixWorld();
+    const fo = o.c, so = this.sunOff; this.sun.position.set(fo[0] + so[0], fo[1] + so[1], fo[2] + so[2]); this.sun.target.position.set(...fo); this.sun.target.updateMatrixWorld();
     this.finish(); return camOf(o);
   }
 }
