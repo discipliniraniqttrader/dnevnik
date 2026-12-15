@@ -94,7 +94,7 @@ const camOf = (o: O): Cam => { const el = (o.el * Math.PI) / 180, az = (o.az * M
   return { pos: [o.c[0] - o.d * Math.cos(el) * Math.cos(az), o.c[1] + o.d * Math.sin(el), o.c[2] + o.d * Math.cos(el) * Math.sin(az)], look: o.c, fov: o.fov ?? 36 }; };
 const mixO = (a: O, b: O, k: number): O => ({ c: L3(a.c, b.c, k), d: lerp(a.d, b.d, k), el: lerp(a.el, b.el, k), az: lerp(a.az, b.az, k), fov: lerp(a.fov ?? 36, b.fov ?? 36, k) });
 const KEYS = (): [number, O][] => ([
-  [0, { c: [RX, 2.3, -1], d: 26, el: -1, az: -86, fov: 28 }],
+  [0, { c: [RX, 1.3, -3.6], d: 28, el: 13, az: -80 }],
   [T.push - 6, { c: [RX, 1.1, -4.5], d: 25, el: 14, az: -76 }],
   [T.push + 24, { c: [RX, 1.2, -10.5], d: 21, el: 16, az: -48 }],
   [T.logs + 12, { c: [RX, 0.8, -7.6], d: 12, el: 14, az: -34 }],
