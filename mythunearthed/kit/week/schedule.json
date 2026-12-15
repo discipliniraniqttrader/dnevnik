@@ -278,5 +278,41 @@
   "description": "You need to keep thieves out. A rock behind the door? A wooden bar? They reach in and slide it. So you drop wooden pins into the bar, carve a key with pegs, and make every pin a different height. This is the Egyptian pin lock, and your front door works the exact same way.\n#history #egypt #lock #shorts",
   "pinned_comment": "Would you have picked this lock?",
   "ready": true
+ },
+ {
+  "slot": "2026-12-16 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_treadwheel_crane.mp4",
+  "parts": [
+   "hr_treadwheel_crane.mp4.part00",
+   "hr_treadwheel_crane.mp4.part01",
+   "hr_treadwheel_crane.mp4.part02",
+   "hr_treadwheel_crane.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_treadwheel_crane.jpg",
+  "title": "How 4 Romans Lifted What 50 Men Couldn't Move #shorts",
+  "description": "A three-ton block has to go on top of a temple. Fifty men push it. Logs, a rope over the wall, a wooden frame, pulleys, a winch... and then someone puts the men inside a giant wheel, like hamsters. This is the Roman treadwheel crane, and one is still hidden inside a cathedral roof today.\n#history #rome #engineering #shorts",
+  "pinned_comment": "Would you have walked inside that wheel?",
+  "ready": true
+ },
+ {
+  "slot": "2026-12-16 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_archimedes_screw.mp4",
+  "parts": [
+   "hr_archimedes_screw.mp4.part00",
+   "hr_archimedes_screw.mp4.part01",
+   "hr_archimedes_screw.mp4.part02",
+   "hr_archimedes_screw.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_archimedes_screw.jpg",
+  "title": "How to Make Water Climb a Hill Without a Pump #shorts",
+  "description": "Your field is up on a hill and the river is down below. Carry it by hand? A bucket on a pole? A wheel of buckets? A pipe? Then you wrap a tube around a pole, tilt it into the river and turn it. This is the Archimedes screw, and giant ones still keep the Netherlands dry today.\n#history #engineering #archimedes #shorts",
+  "pinned_comment": "Which attempt would you have tried first?",
+  "ready": true
  }
 ]
