@@ -242,5 +242,41 @@
   "description": "The enemy searches every messenger. A letter? They read it. A code? A shoe? A dead hare? Then one exiled king hid a warning under the wax of a blank tablet. And Histiaeus shaved a slave's head, tattooed the message on his scalp, and waited for the hair to grow back. (Herodotus, Histories 5.35 and 7.239)\n#history #ancientgreece #shorts",
   "pinned_comment": "Which method would you have used?",
   "ready": true
+ },
+ {
+  "slot": "2026-12-15 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_trebuchet.mp4",
+  "parts": [
+   "hr_trebuchet.mp4.part00",
+   "hr_trebuchet.mp4.part01",
+   "hr_trebuchet.mp4.part02",
+   "hr_trebuchet.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_trebuchet.jpg",
+  "title": "How to Throw a Cow Over a Castle Wall #shorts",
+  "description": "You need to knock down a castle wall. Rocks by hand bounce off. A rope sling, a pole on a pivot, forty exhausted men... then a box full of rocks, a leather sling, a hinge and a winch. Step by step it becomes the trebuchet, and sometimes, instead of stones, they threw dead animals.\n#history #medieval #trebuchet #shorts",
+  "pinned_comment": "Which upgrade made the biggest difference?",
+  "ready": true
+ },
+ {
+  "slot": "2026-12-15 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_egypt_lock.mp4",
+  "parts": [
+   "hr_egypt_lock.mp4.part00",
+   "hr_egypt_lock.mp4.part01",
+   "hr_egypt_lock.mp4.part02",
+   "hr_egypt_lock.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_egypt_lock.jpg",
+  "title": "Your Front Door Uses a 4,000-Year-Old Lock #shorts",
+  "description": "You need to keep thieves out. A rock behind the door? A wooden bar? They reach in and slide it. So you drop wooden pins into the bar, carve a key with pegs, and make every pin a different height. This is the Egyptian pin lock, and your front door works the exact same way.\n#history #egypt #lock #shorts",
+  "pinned_comment": "Would you have picked this lock?",
+  "ready": true
  }
 ]
