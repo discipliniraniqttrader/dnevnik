@@ -12,7 +12,7 @@ export const BBW = words.words as Word[];
 export const BB_FRAMES = Math.ceil(words.duration * 30);
 const { s } = sents(BBW, BB_FRAMES);
 export const T = {
-  dam: 0, high: s(1), miss: s(2), torp: s(3), net: s(4), bounce: s(5), over: s(6), spin: s(7), low: s(8), h18: s(9), night: s(10),
+  q: s(1), dam: 0, high: s(1), miss: s(2), torp: s(3), net: s(4), bounce: s(5), over: s(6), spin: s(7), low: s(8), h18: s(9), night: s(10),
   lights: s(11), spots: s(12), drop: s(13), one: s(14), two: s(15), three: s(16), boom: s(17), name: s(18), golf: s(19), end: BB_FRAMES,
 };
 export const BB_CUTS = () => [T.golf];
