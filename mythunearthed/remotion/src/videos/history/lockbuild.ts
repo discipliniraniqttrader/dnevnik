@@ -16,7 +16,7 @@ export const T = {
   pins: s(10), stuck: s(11), pinlock: s(12), cantopen: s(13), key: s(14), pushlift: s(15), pegs: s(16), stick: s(17), heights: s(18), rightkey: s(19),
   wrong: s(20), nothing: s(21), more: s(22), five: s(23), seven: s(24), thousands: s(25), name: s(26), old: s(27), today: s(28), end: EL_FRAMES,
 };
-export const EL_CUTS = () => [T.rock, T.cantin, T.bar, T.today];
+export const EL_CUTS = () => [T.cantin, T.bar, T.today];
 export const EL_KEYS = ["thieves", "close", "push", "rock", "either", "bar", "won't", "reach", "box", "hole", "pins", "stuck", "pin", "lock", "key",
   "pegs", "lift", "stick", "different", "heights", "right", "wrong", "nothing", "more", "five", "seven", "thousands", "egyptian", "four", "thousand", "front", "door"];
 export const EL_FAILS = () => [T.push + 16, T.cantin + 22, T.reach + 42, T.through + 46, T.cantopen + 20, T.stick + 64, T.nothing + 2];
