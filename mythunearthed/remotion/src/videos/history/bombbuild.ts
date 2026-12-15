@@ -41,11 +41,11 @@ const climb = (x: number, from: number) => Math.max(0, x - from) * 0.45;
 const segs = (): Seg[] => [
   [-1, T.high, -78, -30, (u) => lerp(30, WL + 7, E(u, 0, 0.9))],                                   // the dive at the dam
   [T.high, T.torp, -62, 30, () => 30],                                                                // high pass
-  [T.torp, T.bounce, -96, 20, (_u, x) => WL + PH + climb(x, -26)],                                    // torpedo run
-  [T.bounce, T.spin, -110, 26, (_u, x) => WL + PH + climb(x, -24)],                                   // plain bomb
-  [T.spin, T.h18, -92, 10, (_u, x) => WL + PH + climb(x, -22)],                                       // spun bomb: close-up, then the run
+  [T.torp, T.bounce, -96, 20, (_u, x) => WL + PH + 2.2 * climb(x, -64)],                                    // torpedo run
+  [T.bounce, T.spin, -110, 26, (_u, x) => WL + PH + 2.2 * climb(x, -80)],                                   // plain bomb
+  [T.spin, T.h18, -92, 10, (_u, x) => WL + PH + 2.2 * climb(x, -54)],                                       // spun bomb: close-up, then the run
   [T.h18, T.drop, -100, -46, (u) => WL + (u < 0.38 ? PH : u < 0.5 ? lerp(PH, 1.6, E(u, 0.38, 0.41)) : u < 0.62 ? lerp(1.6, 8.5, E(u, 0.5, 0.6)) : lerp(8.5, PH, E(u, 0.78, 0.97)))],
-  [T.drop, T.golf, -46, 60, (_u, x) => WL + PH + climb(x, -16)],                                      // the final run
+  [T.drop, T.golf, -46, 60, (_u, x) => WL + PH + 2.2 * climb(x, -43)],                                      // the final run
 ];
 const segAt = (f: number) => segs().find((g) => f >= g[0] && f < g[1]) ?? segs()[segs().length - 1];
 const planeAt = (f: number): V3 => { const [t0, t1, x0, x1, y] = segAt(f), u = cl((f - t0) / (t1 - t0)), x = lerp(x0, x1, u); return [x, y(u, x), 0]; };
@@ -83,13 +83,13 @@ const torpAt = (f: number): V3 | null => {
 };
 const highBomb = (f: number): V3 | null => {
   const tr = T.high + 14, tl = T.miss; if (f < tr) return null;
-  const pr = planeAt(tr), u = cl((f - tr) / (tl - tr)); return [lerp(pr[0], -8, u), lerp(pr[1] - 1, WL, u * u), lerp(0, 13, u)];
+  const pr = planeAt(tr), u = cl((f - tr) / (tl - tr)); return [lerp(pr[0], -5, u), lerp(pr[1] - 1, WL, u * u), lerp(0, 17, u)];
 };
 
 export class BombBuildStage extends BuildStage {
   plane!: THREE.Group; spinners: THREE.Object3D[] = []; bomb!: THREE.Group; arrows!: THREE.Group; hb!: THREE.Group; torp!: THREE.Group;
   beams: THREE.Mesh[] = []; spots: THREE.Mesh[] = []; cracks: THREE.Mesh[] = []; chunk!: THREE.Group; gush!: THREE.Mesh; colM!: THREE.Mesh; balls: THREE.Mesh[] = [];
-  waterM!: THREE.MeshStandardMaterial; wake!: THREE.Mesh; crackD: THREE.Mesh[] = []; crown: THREE.Mesh[] = [];
+  waterM!: THREE.MeshStandardMaterial; wake!: THREE.Mesh; dots: THREE.Mesh[] = []; bubbles: THREE.Mesh[] = []; splashM!: THREE.Mesh; netMid!: THREE.Group; hillN!: THREE.Mesh; outl: THREE.Mesh[] = []; bodyM!: THREE.MeshStandardMaterial; crackD: THREE.Mesh[] = []; crown: THREE.Mesh[] = [];
   constructor() {
     super({ plaza: [], river: { x: 60, w: 10 }, trees: 0 });
     const R = this.root, conc = M("#d3cec2", 0.9), conc2 = M("#bdb7a9", 0.9), hill = M("#78bd58", 0.95), dark = M("#2e3330", 0.6);
@@ -97,14 +97,15 @@ export class BombBuildStage extends BuildStage {
     this.waterM = new THREE.MeshStandardMaterial({ color: C.water, roughness: 0.25, transparent: true, opacity: 0.82 }); this.waterM.depthWrite = false;
     R.add(mesh(box(400, WL, 64), this.waterM, [-200, WL / 2, 0], false));
     R.add(mesh(box(400, 0.2, 64), M("#6b8a8f", 1), [-200, 0.1, 0], false));                         // lake bed
-    for (const sgn of [-1, 1]) { const h = mesh(box(420, DH + 4, 80), hill, [-190, (DH + 4) / 2, sgn * 72]); R.add(h); }
+    for (const sgn of [-1, 1]) { const h = mesh(box(420, DH + 4, 80), hill, [-190, (DH + 4) / 2, sgn * 72]); R.add(h); if (sgn > 0) this.hillN = h; }
     for (let i = 0; i < 18; i++) this.tree(10 + 4 * (i % 6) + 2 * Math.sin(i), (i < 9 ? -1 : 1) * (18 + 3 * (i % 3)), 0.8, i);
     // the dam: left + right blocks, a middle base and a middle top chunk (breaks at the end), a crest road, two towers
     const dam = this.grp("dam");
-    for (const [z0, z1] of [[-32, -3], [3, 32]]) dam.add(mesh(box(DT, DH, z1 - z0), conc, [DX + DT / 2, DH / 2, (z0 + z1) / 2]));
-    dam.add(mesh(box(DT, 6, 6), conc, [DX + DT / 2, 3, 0]));
-    this.chunk = new THREE.Group(); this.chunk.position.set(DX + DT / 2, 6, 0); dam.add(this.chunk); this.chunk.add(mesh(box(DT, DH - 6, 6), conc, [0, (DH - 6) / 2, 0]));
-    dam.add(mesh(box(DT + 0.6, 0.4, 64), conc2, [DX + DT / 2, DH + 0.2, 0]));
+    for (const [z0, z1] of [[-32, -3], [3, 32]] as [number, number][]) dam.add(mesh(box(DT, DH, z1 - z0), conc, [DX + DT / 2, DH / 2, (z0 + z1) / 2]));
+    dam.add(mesh(box(DT, 4, 6), conc, [DX + DT / 2, 2, 0]));
+    this.chunk = new THREE.Group(); this.chunk.position.set(DX + DT / 2, 4, 0); dam.add(this.chunk); this.chunk.add(mesh(box(DT, DH - 4, 6), conc, [0, (DH - 4) / 2, 0]));
+    this.chunk.add(mesh(box(DT + 0.6, 0.4, 6), conc2, [0, DH - 4 + 0.2, 0]));
+    for (const zc of [-17.5, 17.5]) dam.add(mesh(box(DT + 0.6, 0.4, 29), conc2, [DX + DT / 2, DH + 0.2, zc]));
     for (const z of [-12, 12]) { dam.add(mesh(box(2.4, 2.6, 2.4), conc2, [DX + DT / 2, DH + 1.7, z])); dam.add(mesh(new THREE.ConeGeometry(1.9, 1.4, 4).rotateY(Math.PI / 4), M("#8a6a5a"), [DX + DT / 2, DH + 3.7, z])); }
     for (let i = 0; i < 7; i++) dam.add(mesh(box(0.12, DH - 0.6, 0.5), conc2, [DX + DT + 0.06, DH / 2, -27 + 9 * i]));            // downstream pilasters
     // cracks on the upstream face (appear after the boom)
@@ -116,13 +117,17 @@ export class BombBuildStage extends BuildStage {
     this.gush = mesh(box(1, 1, 5), M(C.water, 0.2, 0.15), [0, 0, 0], false); R.add(this.gush);
     this.colM = mesh(cyl(4.2, 1.6, 1, 24), M("#f4fbff", 0.9, 0.25), [0, 0, 0], false); R.add(this.colM);
     for (let i = 0; i < 7; i++) { const c = mesh(new THREE.SphereGeometry(1, 14, 10), M("#ffffff", 0.9, 0.3), [0, 0, 0], false); R.add(c); this.crown.push(c); }
+    this.splashM = mesh(cyl(1.7, 2.4, 1, 20), M("#ffffff", 0.9, 0.35), [0, 0, 0], false); R.add(this.splashM);
+    const dotM = M("#ffe27a", 0.5, 0.6); for (let i = 0; i < 26; i++) { const d = mesh(new THREE.SphereGeometry(0.16, 8, 6), dotM, [0, 0, 0], false); d.visible = false; R.add(d); this.dots.push(d); }
+    const bubM = M("#ffffff", 0.4, 0.3); for (let i = 0; i < 18; i++) { const b = mesh(new THREE.SphereGeometry(0.22, 8, 6), bubM, [0, 0, 0], false); b.visible = false; R.add(b); this.bubbles.push(b); }
     // the torpedo net: verticals, horizontals, orange floats
     const net = this.grp("net"), nm = M("#4a4f58", 0.6);
-    for (let z = -12; z <= 12; z += 1.2) net.add(mesh(box(0.06, 6, 0.06), nm, [NETX, WL - 2.6, z], false));
-    for (let y = WL - 5.4; y <= WL + 0.3; y += 0.9) net.add(mesh(box(0.06, 0.06, 24), nm, [NETX, y, 0], false));
-    for (let z = -12; z <= 12; z += 2.4) net.add(mesh(new THREE.SphereGeometry(0.32, 12, 8), M("#f08a24", 0.6), [NETX, WL + 0.1, z]));
+    this.netMid = new THREE.Group(); net.add(this.netMid);
+    for (let z = -12; z <= 12.01; z += 1.2) (Math.abs(z) < 3.7 ? this.netMid : net).add(mesh(box(0.08, 6, 0.08), nm, [NETX, WL - 2.6, z], false));
+    for (let y = WL - 5.4; y <= WL + 0.3; y += 0.9) { net.add(mesh(box(0.08, 0.08, 8.4), nm, [NETX, y, -7.8], false)); net.add(mesh(box(0.08, 0.08, 8.4), nm, [NETX, y, 7.8], false)); this.netMid.add(mesh(box(0.08, 0.08, 7.2), nm, [NETX, y, 0], false)); }
+    for (let z = -12; z <= 12.01; z += 2.4) (Math.abs(z) < 3.7 ? this.netMid : net).add(mesh(new THREE.SphereGeometry(0.32, 12, 8), M("#f08a24", 0.6), [NETX, WL + 0.1, z]));
     // the plane: fuselage, nose, cockpit, wings, 4 engines + props, tailplane, twin fins (no markings)
-    const P = this.plane = this.grp("plane"); P.scale.setScalar(PS); const body = M("#5d6b52", 0.7), under = M("#3e4540", 0.7), glass = M("#bfe0ff", 0.2, 0.2);
+    const P = this.plane = this.grp("plane"); P.scale.setScalar(PS); const body = (this.bodyM = M("#5d6b52", 0.7)), under = M("#3e4540", 0.7), glass = M("#bfe0ff", 0.2, 0.2);
     P.add(mesh(xcyl(0.62, 8.4), body, [0, 0, 0])); P.add(mesh(new THREE.SphereGeometry(0.62, 16, 12), glass, [4.2, 0, 0]));
     P.add(mesh(new THREE.SphereGeometry(0.42, 14, 10), glass, [2.4, 0.55, 0])); P.add(mesh(new THREE.ConeGeometry(0.62, 1.4, 16).rotateZ(Math.PI / 2), body, [-4.9, 0, 0]));
     P.add(mesh(box(1.7, 0.16, 14.5), body, [0.6, -0.1, 0])); P.add(mesh(box(1.1, 0.12, 5), body, [-4.6, 0.15, 0]));
@@ -132,6 +137,8 @@ export class BombBuildStage extends BuildStage {
       const pr = new THREE.Group(); pr.position.set(2.25, -0.12, z); P.add(pr); this.spinners.push(pr);
       for (let k = 0; k < 3; k++) { const b = mesh(box(0.05, 1.5, 0.16), dark, [0, 0, 0], false); b.rotation.x = (k * Math.PI * 2) / 3; pr.add(b); }
     }
+    const rimM = new THREE.MeshBasicMaterial({ color: "#d8e8ff", side: THREE.BackSide });
+    [...P.children].forEach((c) => { if (!(c instanceof THREE.Mesh)) return; const o = new THREE.Mesh(c.geometry, rimM); o.scale.setScalar(1.12); o.visible = false; c.add(o); this.outl.push(o); });
     // the two lights under the plane (beams) and their spots on the water
     const beamM = new THREE.MeshBasicMaterial({ color: "#fff2a0", transparent: true, opacity: 0.35, depthWrite: false });
     const spotM = new THREE.MeshBasicMaterial({ color: "#fff27a" });
@@ -142,8 +149,10 @@ export class BombBuildStage extends BuildStage {
     }
     // bombs: the high bomb (teardrop), the torpedo, the barrel bomb + backspin arrows
     this.hb = this.grp("hb"); this.hb.add(mesh(new THREE.SphereGeometry(0.45, 14, 10), dark)); this.hb.add(mesh(new THREE.ConeGeometry(0.45, 1.2, 14).rotateZ(Math.PI), dark, [0, 0.8, 0]));
-    this.torp = this.grp("torp"); this.torp.add(mesh(xcyl(0.4, 4.4), M("#5a5f68", 0.5))); this.torp.add(mesh(new THREE.SphereGeometry(0.4, 12, 8), M("#5a5f68", 0.5), [2.2, 0, 0]));
-    this.wake = mesh(box(1, 0.04, 1.1), M("#ffffff", 0.6, 0.3), [0, 0, 0], false); R.add(this.wake);
+    this.torp = this.grp("torp"); const tm = M("#3a3f46", 0.45); this.torp.add(mesh(xcyl(0.42, 4.0), tm)); this.torp.add(mesh(new THREE.SphereGeometry(0.42, 14, 10), tm, [2.0, 0, 0])); this.torp.add(mesh(new THREE.ConeGeometry(0.42, 1.0, 14).rotateZ(Math.PI / 2), tm, [-2.5, 0, 0]));
+    for (let k = 0; k < 4; k++) { const fin = mesh(box(0.6, 0.9, 0.06), tm, [-2.6, 0, 0]); fin.rotation.x = (k * Math.PI) / 2; this.torp.add(fin); }
+    this.torp.add(mesh(box(0.06, 0.9, 0.14), M("#c8a040", 0.4), [-3.05, 0, 0]));
+    this.wake = mesh(box(1, 0.04, 1.1), M("#ffffff", 0.6, 0.3), [0, 0, 0], false); this.wake.visible = false; R.add(this.wake);
     this.bomb = this.grp("bomb"); const bm = M("#3e434c", 0.5);
     this.bomb.add(mesh(zcyl(BR, 1.5, 28), bm)); for (const z of [-0.75, 0.75]) this.bomb.add(mesh(zcyl(BR * 0.98, 0.05, 28), M("#e8362a", 0.5), [0, 0, z]));
     this.bomb.add(mesh(box(0.14, BR * 1.6, 0.06), M("#e0e4ea", 0.5), [0, 0, 0.79]));   // a stripe on the end cap to show the spin
@@ -171,8 +180,9 @@ export class BombBuildStage extends BuildStage {
     const end = f >= T.golf, P = this.P;
     // night: dark sky, low light, the lights glow
     const nk = night(f);
-    if (nk > 0) { this.skyMat.uniforms.top.value.lerp(new THREE.Color("#0b1530"), nk); this.skyMat.uniforms.hor.value.lerp(new THREE.Color("#2b3d6e"), nk); this.sun.intensity *= 1 - 0.75 * nk; this.hemi.intensity *= 1 - 0.6 * nk; }
-    ["dam", "net", "plane"].forEach((k) => (P[k].visible = !end)); P.tub.visible = end;
+    if (nk > 0) { this.skyMat.uniforms.top.value.lerp(new THREE.Color("#1f3f7e"), nk); this.skyMat.uniforms.hor.value.lerp(new THREE.Color("#6a8ac4"), nk); this.sun.intensity *= 1 - 0.45 * nk; this.hemi.intensity *= 1 - 0.3 * nk; }
+    this.outl.forEach((o) => (o.visible = nk > 0.3)); this.bodyM.color.set(nk > 0.3 ? "#7d9070" : "#5d6b52");
+    ["dam", "plane"].forEach((k) => (P[k].visible = !end)); P.tub.visible = end;
 
     // ---- the plane ----
     const pp = planeAt(f), pv = planeAt(f + 1);
@@ -182,13 +192,20 @@ export class BombBuildStage extends BuildStage {
 
     // ---- the high bomb: falls wide, splash ----
     const hb = f < T.torp ? highBomb(f) : null; P.hb.visible = !!hb && f < T.miss; if (hb) P.hb.position.set(...hb);
-    if (f >= T.miss && f < T.miss + 40) this.puffs.column(f, { at: [-8, WL, 13], t0: T.miss, t1: T.miss + 10, k: 70, life: 30, rise: 2.4, spread: 2.2, size: [1.2, 2.6], col: "#ffffff", op: 0.95, seed: 3 });
+    let nDot = 0;
+    if (hb && f < T.miss + 20) for (let g = T.high + 16; g <= Math.min(f, T.miss) && nDot < 12; g += 4) { const q = highBomb(g); if (q) { const d = this.dots[nDot++]; d.visible = true; d.position.set(...q); } }
+    const sk = f >= T.miss && f < T.torp ? E(f, T.miss, T.miss + 8) * (1 - E(f, T.miss + 20, T.miss + 34)) : 0; this.splashM.visible = sk > 0.01;
+    if (sk > 0.01) { const hh = 10 * sk; this.splashM.position.set(-5, WL + hh / 2, 17); this.splashM.scale.set(1 + 0.3 * sk, hh, 1 + 0.3 * sk); }
+    if (f >= T.miss && f < T.miss + 40) this.puffs.column(f, { at: [-5, WL + 1, 17], t0: T.miss, t1: T.miss + 10, k: 80, life: 30, rise: 3.2, spread: 2.6, size: [1.4, 3.0], col: "#ffffff", op: 0.95, seed: 3 });
 
     // ---- the torpedo: runs, stops in the net ----
     const tp = f < T.bounce ? torpAt(f) : null; P.torp.visible = !!tp && f < T.bounce - 6; if (tp) P.torp.position.set(...tp);
-    this.wake.visible = !!tp && tp[1] < WL && f < T.bounce - 6; if (tp && this.wake.visible) { const x0 = Math.max(planeAt(T.torp + 26)[0], tp[0] - 16); this.wake.position.set((x0 + tp[0] - 2) / 2, WL + 0.03, 0); this.wake.scale.x = Math.max(0.1, tp[0] - 2 - x0); }
-    if (tp && tp[1] < WL && f < T.net + 2) this.puffs.column(f, { at: [tp[0] - 1.8, WL, 0], t0: f - 1, t1: f, k: 3, life: 14, rise: 0.15, spread: 0.4, size: [0.3, 0.6], col: "#ffffff", op: 0.7, seed: f });
-    this.part("net", f, T.net - 18, Infinity, 12);
+    const bulge = E(f, T.net + 2, T.net + 12); this.netMid.position.x = 1.3 * bulge; this.netMid.scale.y = 1;
+    if (tp) P.torp.position.x += 1.3 * bulge;
+    let nb = 0; if (tp && tp[1] < WL + 0.1 && f < T.bounce - 6) { const x0 = planeAt(T.torp + 26)[0];
+      for (let i = 0; i < this.bubbles.length; i++) { const x = P.torp.position.x - 3.4 - i * 1.0; if (x < x0) break; const b = this.bubbles[nb++]; b.visible = true; b.position.set(x, WL + 0.05 + 0.1 * Math.sin(i * 1.7 + f * 0.3), 0.3 * Math.sin(i * 2.1)); b.scale.setScalar(0.6 + 0.5 * ((i * 0.37) % 1) * (1 - bulge * 0.5)); } }
+    for (let i = nb; i < this.bubbles.length; i++) this.bubbles[i].visible = false;
+    this.part("net", f, T.net - 18, T.bounce - 4, 12); if (f >= T.boom + 24 && !end) { P.net.visible = true; P.net.scale.setScalar(1); }
     if (f >= T.net - 12 && f < T.bounce + 10) this.labels.push({ t: "STEEL NET", col: "#4a4f58", p: [NETX, WL + 0.4, -8], a: win(f, T.net - 10, T.bounce + 10), off: [-140, -190] });
     if (f >= T.net + 2 && f < T.net + 20) this.puffs.column(f, { at: [NETX, WL, 0], t0: T.net + 2, t1: T.net + 6, k: 24, life: 16, rise: 0.6, spread: 1.2, size: [0.4, 0.9], col: "#ffffff", op: 0.9, seed: 9 });
 
@@ -205,6 +222,8 @@ export class BombBuildStage extends BuildStage {
     const splash = (t: number, x: number) => { if (f >= t && f < t + 18) this.puffs.column(f, { at: [x, WL, 0], t0: t, t1: t + 4, k: 18, life: 16, rise: 0.55, spread: 0.9, size: [0.35, 0.8], col: "#ffffff", op: 0.9, seed: t }); };
     for (const [path, ts] of [[plainAt, [T.bounce + 34, T.bounce + 56, T.bounce + 82]], [lowDemo, [T.low + 18, T.low + 36, T.low + 50, T.low + 60]], [finalBomb, [T.one, T.two, T.three, T.three + 8]]] as [(g: number) => V3 | null, number[]][])
       for (const t of ts) { const q = path(t); if (q) splash(t, q[0]); }
+    if (f >= T.over - 14 && f < T.spin) { const c2 = T.bounce + 22 + 60; for (let g = c2; g <= Math.min(f, T.over + 30) && nDot < this.dots.length; g += 3) { const q = plainAt(g); if (q) { const d = this.dots[nDot++]; d.visible = true; d.position.set(...q); d.scale.setScalar(1.6); } } }
+    for (let i = nDot; i < this.dots.length; i++) { this.dots[i].visible = false; this.dots[i].scale.setScalar(1); }
     // the plain bomb lands in the valley
     if (f >= T.over + 30 && f < T.over + 48) this.impact(f, "valley", T.over + 30, [34, 0.4, 0], "#ffb020", 2.4);
     // the count on the final bounces
@@ -223,6 +242,8 @@ export class BombBuildStage extends BuildStage {
     // too low at night: props hit the water
     if (f >= T.night + 8 && f < T.night + 30) this.puffs.column(f, { at: [pp[0] + 1.4, WL, 0], t0: T.night + 8, t1: T.night + 18, k: 30, life: 14, rise: 0.5, spread: 2.2, size: [0.3, 0.7], col: "#ffffff", op: 0.9, seed: 21 });
 
+    const cut = f >= T.low + 52 && f < T.h18; this.hillN.visible = !cut; this.waterM.opacity = cut ? 0.4 : 0.82;
+    if (cut && f >= T.low + 60) this.labels.push({ t: "WALL", col: "#8d96a3", p: [DX + DT / 2, DH - 1, 0], a: win(f, T.low + 60, T.h18), off: [140, -120] });
     // ---- boom: water column, cracks, the breach ----
     const ck = E(f, T.boom, T.boom + 30);
     const colK = f >= T.boom && !end ? E(f, T.boom, T.boom + 16) : 0; this.colM.visible = colK > 0;
@@ -231,9 +252,10 @@ export class BombBuildStage extends BuildStage {
       this.crown.forEach((c, i) => { const a = (i / 7) * Math.PI * 2; c.position.set(DX - 3 + 3.2 * Math.cos(a), WL + hh + 0.6 * Math.sin(i * 2.3), 3.2 * Math.sin(a)); c.scale.setScalar(1.6 + 0.5 * Math.sin(f * 0.2 + i)); }); }
     if (f >= T.boom && f < T.boom + 60) this.puffs.column(f, { at: [DX - 2.5, WL + 2, 0], t0: T.boom, t1: T.boom + 20, k: 90, life: 40, rise: 2.4, spread: 3.2, size: [1.2, 3.2], col: "#ffffff", op: 0.9, seed: 33 });
     this.cracks.forEach((c, i) => (c.visible = !end && f >= T.boom + 6 + i * 2)); this.crackD.forEach((c, i) => (c.visible = !end && f >= T.boom + 6 + i * 2));
-    const br = E(f, T.boom + 30, T.boom + 52); this.chunk.position.set(DX + DT / 2 + 4 * br, 6 - 7 * br * br, 0); this.chunk.rotation.z = -0.9 * br; this.chunk.visible = br < 0.98;
+    const br = E(f, T.boom + 22, T.boom + 44); this.chunk.position.set(DX + DT / 2 + 7 * br, 4 - 3.6 * br * br, 0); this.chunk.rotation.z = -1.35 * br; this.chunk.visible = !end;
     this.gush.visible = !end && br > 0.1;
-    if (this.gush.visible) { const a: V3 = [DX + DT / 2, WL - 0.5, 0], b: V3 = [DX + DT + 20 * br, 0.4, 0]; rodTo(this.gush, a, b); this.gush.scale.x = 2.4; this.gush.scale.z = 1; }
+    if (this.gush.visible) { const a: V3 = [DX - 1, WL - 0.6, 0], b: V3 = [DX + DT + 22 * br, 0.4, 0]; rodTo(this.gush, a, b); this.gush.scale.x = 3.0; this.gush.scale.z = 1.15; }
+    if (f >= T.boom + 30 && !end) this.puffs.column(f, { at: [DX + DT + 18, 0.8, 0], t0: f - 2, t1: f, k: 6, life: 18, rise: 0.8, spread: 2.6, size: [0.8, 1.6], col: "#ffffff", op: 0.85, seed: f });
     void ck;
 
     // ---- the bathtub: golf balls skip across ----
@@ -246,8 +268,8 @@ export class BombBuildStage extends BuildStage {
     // ---- the failed attempts: a red X each ----
     const X = (t: number, p: V3, off: [number, number], len = 40) => { if (f >= t && f < t + len) this.labels.push({ t: "@x", col: C.red, p, a: pop(f, t, 8) * out(f, t + len - 8, 8), off }); };
     const [x0, x1, x2, x3, x4] = BB_FAILS();
-    X(x0, [-8, WL + 1, 13], [140, -170]);                                // splashes wide
-    X(x1, [NETX - 1, WL + 0.3, 0], [-140, -180]);                        // stuck in the net
+    X(x0, [-5, WL + 4, 17], [140, -170]);                                // splashes wide
+    X(x1, [NETX + 0.4, WL + 0.3, 0], [-140, -180]);                        // stuck in the net
     X(x2, [DX + DT / 2, DH + 2.5, 0], [-140, -180]);                                     // over the dam
     X(x3, [planeAt(x3)[0] + 1.2, WL + 0.4, 0], [140, -170]);             // too low at night
     X(x4, [planeAt(x4)[0], WL + 0.1, 0], [140, -190]);                   // spots apart
@@ -258,10 +280,10 @@ export class BombBuildStage extends BuildStage {
     const K: [number, O, boolean?][] = [
       [0, chase(0, 34, 8, -14, 20)], [T.high - 10, chase(T.high - 10, 40, 10, -20, 26)],
       [T.high, { c: [-22, 18, 4], d: 64, el: 8, az: -16 }, true], [T.miss + 20, { c: [-16, 16, 6], d: 60, el: 10, az: -20 }],
-      [T.torp, { c: [-46, 11, 0], d: 40, el: 22, az: -24 }, true], [T.net + 10, { c: [-22, 10, 0], d: 38, el: 24, az: -28 }],
+      [T.torp, { c: [-40, 9, 0], d: 30, el: 20, az: -40 }, true], [T.net - 6, { c: [-22, 8.5, 0], d: 24, el: 22, az: -42 }], [T.bounce - 1, { c: [-19, 8.5, 0], d: 22, el: 24, az: -44 }],
       [T.bounce, { c: [-50, 13, 0], d: 46, el: 12, az: -30 }, true], [T.over - 10, { c: [-12, 14, 0], d: 58, el: 12, az: -36 }], [T.over + 40, { c: [4, 12, 0], d: 66, el: 14, az: -40 }],
       [T.spin, { ...side(T.spin, 12), c: [planeAt(T.spin + 20)[0], WL + PH - 1, 0] }, true], [T.spin + 30, { c: [planeAt(T.spin + 40)[0], WL + PH - 1, 0], d: 9, el: 6, az: 80 }],
-      [T.low, { c: [-18, 10, 0], d: 40, el: 34, az: -26 }, true], [T.low + 70, { c: [-6, 8, 0], d: 32, el: 40, az: -30 }],
+      [T.low, { c: [-18, 10, 0], d: 40, el: 30, az: -14 }, true], [T.low + 51, { c: [-6, 9, 0], d: 34, el: 30, az: -12 }], [T.low + 52, { c: [-2, 6, 0], d: 40, el: 4, az: 90 }, true], [T.h18 - 1, { c: [-1, 5, 0], d: 36, el: 4, az: 90 }],
       [T.h18, side(T.h18, 26), true], [T.night, side(T.night, 26)], [T.lights, side(T.lights, 24)], [T.spots, side(T.spots, 24)], [T.drop - 1, side(T.drop - 1, 26)],
       [T.drop, { c: [-24, 11, 0], d: 46, el: 30, az: -24 }, true], [T.three, { c: [-6, 8, 0], d: 34, el: 38, az: -28 }],
       [T.boom, { c: [-3, 13, 0], d: 50, el: 16, az: -30 }], [T.boom + 24, { c: [0, 16, 0], d: 70, el: 14, az: -36 }], [T.name + 8, { c: [0, 16, 0], d: 72, el: 14, az: -38 }],
@@ -271,8 +293,10 @@ export class BombBuildStage extends BuildStage {
     // the moving keys track the plane: recompute chase / side at the current frame inside their spans
     let o = keyCam(K, f);
     if (f < T.high - 10) o = chase(f, lerp(40, 46, E(f, 0, T.high - 10)), 8, lerp(0, -6, E(f, 0, T.high - 10)), 18);
-    else if (f >= T.h18 && f < T.drop) o = side(f, 22);
+    else if (f >= T.h18 && f < T.drop) o = side(f, 30);
     else if (f >= T.bounce + 10 && f < T.over + 40) { const q = plainAt(Math.min(f, T.over + 8)) ?? pp; const k = E(f, T.bounce + 10, T.bounce + 30); o = mixO(o, { c: [Math.min(q[0] + 12, -2), 10, 0], d: 40, el: 22, az: -4 }, k); }
+    else if (f >= T.torp + 12 && f < T.bounce) { const q = torpAt(f) ?? pp; const k = E(f, T.torp + 12, T.torp + 22); o = mixO(o, { c: [Math.min(q[0] + 3, NETX - 1), 8.5, 0], d: 26, el: 22, az: -40 }, k); }
+    else if (f >= T.low + 4 && f < T.low + 52) { const q = lowDemo(f) ?? pp; const k = E(f, T.low + 4, T.low + 14); o = mixO(o, { c: [Math.min(q[0] + 12, -3), 9.5, 0], d: 40, el: 22, az: -4 }, k); }
     else if (f >= T.drop && f < T.three + 14) { const q = finalBomb(f) ?? pp; const k = E(f, T.drop, T.drop + 12); o = mixO(o, { c: [Math.min(q[0] + 12, -3), 9.5, 0], d: 40, el: 22, az: -4 }, k); }
     else if (f >= T.spin && f < T.low) { const k = E(f, T.spin, T.spin + 30); o = { c: [pp[0], WL + PH - 1.2, 0], d: lerp(11, 8, k), el: 6, az: lerp(88, 80, k) }; }
     return this.end(o);
