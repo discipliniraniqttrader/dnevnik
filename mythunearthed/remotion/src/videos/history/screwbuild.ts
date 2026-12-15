@@ -180,7 +180,7 @@ export class ScrewBuildStage extends BuildStage {
     { const p = walkPos(E(f0, T.hands + 4, T.spills + 30)); X(f0, [p[0] + 0.4, p[1] + 0.6, WALKZ], [150, -160]); }   // spills
     X(f1, [5.4, HY + 0.2, 1.0], [0, -220], 60);                           // still dry
     X(f2, [-3.3 - 2.8 * Math.cos(-0.45), 2.6 + 1.3, SHZ], [150, -150]);     // one bucket
-    X(f3, [-3.7, 2.5, WHZ], [-150, -170], 50);                           // only as high as the wheel
+    X(f3, [-5, 2.6, WHZ], [-150, -170], 50);                           // only as high as the wheel
     X(f4, [-2.6, 1.6, PIPEZ], [150, -170]);                               // runs back down
     X(f5, along(4, -SR, 0.3), [150, 170]);                                // leaks
     X(f6, along(SL + 0.3, 0.6, 0.8), [-160, -170]);                       // hard work
@@ -189,10 +189,10 @@ export class ScrewBuildStage extends BuildStage {
     const HERO: O = { c: [-0.2, 2.2, 0.2], d: 33, el: 20, az: 82 };
     const PUSH = (c: V3, d: number, az = 80): O => ({ c, d, el: 12, az });
     const K: [number, O, boolean?][] = [
-      [0, { ...HERO, c: [0.8, 2.2, 0.8], d: 28 }], [T.river, HERO], [T.hands, PUSH([walkPos(0.15)[0], walkPos(0.15)[1] + 1, WALKZ], 13)], [T.spills, PUSH([walkPos(0.75)[0], walkPos(0.75)[1] + 1, WALKZ], 13)], [T.spills + 30, PUSH([0.5, 2.4, WALKZ], 16)],
+      [0, PUSH([5.0, HY + 0.3, 1.0], 11, 70)], [T.q, PUSH([4.0, HY, 1.0], 14, 72)], [T.river, HERO], [T.hands, PUSH([walkPos(0.15)[0], walkPos(0.15)[1] + 1, WALKZ], 13)], [T.spills, PUSH([walkPos(0.75)[0], walkPos(0.75)[1] + 1, WALKZ], 13)], [T.spills + 30, PUSH([0.5, 2.4, WALKZ], 16)],
       [T.trips, HERO], [T.shadoof + 6, PUSH([-4.2, 1.8, SHZ], 14)], [T.onebucket + 30, PUSH([-4.2, 1.8, SHZ], 15)],
-      [T.wheel, HERO], [T.wheel + 30, PUSH([-4.4, 1.6, WHZ], 13)], [T.high + 40, PUSH([-3.2, 2.2, WHZ], 15)],
-      [T.pipe, HERO], [T.uphill + 10, PUSH([-2, 1.8, PIPEZ], 16)],
+      [T.wheel, HERO], [T.wheel + 30, PUSH([-4.4, 1.6, WHZ], 13)], [T.high + 10, PUSH([-4.4, 2.0, WHZ], 14)],
+      [T.pipe, HERO], [T.pipe + 40, { c: [-2, 1.8, PIPEZ], d: 15, el: 30, az: 25 }], [T.uphill + 40, { c: [-2.4, 1.6, PIPEZ], d: 13, el: 28, az: 25 }],
       [T.spiral, HERO], [T.scoop, PUSH(along(SL * 0.45, 0, 0), 13)], [T.leak + 10, PUSH(along(SL * 0.45, 0, 0), 12)],
       [T.tube + 10, PUSH(along(SL * 0.5, 0, 0), 15)], [T.hard, PUSH(along(SL, 0.4, 0), 10)], [T.second + 20, PUSH(along(SL, 0.4, 0), 11)],
       [T.climbs, PUSH([2.5, HY, SCZ - 1], 15)], [T.climbs + 50, PUSH([3.5, HY, 1.0], 18)], [T.name, HERO],
