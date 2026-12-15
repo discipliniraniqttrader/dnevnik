@@ -142,7 +142,7 @@ def lufs(x):
     ms = np.array([np.mean(y[:, i:i + bl] ** 2, axis=1).sum() for i in range(0, y.shape[1] - bl, hop)])
     L = -0.691 + 10 * np.log10(ms + 1e-12); m = L > -70; rel = -0.691 + 10 * np.log10(ms[m].mean()) - 10
     return -0.691 + 10 * np.log10(ms[m & (L > rel)].mean())
-def limit(x, ceil_db=-2.2):
+def limit(x, ceil_db=-3.0):
     c = 10 ** (ceil_db / 20); pk = np.abs(x).max(axis=0); need = np.minimum(1, c / np.maximum(pk, 1e-9))
     la = int(0.003 * SR)
     gmin = np.minimum.reduce([np.roll(need, -s) for s in range(0, la, 16)])
