@@ -99,6 +99,7 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
     const a = cl(l.a), pop = 0.7 + 0.3 * E(a, 0, 1) + 0.12 * Math.sin(Math.PI * cl(a * 1.4));
     const [ox, oy] = l.off ?? [0, -190], size = lsz * pop;
     g.globalAlpha = Math.min(1, a * 2);
+    if (l.t === "@x") { drawX(g, x + (l.off?.[0] ?? 0), y + (l.off?.[1] ?? -120), lsz * 1.5 * pop, x, y); return; }
     if (l.t === "@hand") { drawHand(g, x + (l.off?.[0] ?? 0), y + (l.off?.[1] ?? -120), lsz * 1.6 * pop, l.col, x, y); return; }
     g.font = `700 ${size}px ${FONT}, Arial Black, sans-serif`; const tw = g.measureText(l.t).width, pw = tw + size * 0.9, ph = size * 1.3;
     let px = x + ox, py = y + oy; px = Math.min(W - SAFE - pw / 2, Math.max(SAFE + pw / 2, px)); py = Math.min(H - 200 - ph, Math.max(330 + ph / 2, py));
@@ -115,6 +116,15 @@ const drawLabels = (cv: HTMLCanvasElement, L: Label[], cam: THREE.PerspectiveCam
 };
 
 /** a round icon badge with a white open hand (e.g. "the rope burns their hands"), with a leader to the point */
+/** a failed attempt: a red disc with a white X, on a short leader line */
+const drawX = (g: CanvasRenderingContext2D, px: number, py: number, d: number, x: number, y: number) => {
+  if (d <= 1) return;
+  g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 12; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+  g.strokeStyle = "#e8362a"; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+  g.fillStyle = "#000"; g.beginPath(); g.arc(px, py, d / 2 + 6, 0, Math.PI * 2); g.fill(); g.fillStyle = "#e8362a"; g.beginPath(); g.arc(px, py, d / 2, 0, Math.PI * 2); g.fill();
+  const u = d * 0.22; g.strokeStyle = "#fff"; g.lineWidth = d * 0.14;
+  g.beginPath(); g.moveTo(px - u, py - u); g.lineTo(px + u, py + u); g.moveTo(px + u, py - u); g.lineTo(px - u, py + u); g.stroke();
+};
 const drawHand = (g: CanvasRenderingContext2D, px: number, py: number, d: number, col: string, x: number, y: number) => {
   g.lineCap = "round"; g.strokeStyle = "#000"; g.lineWidth = 12; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
   g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();

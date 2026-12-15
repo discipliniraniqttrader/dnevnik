@@ -105,6 +105,13 @@ groove(RV + BEAT, LASTW + 0.1, True)
 # end sting: tonic chord + boom on the last word's end
 put(mus, pad([ROOTS[0] - 12 + k for k in MINOR] + [ROOTS[0] + 7], 2.5), LASTW, 0.4); put(mus, boom(), LASTW, 0.5)
 for k, x in enumerate(MINOR + [12]): put(mus, pl(ROOTS[0] + 12 + x, 1.5, 0.8), LASTW + 0.04 * k, 0.25, (k - 1.5) * 0.3)
+# a short "fail" sting (descending two-note buzz + thud) on every red X
+def failsfx():
+    t = tt(0.55); f = np.where(t < 0.18, 311.0, 233.0); x = signal.square(2 * np.pi * np.cumsum(f) / SR) * 0.35
+    x = lp(x, 1800) * np.exp(-np.maximum(0, t - 0.18) * 7) * np.minimum(1, t / 0.01)
+    return x + 0.6 * np.sin(2 * np.pi * np.cumsum(70 + 60 * np.exp(-t * 25)) / SR) * np.exp(-t * 12)
+for c in CJ.get("fails", []):
+    if 0.05 < c < DUR - 0.3: put(sfx, failsfx(), c, 0.55, float(rng.uniform(-0.2, 0.2)))
 # whooshes on cuts (a hair before the cut), stronger on the question and reveal
 for c in CUTS:
     if c <= 0.05 or c > DUR - 0.2: continue

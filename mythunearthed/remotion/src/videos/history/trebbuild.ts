@@ -22,6 +22,7 @@ export const TB_CUTS = () => [T.pole];
 export const TB_KEYS = ["castle", "wall", "hand", "bounce", "rope", "swing", "farther", "light", "pole", "pivot", "ten", "flies!", "far", "more", "forty",
   "hundred", "exhausted", "rocks", "itself", "counterweight", "slides", "pouch", "sling", "twice", "shakes", "hinge", "straight", "faster", "forever",
   "winch", "two", "again", "hundred-kilo", "three", "trebuchet", "dead", "animals"];
+export const TB_FAILS = () => [T.bounce + 2, T.light + 4, T.notfar + 2, T.tired + 6, T.slides + 22, T.shakes + 26, T.reload + 6];
 export const tbTags = () => [{ a: T.again + 2, b: T.kilo - 2, text: "AGAIN!", col: "#ffd21e" }];
 
 // ---------------- layout ----------------
@@ -105,7 +106,7 @@ const KEYS = (): [number, O, boolean?][] => [
 ];
 
 export class TrebuchetBuildStage extends BuildStage {
-  arm!: THREE.Group; boxG!: THREE.Group; rigidBox!: THREE.Group; hingeG!: THREE.Group; cup!: THREE.Mesh; stone!: THREE.Mesh; rock!: THREE.Mesh; cow!: THREE.Group; chunk!: THREE.Group; rubble!: THREE.Group; impacts: THREE.Mesh[] = []; dots: THREE.Mesh[] = [];
+  arm!: THREE.Group; boxG!: THREE.Group; rigidBox!: THREE.Group; hingeG!: THREE.Group; cup!: THREE.Mesh; stone!: THREE.Mesh; rock!: THREE.Mesh; cow!: THREE.Group; chunk!: THREE.Group; crackB!: THREE.Group; rubble!: THREE.Group; impacts: THREE.Mesh[] = []; dots: THREE.Mesh[] = [];
   pouch!: THREE.Mesh; frame!: THREE.Group; crenelFall!: THREE.Mesh; crack!: THREE.Group; winchDrum!: THREE.Group;
   constructor() {
     super({ plaza: [[0, 14, 42]], avoid: (x, z) => Math.abs(x) < 16 && z > 20 && z < 50 });
@@ -148,6 +149,9 @@ export class TrebuchetBuildStage extends BuildStage {
 
     // the frame: two A-frames, base beams, axle
     this.frame = this.grp("frame");
+    this.crackB = new THREE.Group(); const zk = M("#2a1a0e");
+    [[0, 0, 0.5, 0.7], [0.12, 0.28, 0.4, -0.6], [-0.1, -0.3, 0.35, -0.5]].forEach(([y, z, l, r]) => { const c = mesh(box(0.06, l, 0.07), zk, [0, y, z], false); c.rotation.x = r; this.crackB.add(c); });
+    this.crackB.position.set(-1.45, 3, -1.6); this.crackB.rotation.x = 0.49; this.frame.add(this.crackB);
     for (const x of [-1.25, 1.25]) {
       for (const z of [-3.2, 3.2]) { const l = mesh(cyl(0.18, 0.18, 1, 12), wood); rodTo(l, [x, 0, z], [x, P[1], 0]); this.frame.add(l); }
       this.frame.add(mesh(box(0.36, 0.36, 7.6), wood, [x, 0.18, 0]));
@@ -192,7 +196,7 @@ export class TrebuchetBuildStage extends BuildStage {
     // ---- the thrower: a rock by hand, then a rope swung round ----
     let rockP: V3 | null = null;
     if (f >= T.hand - 10 && f < T.pole) {
-      const k = pop(f, T.hand - 10, 8) * out(f, T.pole - 12, 8), tA = T.hand + 14, tB = T.farther - 4;
+      const k = pop(f, T.hand - 10, 8) * out(f, T.pole - 12, 8), tA = Math.max(T.hand + 14, T.bounce - 18), tB = T.farther - 4;
       const swinging = f >= T.swing + 8 && f < tB, throwing = (f >= tA - 8 && f < tA + 2) || (f >= tB - 4 && f < tB + 2);
       this.act("thrower", MAN(1), THROWER, 0, throwing ? "point" : "stand", f, swinging ? { armR: -2.9 } : {}).scale.setScalar(k);
       const hand: V3 = [0.25, 2.3, THROWER[2] + 0.1];
@@ -200,7 +204,7 @@ export class TrebuchetBuildStage extends BuildStage {
       if (f < tA) rockP = [0.3, 1.2, THROWER[2] + 0.3];
       else if (f < tA + 16) rockP = parab([0.3, 1.9, THROWER[2] + 0.5], [0, 3.2, WZ - 0.3], 1.8, (f - tA) / 16);
       else if (f < tA + 30) rockP = parab([0, 3.2, WZ - 0.3], [0.4, 0.22, WZ - 2.6], 0.6, (f - tA - 16) / 14);
-      else if (f < T.swing + 8) rockP = null;
+      else if (f < T.swing + 8) { const u = E(f, tA + 30, tA + 56); rockP = [0.4, 0.22, lerp(WZ - 2.6, WZ - 6.5, u)]; }   // rolls back toward him
       else if (f < tB) { const g = (f - T.swing) * 0.55; rockP = [0.25 + 1.3 * Math.cos(g), 2.6, THROWER[2] + 0.1 + 1.3 * Math.sin(g)]; this.rope(hand, rockP, 0.5); }
       else if (f < tB + 20) rockP = parab([0.3, 2.8, THROWER[2] + 1.3], [0, 6.2, WZ - 0.3], 2.6, (f - tB) / 20);
       else if (f < tB + 34) rockP = parab([0, 6.2, WZ - 0.3], [-0.5, 0.22, WZ - 3.2], 0.8, (f - tB - 20) / 14);
@@ -233,7 +237,16 @@ export class TrebuchetBuildStage extends BuildStage {
     // the shaking frame (21): jitter while the rigid box fires
     const shake = f >= T.shakes + 6 && f < T.hinge - 4 ? 0.14 * Math.sin(f * 2.3) * out(f, T.hinge - 20, 14) : 0;
     this.P.frame.position.set(shake, 0, shake * 0.6); this.P.arm.position.set(P[0] + shake, P[1], P[2] + shake * 0.6);
-    if (shake) this.labels.push({ t: "!", col: C.red, p: [1.3, 3, 0], a: win(f, T.shakes + 6, T.hinge - 4), off: [190, -160] });
+    this.crackB.visible = f >= T.shakes + 24 && f < T.hinge + 6; this.crackB.scale.setScalar(Math.max(1e-3, pop(f, T.shakes + 24, 8)));
+    // ---- the failed attempts: a red X on each (the mix adds a fail sting at TB_FAILS) ----
+    const X = (t: number, p: V3, off: [number, number], len = 40) => { if (f >= t && f < t + len) this.labels.push({ t: "@x", col: C.red, p, a: pop(f, t, 8) * out(f, t + len - 8, 8), off }); };
+    X(T.bounce + 2, [0.4, 0.3, WZ - 4], [150, -170]);
+    X(T.light + 4, [0, 6.2, WZ - 0.3], [-150, 140]);
+    X(T.notfar + 2, [0.6, 0.42, 9.6], [150, -180]);
+    X(T.tired + 6, [0.9, 1.0, 9], [170, 120], 60);
+    X(T.slides + 22, [0, 0.42, -9.5], [150, -180]);
+    X(T.shakes + 26, [-1.4, 3, -1.6], [-170, -150], 50);
+    X(T.reload + 6, longEnd(a), [-160, 160], 50);
 
     // ---- the projectile on the arm: cup (pole..slides), sling pouch (pouch..) ----
     const slingOn = hasSling(f);
@@ -245,7 +258,7 @@ export class TrebuchetBuildStage extends BuildStage {
     if (f >= T.pole + 22) {
       sp = slingOn ? [pp[0], pp[1] + 0.25, pp[2]] : cupAt(a);
       const shots: { i: number; to: V3; h: number; d: number; bounce?: V3; slide?: boolean }[] = [
-        { i: 0, to: [0, 0.42, 11], h: 3, d: 22 }, { i: 1, to: [0, 4.2, WZ - 0.4], h: 9, d: 26, bounce: [0.4, 0.42, WZ - 3] },
+        { i: 0, to: [0.6, 0.42, 9.6], h: 2.4, d: 20 }, { i: 1, to: [0, 4.2, WZ - 0.4], h: 9, d: 26, bounce: [0.4, 0.42, WZ - 3] },
         { i: 2, to: [0, 0.42, 22], h: 7, d: 24 }, { i: 3, to: [0, 0.42, -9.5], h: 0.6, d: 14, slide: true },
         { i: 4, to: [1.1, 9.8, WZ + 0.4], h: 14, d: 22 }, { i: 5, to: [0, 6, WZ - 0.4], h: 9, d: 22, bounce: [-0.4, 0.42, WZ - 3] },
         { i: 6, to: [0, 5.2, WZ - 0.4], h: 9, d: 20 }, { i: 7, to: [0.5, 4.6, WZ - 0.4], h: 9, d: 18 }, { i: 8, to: [0, 5.6, WZ - 0.4], h: 9, d: 18 },
