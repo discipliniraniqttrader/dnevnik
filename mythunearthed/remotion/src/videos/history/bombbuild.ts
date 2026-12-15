@@ -163,7 +163,7 @@ export class BombBuildStage extends BuildStage {
     for (const [x, z] of [[-2.7, -1], [2.7, -1], [-2.7, 1], [2.7, 1]]) tub.add(mesh(new THREE.SphereGeometry(0.28, 12, 8), M(C.gold, 0.3), [x, 0.3, z]));
     tub.add(mesh(box(6.0, 1.0, 2.4), M(C.water, 0.2, 0.1), [0, 1.4, 0], false));
     tub.add(mesh(cyl(0.06, 0.06, 1.2), M("#c8ccd2", 0.2), [-3.0, 3.0, -1.0])); tub.add(mesh(xcyl(0.06, 0.8), M("#c8ccd2", 0.2), [-2.65, 3.6, -1.0]));
-    for (let i = 0; i < 3; i++) { const b = mesh(new THREE.SphereGeometry(0.16, 14, 10), M("#ffffff", 0.3), [0, 0, 0]); tub.add(b); this.balls.push(b); }
+    for (let i = 0; i < 3; i++) { const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), M("#ffffff", 0.3), [0, 0, 0]); tub.add(b); this.balls.push(b); }
   }
 
   pose(f: number): Cam {
@@ -176,13 +176,13 @@ export class BombBuildStage extends BuildStage {
 
     // ---- the plane ----
     const pp = planeAt(f), pv = planeAt(f + 1);
-    P.plane.position.set(...pp); P.plane.rotation.z = Math.atan2(pv[1] - pp[1], pv[0] - pp[0]) * 0.8;
+    P.plane.position.set(...pp); P.plane.rotation.z = cl(Math.atan2(pv[1] - pp[1], pv[0] - pp[0]) * 0.8, -0.16, 0.16);
     this.spinners.forEach((p, i) => (p.rotation.x = f * 0.9 + i));
     if (f < T.high - 4) this.labels.push({ t: "DAM", col: C.red, p: [DX, DH + 0.5, 6], a: win(f, 8, T.high - 4), off: [-120, -200] });
 
     // ---- the high bomb: falls wide, splash ----
     const hb = f < T.torp ? highBomb(f) : null; P.hb.visible = !!hb && f < T.miss; if (hb) P.hb.position.set(...hb);
-    if (f >= T.miss && f < T.miss + 40) this.puffs.column(f, { at: [-8, WL, 13], t0: T.miss, t1: T.miss + 8, k: 40, life: 26, rise: 1.3, spread: 1.6, size: [0.6, 1.4], col: "#ffffff", op: 0.9, seed: 3 });
+    if (f >= T.miss && f < T.miss + 40) this.puffs.column(f, { at: [-8, WL, 13], t0: T.miss, t1: T.miss + 10, k: 70, life: 30, rise: 2.4, spread: 2.2, size: [1.2, 2.6], col: "#ffffff", op: 0.95, seed: 3 });
 
     // ---- the torpedo: runs, stops in the net ----
     const tp = f < T.bounce ? torpAt(f) : null; P.torp.visible = !!tp && f < T.bounce - 6; if (tp) P.torp.position.set(...tp);
@@ -239,7 +239,7 @@ export class BombBuildStage extends BuildStage {
     // ---- the bathtub: golf balls skip across ----
     if (end) {
       this.balls.forEach((b, i) => { const t0 = T.golf + 12 + i * 22, u = ((f - t0) / 40) % 1.6; const on = f >= t0 && u < 1;
-        b.visible = on; if (!on) return; const x = lerp(-2.7, 2.7, u), hop = Math.abs(Math.sin(u * Math.PI * 3)) * 0.5 * (1 - 0.6 * u); b.position.set(x, 1.98 + hop, -0.6 + 0.6 * i); });
+        b.visible = on; if (!on) return; const x = lerp(-2.7, 2.7, u), hop = Math.abs(Math.sin(u * Math.PI * 3)) * 0.5 * (1 - 0.6 * u); b.position.set(x, 2.02 + hop, -0.6 + 0.6 * i); if (hop < 0.03) this.puffs.column(f, { at: [x, 1.95, TUBZ - 0.6 + 0.6 * i], t0: f - 1, t1: f, k: 3, life: 10, rise: 0.12, spread: 0.15, size: [0.06, 0.12], col: "#ffffff", op: 0.9, seed: f + i }); });
       if (f >= T.golf + 20) this.labels.push({ t: "GOLF BALLS", col: C.blue, p: [0, 2.2, TUBZ - 0.6], a: E(f, T.golf + 20, T.golf + 28), off: [-80, -260] });
     }
 
@@ -264,15 +264,16 @@ export class BombBuildStage extends BuildStage {
       [T.low, { c: [-18, 10, 0], d: 40, el: 34, az: -26 }, true], [T.low + 70, { c: [-6, 8, 0], d: 32, el: 40, az: -30 }],
       [T.h18, side(T.h18, 26), true], [T.night, side(T.night, 26)], [T.lights, side(T.lights, 24)], [T.spots, side(T.spots, 24)], [T.drop - 1, side(T.drop - 1, 26)],
       [T.drop, { c: [-24, 11, 0], d: 46, el: 30, az: -24 }, true], [T.three, { c: [-6, 8, 0], d: 34, el: 38, az: -28 }],
-      [T.boom, { c: [-3, 13, 0], d: 50, el: 16, az: -30 }], [T.boom + 24, { c: [0, 15, 0], d: 66, el: 14, az: -36 }],
-      [T.name, { c: [6, 10, 0], d: 62, el: 20, az: 120 }], [T.golf - 1, { c: [8, 9, 0], d: 58, el: 20, az: 130 }],
-      [T.golf, { c: [0, 1.6, TUBZ], d: 17, el: 34, az: 84 }, true], [T.end, { c: [0, 1.7, TUBZ], d: 15, el: 32, az: 80 }],
+      [T.boom, { c: [-3, 13, 0], d: 50, el: 16, az: -30 }], [T.boom + 24, { c: [0, 16, 0], d: 70, el: 14, az: -36 }], [T.name + 8, { c: [0, 16, 0], d: 72, el: 14, az: -38 }],
+      [T.name + 40, { c: [6, 10, 0], d: 62, el: 20, az: 120 }], [T.golf - 1, { c: [8, 9, 0], d: 58, el: 20, az: 130 }],
+      [T.golf, { c: [0.6, 1.8, TUBZ], d: 10, el: 30, az: 12 }, true], [T.end, { c: [0.6, 1.8, TUBZ], d: 9, el: 28, az: 18 }],
     ];
     // the moving keys track the plane: recompute chase / side at the current frame inside their spans
     let o = keyCam(K, f);
-    if (f < T.high - 10) o = chase(f, lerp(40, 46, E(f, 0, T.high - 10)), 8, lerp(-4, -10, E(f, 0, T.high - 10)), 26);
+    if (f < T.high - 10) o = chase(f, lerp(40, 46, E(f, 0, T.high - 10)), 8, lerp(0, -6, E(f, 0, T.high - 10)), 18);
     else if (f >= T.h18 && f < T.drop) o = side(f, 22);
-    else if (f >= T.bounce + 10 && f < T.over + 40) { const q = plainAt(Math.min(f, T.over + 8)) ?? pp; const k = E(f, T.bounce + 10, T.bounce + 30); o = mixO(o, { c: [lerp(q[0], 0, 0.45), 12, 0], d: 50, el: 12, az: -26 }, k); }
+    else if (f >= T.bounce + 10 && f < T.over + 40) { const q = plainAt(Math.min(f, T.over + 8)) ?? pp; const k = E(f, T.bounce + 10, T.bounce + 30); o = mixO(o, { c: [Math.min(q[0] + 24, -2), 12, 0], d: 46, el: 14, az: -8 }, k); }
+    else if (f >= T.drop && f < T.three + 14) { const q = finalBomb(f) ?? pp; const k = E(f, T.drop, T.drop + 12); o = mixO(o, { c: [Math.min(q[0] + 22, -3), 10, 0], d: 44, el: 22, az: -10 }, k); }
     else if (f >= T.spin && f < T.low) { const k = E(f, T.spin, T.spin + 30); o = { c: [pp[0], WL + PH - 1.2, 0], d: lerp(11, 8, k), el: 6, az: lerp(88, 80, k) }; }
     return this.end(o);
   }
