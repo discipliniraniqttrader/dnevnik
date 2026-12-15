@@ -26,6 +26,9 @@ export const T = {
   cath: s_(35), end: CR_FRAMES,
 };
 export const CR_CUTS = () => [T.cath];
+// every failed attempt is shown failing (Petar 15.12): the push stalls and slides back, the logs hit the step, the rope will not
+// lift, the pulley changes nothing, the weak arms let the crank slip back, the wheel runs backwards -> a red X + a fail sting each
+export const CR_FAILS = () => [T.barely + 16, T.flat + 14, T.heavy1 + 16, T.heavy2 + 12, T.same + 10, T.weak + 12, T.back + 4];
 export const REEL_KEYS = ["three-ton", "fifty", "barely", "logs", "rolls", "flat", "rope", "heavy", "hands", "beams", "pull", "wheel", "smoother", "second", "half",
   "third", "fourth", "fifth", "pulley", "lighter", "longer", "log", "weak", "legs", "strong", "giant", "hamsters", "walk", "winds", "rises", "backwards", "nobody",
   "four", "treadwheel", "cathedral"];
@@ -54,12 +57,17 @@ const SH = 0.4, SLOT_Y = 7.6, LOGR = 0.22, Y0 = SH + 2 * LOGR;   // stone half h
 const Z0 = -8, ZB = 3.3;                  // stone start / where the logs stop it (the temple base)
 
 // ---------------- the story in numbers ----------------
-const stoneZ = (f: number) => lerp(lerp(Z0, Z0 + 0.45, E(f, T.push + 15, T.barely + 20)), ZB, E(f, T.rolls, T.flat + 6));
+const stoneZ = (f: number) => {
+  const nudge = Z0 + 0.45 * E(f, T.push + 15, T.barely + 4) - 0.32 * E(f, T.barely + 6, T.barely + 18);
+  // the logs: rolls to the temple step, bumps into it, rebounds (logs only work on flat ground)
+  return lerp(nudge, ZB, E(f, T.rolls, T.flat + 4)) + 0.32 * Math.sin(Math.PI * E(f, T.flat + 2, T.flat + 12)) - 0.22 * E(f, T.flat + 10, T.flat + 18);
+};
 const zap = (f: number) => lerp(ZAP0, ZAP1, E(f, T.four + 4, T.four + 34));
 const lift1 = (f: number) => 0.66 * E(f, T.lighter + 5, T.longer - 5);              // the pulley block: a little
-const crankP = (f: number) => E(f, T.windlass + 40, T.wheel - 4);                     // the windlass: a little more
+const crankP = (f: number) => 0.5 * E(f, T.windlass + 40, T.weak) - 0.3 * E(f, T.weak + 4, T.weak + 16) + 0.8 * E(f, T.strong + 4, T.wheel - 4);   // weak arms slip back
 const stoneY = (f: number) => {
   let y = lerp(SH, Y0, E(f, T.logs + 16, T.logs + 26)) + lift1(f) + 0.6 * crankP(f);     // 2.1 by the wheel
+  for (const t of [T.heavy1 + 2, T.heavy2]) y += 0.14 * Math.sin(Math.PI * E(f, t, t + 16));   // a straining hop, falls back
   if (f >= T.walk) y = lerp(y, 8.7, E(f, T.walk, T.stop));
   if (f >= T.stop) y = lerp(8.7, 6.6, E(f, T.stop + 8, T.back + 14));
   if (f >= T.nobody) y = lerp(6.6, 8.7, E(f, T.nobody + 4, T.four));
@@ -270,7 +278,9 @@ export class CraneBuildStage extends HRStage {
       const moving = stoneZ(f + 1) - stoneZ(f) > 0.004;
       for (let i = 0; i < 24; i++) {
         const r = Math.floor(i / 4), c = i % 4, k = pop(f, T.push - 12 + i * 0.6, 8) * out(f, T.wall + i * 0.5, 10); if (k <= 0) continue;
-        const fig = this.act(`c${i}`, MAN(i), [RX - 1.05 + 0.7 * c, 0, zs - 1.4 - 0.85 * r], 0, moving ? "walk" : "stand", f * 0.32 + i, { armR: -1.45, armL: -1.4, pitch: 0.2 + (moving ? 0 : 0.04 * Math.sin(f * 0.2 + i)) });
+        const slipped = r === 0 && f >= T.barely + 10 && f < T.logs + 4;
+        const fig = slipped ? this.act(`c${i}`, MAN(i), [RX - 1.05 + 0.7 * c, 0, zs - 1.6], 0, "kneel", f, { face: "frown" })
+          : this.act(`c${i}`, MAN(i), [RX - 1.05 + 0.7 * c, 0, zs - 1.4 - 0.85 * r], 0, moving ? "walk" : "stand", f * 0.32 + i, { armR: -1.45, armL: -1.4, pitch: 0.2 + (moving ? 0 : 0.04 * Math.sin(f * 0.2 + i)) });
         fig.scale.setScalar(k);
       }
       if (f >= T.push + 6 && f < T.logs) this.labels.push({ t: "50 MEN", col: "#3a7ae0", p: [RX, 2.0, zs - 3.6], a: E(f, T.push + 6, T.push + 14) * out(f, T.logs - 8, 8), off: [-150, -210] });
@@ -291,7 +301,9 @@ export class CraneBuildStage extends HRStage {
         this.act(key, o, groundPos(i), 0, "stand", f, tired > 0.5 ? { pitch: 0.06, face: "frown" } : { armR: -2.5, armL: -2.6, pitch: -0.22 + strain }).scale.setScalar(k);
       } else if (f >= T.windlass + 12 && f < T.wheel + 2) {
         const k = E(f, T.windlass + 12, T.windlass + 32), walking = k > 0 && k < 1;
-        this.act(key, o, L3(groundPos(i), crankPos(i), k), walking ? Math.atan2(crankPos(i)[0] - groundPos(i)[0], crankPos(i)[2] - groundPos(i)[2]) : 0, walking ? "walk" : "stir", walking ? f * 0.4 : th * 1.0 + i * 0.4).scale.setScalar(1);
+        const tiredA = f >= T.weak + 4 && f < T.strong + 4;
+        if (tiredA) this.act(key, o, crankPos(i), 0, "stand", f, { pitch: 0.12, face: "frown" });
+        else this.act(key, o, L3(groundPos(i), crankPos(i), k), walking ? Math.atan2(crankPos(i)[0] - groundPos(i)[0], crankPos(i)[2] - groundPos(i)[2]) : 0, walking ? "walk" : "stir", walking ? f * 0.4 : th * 1.0 + i * 0.4).scale.setScalar(1);
       } else if (f >= T.wheel + 2 && f < T.wheel + 40) {
         const k = E(f, T.wheel + 2, T.wheel + 16), walking = k > 0 && k < 1;
         this.act(key, o, L3(crankPos(i), asidePos(i), k), walking ? Math.PI : 0, walking ? "walk" : "stand", f * 0.4).scale.setScalar(out(f, T.wheel + 32, 6));
@@ -359,6 +371,19 @@ export class CraneBuildStage extends HRStage {
     show("arrow", !end && f >= T.back - 6 && f < T.nobody); P.arrow.position.set(WX - WW - 0.6, ay, AZ); P.arrow.scale.setScalar(Math.max(1e-3, pop(f, T.back - 6, 10)));
     if (!end && f >= T.crane && f < T.cath) this.labels.push({ t: "TREADWHEEL CRANE", col: C.wheel, p: [WX - WW, ay + WR * 0.8, AZ - WR * 0.5], a: E(f, T.crane, T.crane + 8), off: [60, -300] });
     if (f >= T.cath + 20) this.labels.push({ t: "TREADWHEEL", col: C.wheel, p: [-0.7, 13.3 + 2.9 + 1.5, 399], a: E(f, T.cath + 20, T.cath + 28), off: [-60, -280] });
+
+    // ---- the failed attempts: a red X each ----
+    if (!end) {
+      const X = (t: number, p: V3, off: [number, number], len = 40) => { if (f >= t && f < t + len) this.labels.push({ t: "@x", col: C.red, p, a: pop(f, t, 8) * out(f, t + len - 8, 8), off }); };
+      const [x0, x1, x2, x3, x4, x5, x6] = CR_FAILS();
+      X(x0, [RX, 2 * SH + 0.2, stoneZ(x0)], [160, -180]);                 // 50 men: barely
+      X(x1, [RX, 2 * SH + 0.6, ZB + 0.9], [160, -170]);                   // logs: the step
+      X(x2, [RX, sy + SH + 0.3, sz], [-170, -160]);                       // rope from the wall
+      X(x3, [RX, TOPY - 0.2, za], [-170, 170]);                       // beams: still heavy
+      X(x4, [RX, TOPY - 0.75, sz], [170, 190]);                          // one pulley: just as heavy
+      X(x5, crankPos(1), [-150, -220]);                                   // weak arms
+      X(x6, [WX - WW - 0.6, ay + WR + 0.7, AZ], [-150, -160]);           // runs backwards
+    }
 
     // camera + a sun that follows the subject
     const o = camAt(f), fo = o.c;

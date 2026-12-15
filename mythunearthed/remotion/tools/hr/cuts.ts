@@ -2,8 +2,9 @@
 import { HC_CUTS, T as HT } from "../../src/videos/history/hypocaust";
 import { HN_CUTS, T as NT } from "../../src/videos/history/hannibalrock";
 import { YK_CUTS, T as YT } from "../../src/videos/history/yakhchal";
-import { CR_CUTS, T as CT } from "../../src/videos/history/cranebuild";
+import { AS_CUTS, AS_FAILS, T as AST } from "../../src/videos/history/screwbuild";
+import { CR_CUTS, CR_FAILS, T as CT } from "../../src/videos/history/cranebuild";
 import { TB_CUTS, TB_FAILS, T as TBT } from "../../src/videos/history/trebbuild";
 import { EL_CUTS, EL_FAILS, T as ELT } from "../../src/videos/history/lockbuild";
 const r = (a: number[]) => a.filter((x, i, A) => A.indexOf(x) === i).sort((x, y) => x - y).map((x) => +(x / 30).toFixed(3));
-console.log(JSON.stringify({ hr_hypocaust: { cuts: r(HC_CUTS()), T: HT }, hr_hannibal_rock: { cuts: r(HN_CUTS()), T: NT }, hr_yakhchal: { cuts: r(YK_CUTS()), T: YT }, hr_treadwheel_crane: { cuts: r(CR_CUTS()), T: CT }, hr_trebuchet: { cuts: r(TB_CUTS()), fails: r(TB_FAILS()), T: TBT }, hr_egypt_lock: { cuts: r(EL_CUTS()), fails: r(EL_FAILS()), T: ELT } }));
+console.log(JSON.stringify({ hr_hypocaust: { cuts: r(HC_CUTS()), T: HT }, hr_hannibal_rock: { cuts: r(HN_CUTS()), T: NT }, hr_yakhchal: { cuts: r(YK_CUTS()), T: YT }, hr_treadwheel_crane: { cuts: r(CR_CUTS()), fails: r(CR_FAILS()), T: CT }, hr_trebuchet: { cuts: r(TB_CUTS()), fails: r(TB_FAILS()), T: TBT }, hr_egypt_lock: { cuts: r(EL_CUTS()), fails: r(EL_FAILS()), T: ELT }, hr_archimedes_screw: { cuts: r(AS_CUTS()), fails: r(AS_FAILS()), T: AST } }));

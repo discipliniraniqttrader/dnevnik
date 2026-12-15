@@ -42,18 +42,24 @@ const DUTCHZ = 80;
 export class ScrewBuildStage extends BuildStage {
   man!: THREE.Group; bucketM!: THREE.Group; drops: THREE.Mesh[] = []; blobs: THREE.Mesh[] = []; crops: THREE.Mesh[] = []; cracks!: THREE.Group;
   shPole!: THREE.Group; shBucket!: THREE.Group; wheelR!: THREE.Group; pipeW!: THREE.Mesh; screwR!: THREE.Group; tubeG!: THREE.Group; crank1!: THREE.Group; crank2!: THREE.Group;
+  streaks: THREE.Mesh[] = []; splash: THREE.Mesh[] = [];
   trough!: THREE.Mesh; troughW!: THREE.Mesh; field!: THREE.Mesh; dScrew!: THREE.Group;
   constructor() {
-    super({ plaza: [], river: { x: -5, w: 3 }, avoid: (x, z) => x > -9 && (x < 15 || Math.abs(z - DUTCHZ) < 25) });
+    super({ plaza: [], river: { x: -5.4, w: 4 }, avoid: (x, z) => x > -9 && (x < 15 || Math.abs(z - DUTCHZ) < 25) });
     const R = this.root, earth = M("#c9a46a", 0.95), wood = M(C.wood, 0.7), dark = M(C.dark), water = M(C.water, 0.2, 0.15);
+    // river banks (sand strips) and flow streaks
+    for (const x of [-7.65, -3.15]) R.add(mesh(box(0.5, 0.04, 80), M("#e2cf96", 1), [x, 0.03, 0], false));
+    const stM = new THREE.MeshBasicMaterial({ color: "#e8f6ff", transparent: true, opacity: 0.75 });
+    for (let i = 0; i < 18; i++) { const st = mesh(box(0.07, 0.01, 1.1), stM, [-7.0 + 3.2 * ((i * 0.618) % 1), 0.04, 0], false); this.streaks.push(st); R.add(st); }
     // the hill: a prism (slope + plateau), grass on top, a dry field
     const sh = new THREE.Shape(); sh.moveTo(-3, 0); sh.lineTo(1, HY); sh.lineTo(12, HY); sh.lineTo(12, 0); sh.closePath();
     const hg = new THREE.ExtrudeGeometry(sh, { depth: 14.6, bevelEnabled: false }); hg.translate(0, 0, -9);
     R.add(mesh(hg, earth)); R.add(mesh(box(11, 0.06, 14.6), M(C.grass, 0.95), [6.5, HY + 0.03, -1.7], false));
-    this.field = mesh(box(5, 0.1, 5), M(C.field, 1), [5.4, HY + 0.07, 1.0], false); R.add(this.field);
+    this.field = mesh(box(5, 0.1, 5.4), M(C.field, 1), [5.2, HY + 0.07, 1.0], false); R.add(this.field);
     this.cracks = new THREE.Group(); R.add(this.cracks); const ck = M("#5a3e20");
-    for (let i = 0; i < 9; i++) { const c = mesh(box(1.2, 0.03, 0.08), ck, [3.9 + (i % 3) * 1.5 + 0.3 * Math.sin(i), HY + 0.13, -0.5 + Math.floor(i / 3) * 1.5], false); c.rotation.y = i * 1.3; this.cracks.add(c); }
-    for (let i = 0; i < 6; i++) { const c = mesh(box(4.6, 1, 0.3), M(C.crop, 0.8), [5.4, HY + 0.12, -1.1 + i * 0.82]); this.crops.push(c); R.add(c); }
+    for (let i = 0; i < 16; i++) { const c = mesh(box(1.1, 0.03, 0.11), ck, [3.4 + (i % 4) * 1.2 + 0.25 * Math.sin(i * 2.1), HY + 0.13, -0.9 + Math.floor(i / 4) * 1.3 + 0.2 * Math.cos(i)], false); c.rotation.y = i * 1.3; this.cracks.add(c);
+      const b = mesh(box(0.5, 0.03, 0.08), ck, [c.position.x + 0.45 * Math.cos(i), HY + 0.13, c.position.z + 0.3], false); b.rotation.y = i * 1.3 + 1.1; this.cracks.add(b); }
+    for (let i = 0; i < 6; i++) { const c = mesh(box(4.6, 1, 0.3), M(C.crop, 0.8), [5.2, HY + 0.12, -1.1 + i * 0.82]); this.crops.push(c); R.add(c); }
     // the carrier and his bucket
     this.bucketM = new THREE.Group(); R.add(this.bucketM);
     this.bucketM.add(mesh(cyl(0.2, 0.15, 0.32, 14), M("#8a5428", 0.7), [0, 0, 0])); this.bucketM.add(mesh(cyl(0.18, 0.18, 0.02, 14), water, [0, 0.13, 0], false));
@@ -74,6 +80,7 @@ export class ScrewBuildStage extends BuildStage {
     // the straight pipe up the hill and its water slug
     const PP = this.grp("pipe", [0, 0, PIPEZ]); const pm = mesh(cyl(0.2, 0.2, 1, 16), M("#b87a50", 0.8)); rodTo(pm, [-5.3, 0.2, 0], [1.6, HY + 0.3, 0]); PP.add(pm);
     this.pipeW = mesh(new THREE.SphereGeometry(0.24, 12, 8), water); this.pipeW.scale.set(2.2, 1.3, 1.3); R.add(this.pipeW);
+    for (let i = 0; i < 8; i++) { const d = mesh(new THREE.SphereGeometry(0.1, 8, 6), water, [0, 0, 0], false); d.visible = false; R.add(d); this.splash.push(d); }
     // the screw: a pole, a spiral (rotating), water pockets, a half wooden tube (back half), two cranks
     const S = this.grp("screw", B); S.rotation.z = SA;
     this.screwR = new THREE.Group(); S.add(this.screwR);
@@ -87,8 +94,8 @@ export class ScrewBuildStage extends BuildStage {
     const crank = (z: number) => { const g = new THREE.Group(); g.position.set(SL + 0.25, 0, 0); g.add(mesh(box(0.1, 0.9, 0.1), dark, [0, 0.45, 0])); g.add(mesh(zcyl(0.06, 0.5), M(C.frame), [0, 0.9, z])); this.screwR.add(g); return g; };
     this.crank1 = crank(0.25); this.crank2 = crank(-0.25); this.crank2.rotation.x = Math.PI;
     // the outlet trough on top to the field
-    this.trough = mesh(box(2.0, 0.2, 0.5), wood, [2.3, HY + 0.18, SCZ]); R.add(this.trough);
-    this.troughW = mesh(box(1.9, 0.06, 0.38), water, [2.3, HY + 0.3, SCZ], false); R.add(this.troughW);
+    this.trough = mesh(box(1.3, 0.2, 0.5), wood, [1.95, HY + 0.18, SCZ]); R.add(this.trough);
+    this.troughW = mesh(box(1.2, 0.06, 0.38), water, [1.95, HY + 0.3, SCZ], false); R.add(this.troughW);
     // the Netherlands: a giant steel screw in a concrete chute by a canal
     const D = this.dScrew = this.grp("dutch", [0, 0, DUTCHZ]);
     D.add(mesh(box(40, 0.05, 8), M(C.water, 0.2, 0.15), [-14, 0.05, 0], false)); D.add(mesh(box(14, 4, 9), M("#c8ccd2", 0.9), [10, 2, 0]));
@@ -106,6 +113,7 @@ export class ScrewBuildStage extends BuildStage {
     this.cracks.visible = green < 0.5; this.crops.forEach((c, i) => { const k = E(f, T.climbs + 20 + i * 4, T.climbs + 44 + i * 4); c.visible = k > 0; c.scale.set(1, Math.max(1e-3, k * 0.35), 1); c.position.y = HY + 0.12 + 0.175 * k; });
     (this.field.material as THREE.MeshStandardMaterial).color.set(green > 0.5 ? "#8a6a3a" : C.field);
 
+    this.streaks.forEach((st, i) => { st.position.z = -14 + (((f * 0.06 + i * 1.7) % 30) + 30) % 30; });
     // ---- the carrier: cupped hands (3-4), then a bucket (5-6, 100 trips) ----
     const walkPos = (u: number): V3 => { const x = lerp(-3.4, 3.8, u); return [x, slopeY(x), WALKZ]; };
     let nd = 0;
@@ -125,20 +133,22 @@ export class ScrewBuildStage extends BuildStage {
 
     // ---- the shadoof (7-10): dips, swings up ----
     this.part("shadoof", f, T.shadoof + 4, Infinity, 14);
+    const aside = E(f, T.spiral - 16, T.spiral + 8), shX = lerp(-3.3, -12, aside); this.P.shadoof.position.x = shX;
     const cyc = f < T.swings ? 0 : ((f - T.swings) % 60) / 60, tilt = f < T.swings ? 0.55 : lerp(0.55, -0.45, Math.sin(Math.PI * cyc) ** 2 > 0 ? (cyc < 0.5 ? E(cyc, 0.05, 0.45) : 1 - E(cyc, 0.55, 0.95)) : 0);
     this.shPole.rotation.z = tilt;
     { const tip: V3 = [-2.8 * Math.cos(tilt), 2.6 - 2.8 * Math.sin(tilt), 0];
       this.shBucket.position.set(tip[0], Math.max(0.15, tip[1] - 0.8), 0);
-      if (this.P.shadoof.visible) this.rope([-3.3 + tip[0], tip[1], SHZ], [-3.3 + tip[0], Math.max(0.15, tip[1] - 0.8) + 0.18, SHZ], 0.4); }
+      if (this.P.shadoof.visible) this.rope([shX + tip[0], tip[1], SHZ], [shX + tip[0], Math.max(0.15, tip[1] - 0.8) + 0.18, SHZ], 0.4); }
     if (f >= T.sname && f < T.onebucket) this.labels.push({ t: "SHADOOF", col: C.frame, p: [-3.3, 2.7, SHZ], a: win(f, T.sname, T.onebucket), off: [140, -230] });
 
     // ---- the bucket wheel (11-13) ----
-    this.part("wheel", f, T.wheel + 4, Infinity, 14); this.wheelR.rotation.z = f >= T.wheel + 10 ? -(f - T.wheel - 10) * 0.03 : 0;
+    this.part("wheel", f, T.wheel + 4, Infinity, 14); this.P.wheel.position.x = lerp(-5.0, -13, aside); this.wheelR.rotation.z = f >= T.wheel + 10 ? -(f - T.wheel - 10) * 0.03 : 0;
 
     // ---- the pipe (14-15): water pushed in, runs back down ----
-    this.part("pipe", f, T.pipe + 4, Infinity, 14);
+    this.part("pipe", f, T.pipe + 4, T.spiral - 14, 14);
     const pw = f >= T.uphill - 4 && f < T.spiral ? ((f - T.uphill + 4) % 50) / 50 : -1; this.pipeW.visible = pw >= 0;
-    if (pw >= 0) { const u = 0.32 * Math.sin(Math.PI * pw); this.pipeW.position.set(...L3([-5.3, 0.2, PIPEZ], [1.6, HY + 0.3, PIPEZ], u)); this.pipeW.rotation.z = Math.atan2(HY + 0.1, 6.9); }
+    if (pw >= 0) { const u = pw < 0.35 ? 0.45 * E(pw, 0, 0.35) : 0.45 * (1 - E(pw, 0.4, 0.72) ** 1.6); this.pipeW.visible = pw < 0.74; this.pipeW.position.set(...L3([-5.3, 0.2, PIPEZ], [1.6, HY + 0.3, PIPEZ], u)); this.pipeW.rotation.z = Math.atan2(HY + 0.1, 6.9); }
+    this.splash.forEach((d, i) => { const t = (pw - 0.72) / 0.26; d.visible = pw >= 0.72 && t <= 1; if (!d.visible) return; const a = (i / 8) * Math.PI * 2; d.position.set(-5.5 + 0.9 * t * Math.cos(a), 0.15 + 1.6 * t - 2.2 * t * t, PIPEZ + 0.9 * t * Math.sin(a)); });
 
     // ---- the screw (16-25): spiral, tilt + turn, water pockets, leaks, tube, cranks ----
     const sk = this.part("screw", f, T.spiral + 4, Infinity, 14); void sk;
@@ -169,7 +179,7 @@ export class ScrewBuildStage extends BuildStage {
     if (f >= T.hard - 4 && f < T.dutch) {
       const c = along(SL + 0.25, 0, 0);
       this.act("c1", MAN(4), [c[0] + 0.55, HY, SCZ + 0.85], Math.PI, hard ? "stand" : "stir", f * (hard ? 0.1 : 0.3), hard ? { armR: -1.6, armL: -1.6, pitch: 0.25, face: "frown" } : {}).scale.setScalar(pop(f, T.hard - 4, 8));
-      if (f >= T.second) this.act("c2", MAN(3), [c[0] + 0.55, HY, SCZ - 0.85], 0, "stir", f * 0.3 + 1).scale.setScalar(pop(f, T.second, 8));
+      if (f >= T.second) this.act("c2", MAN(3), [c[0] + 1.05, HY, SCZ - 0.9], 0, "stir", f * 0.3 + 1).scale.setScalar(pop(f, T.second, 8));
     }
     if (f >= T.name && f < T.dutch) this.labels.push({ t: "ARCHIMEDES SCREW", col: C.frame, p: along(SL * 0.5, SR + 0.2, 0), a: win(f, T.name, T.dutch), off: [-60, -300] });
     if (f >= T.handle + 4 && f < T.second + 30) this.labels.push({ t: "HANDLE", col: C.dark, p: along(SL + 0.25, 0.9, 0), a: win(f, T.handle + 4, T.second + 30), off: [130, -200] });
@@ -178,10 +188,10 @@ export class ScrewBuildStage extends BuildStage {
     const X = (t: number, p: V3, off: [number, number], len = 40) => { if (f >= t && f < t + len) this.labels.push({ t: "@x", col: C.red, p, a: pop(f, t, 8) * out(f, t + len - 8, 8), off }); };
     const [f0, f1, f2, f3, f4, f5, f6] = AS_FAILS();
     { const p = walkPos(E(f0, T.hands + 4, T.spills + 30)); X(f0, [p[0] + 0.4, p[1] + 0.6, WALKZ], [150, -160]); }   // spills
-    X(f1, [5.4, HY + 0.2, 1.0], [0, -220], 60);                           // still dry
+    X(f1, [5.2, HY + 0.2, 1.0], [0, -220], 60);                           // still dry
     X(f2, [-5.8, 1.2, SHZ], [150, -150]);     // one bucket
-    X(f3, [-5, 2.6, WHZ], [-150, -170], 50);                           // only as high as the wheel
-    X(f4, [-2.6, 1.6, PIPEZ], [150, -170]);                               // runs back down
+    X(f3, [-3.7, 2.55, WHZ], [150, -170], 50);                           // only as high as the wheel
+    X(f4, [-5.3, 0.4, PIPEZ], [150, -190]);                               // runs back down
     X(f5, along(4, -SR, 0.3), [150, 170]);                                // leaks
     X(f6, along(SL + 0.3, 0.6, 0.8), [-160, -170]);                       // hard work
 
@@ -189,12 +199,12 @@ export class ScrewBuildStage extends BuildStage {
     const HERO: O = { c: [-0.2, 2.2, 0.2], d: 33, el: 20, az: 82 };
     const PUSH = (c: V3, d: number, az = 80): O => ({ c, d, el: 12, az });
     const K: [number, O, boolean?][] = [
-      [0, PUSH([5.0, HY + 0.3, 1.0], 11, 70)], [T.q, PUSH([4.0, HY, 1.0], 14, 72)], [T.river, HERO], [T.hands, PUSH([walkPos(0.15)[0], walkPos(0.15)[1] + 1, WALKZ], 13)], [T.spills, PUSH([walkPos(0.75)[0], walkPos(0.75)[1] + 1, WALKZ], 13)], [T.spills + 30, PUSH([0.5, 2.4, WALKZ], 16)],
+      [0, PUSH([5.0, HY + 0.3, 1.0], 11, 70)], [T.q, PUSH([4.0, HY, 1.0], 14, 72)], [T.river, { c: [0.8, 2.0, 0.6], d: 38, el: 24, az: 82 }], [T.hands - 8, { c: [0.8, 2.0, 0.6], d: 38, el: 24, az: 82 }], [T.hands, PUSH([walkPos(0.15)[0], walkPos(0.15)[1] + 1, WALKZ], 13)], [T.spills, PUSH([walkPos(0.75)[0], walkPos(0.75)[1] + 1, WALKZ], 13)], [T.spills + 30, PUSH([0.5, 2.4, WALKZ], 16)],
       [T.trips, HERO], [T.shadoof + 6, PUSH([-4.2, 1.8, SHZ], 14)], [T.onebucket + 30, PUSH([-4.2, 1.8, SHZ], 15)],
       [T.wheel, HERO], [T.wheel + 30, PUSH([-4.4, 1.6, WHZ], 13)], [T.high + 10, PUSH([-4.4, 2.0, WHZ], 14)],
-      [T.pipe, HERO], [T.pipe + 40, { c: [-2, 1.8, PIPEZ], d: 15, el: 30, az: 25 }], [T.uphill + 40, { c: [-2.4, 1.6, PIPEZ], d: 13, el: 28, az: 25 }],
+      [T.pipe, HERO], [T.pipe + 40, { c: [-2, 1.8, PIPEZ], d: 15, el: 30, az: 25 }], [T.uphill + 40, { c: [-3.0, 1.4, PIPEZ], d: 14, el: 28, az: 25 }],
       [T.spiral, HERO], [T.scoop, PUSH(along(SL * 0.45, 0, 0), 13)], [T.leak + 10, PUSH(along(SL * 0.45, 0, 0), 12)],
-      [T.tube + 10, PUSH(along(SL * 0.5, 0, 0), 15)], [T.hard, PUSH(along(SL, 0.4, 0), 10)], [T.second + 20, PUSH(along(SL, 0.4, 0), 11)],
+      [T.tube + 10, PUSH(along(SL * 0.55, 0, 0), 17)], [T.hard, PUSH([along(SL, 0.4, 0)[0] + 0.3, along(SL, 0.4, 0)[1], SCZ], 15)], [T.second + 20, PUSH([along(SL, 0.4, 0)[0] + 0.7, along(SL, 0.4, 0)[1], SCZ], 15)],
       [T.climbs, PUSH([2.5, HY, SCZ - 1], 15)], [T.climbs + 50, PUSH([3.5, HY, 1.0], 18)], [T.name, HERO],
       [T.dutch, { c: [-2, 5, DUTCHZ], d: 34, el: 14, az: 62 }, true], [T.end, { c: [-2, 5, DUTCHZ], d: 30, el: 14, az: 58 }],
     ];
