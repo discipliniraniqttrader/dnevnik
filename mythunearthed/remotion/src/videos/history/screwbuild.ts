@@ -179,7 +179,7 @@ export class ScrewBuildStage extends BuildStage {
     const [f0, f1, f2, f3, f4, f5, f6] = AS_FAILS();
     { const p = walkPos(E(f0, T.hands + 4, T.spills + 30)); X(f0, [p[0] + 0.4, p[1] + 0.6, WALKZ], [150, -160]); }   // spills
     X(f1, [5.4, HY + 0.2, 1.0], [0, -220], 60);                           // still dry
-    X(f2, [-3.3 - 2.8 * Math.cos(-0.45), 2.6 + 1.3, SHZ], [150, -150]);     // one bucket
+    X(f2, [-5.8, 1.2, SHZ], [150, -150]);     // one bucket
     X(f3, [-5, 2.6, WHZ], [-150, -170], 50);                           // only as high as the wheel
     X(f4, [-2.6, 1.6, PIPEZ], [150, -170]);                               // runs back down
     X(f5, along(4, -SR, 0.3), [150, 170]);                                // leaks
