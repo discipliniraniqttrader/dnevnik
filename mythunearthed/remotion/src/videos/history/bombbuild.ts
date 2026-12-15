@@ -272,8 +272,8 @@ export class BombBuildStage extends BuildStage {
     let o = keyCam(K, f);
     if (f < T.high - 10) o = chase(f, lerp(40, 46, E(f, 0, T.high - 10)), 8, lerp(0, -6, E(f, 0, T.high - 10)), 18);
     else if (f >= T.h18 && f < T.drop) o = side(f, 22);
-    else if (f >= T.bounce + 10 && f < T.over + 40) { const q = plainAt(Math.min(f, T.over + 8)) ?? pp; const k = E(f, T.bounce + 10, T.bounce + 30); o = mixO(o, { c: [Math.min(q[0] + 24, -2), 12, 0], d: 46, el: 14, az: -8 }, k); }
-    else if (f >= T.drop && f < T.three + 14) { const q = finalBomb(f) ?? pp; const k = E(f, T.drop, T.drop + 12); o = mixO(o, { c: [Math.min(q[0] + 22, -3), 10, 0], d: 44, el: 22, az: -10 }, k); }
+    else if (f >= T.bounce + 10 && f < T.over + 40) { const q = plainAt(Math.min(f, T.over + 8)) ?? pp; const k = E(f, T.bounce + 10, T.bounce + 30); o = mixO(o, { c: [Math.min(q[0] + 12, -2), 10, 0], d: 40, el: 22, az: -4 }, k); }
+    else if (f >= T.drop && f < T.three + 14) { const q = finalBomb(f) ?? pp; const k = E(f, T.drop, T.drop + 12); o = mixO(o, { c: [Math.min(q[0] + 12, -3), 9.5, 0], d: 40, el: 22, az: -4 }, k); }
     else if (f >= T.spin && f < T.low) { const k = E(f, T.spin, T.spin + 30); o = { c: [pp[0], WL + PH - 1.2, 0], d: lerp(11, 8, k), el: 6, az: lerp(88, 80, k) }; }
     return this.end(o);
   }
