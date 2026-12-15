@@ -18,9 +18,9 @@
 | Priest hole | 10.12 | D | England, 1590s. Being a Catholic priest is a crime. | 1417 | 43,6% | ~70% (0:31 от 0:44) | Най-много пропуснали. Годината е в гласа, а не на екрана. |
 | Gatehouse / murder holes | 10.12 | A | A castle wall is useless if the enemy just walks through the gate. | 1532 | 40,8% | ~78% (0:29 от 0:37) | Най-добро задържане. Кратък клип. |
 | Siege mine (Rochester) | 11.12 | A | You're attacking a castle. | ~6000 | 35.9% | 81.3% ср. (0:32 от 0:39), над 100% в началото = превъртания | НАЙ-ДОБЪР |
-| Secret message | 11.12 | B | How do you send a secret message, when the enemy searches every messenger? | ? | ? | ? | Първи клип с 5 абсурдни опита. |
-| Tomb robbers | 12.12 | A | You're building a tomb for a pharaoh. | ? | ? | ? | |
-| Colosseum lifts v2 | 12.12 | A | You're running the Colosseum. | ? | ? | ? | Петър: първите 2 изречения са излишни. |
+| Secret message | 11.12 | B | How do you send a secret message, when the enemy searches every messenger? | 800 | 35.1% | 82% (0:42 от 0:51) | Първи клип с 5 абсурдни опита. |
+| Tomb robbers | 12.12 | A | You're building a tomb for a pharaoh. | 723 | 63.3% | 61% (0:30 от 0:48) | НАЙ-ЛОШ: няма заплаха в 1-вото изречение | |
+| Colosseum lifts v2 | 12.12 | A | You're running the Colosseum. | 1862 | 42.4% | 81% (0:30 от 0:37) | Петър: първите 2 изречения са излишни. |
 | Hypocaust | (чака) | C+B | This floor could burn your feet. And there's no fire in the room. | | | | 3 опита, краят се връща към началото. |
 | Yakhchal | (чака) | C+B | This is a freezer. In the desert. With no electricity. | | | | |
 | Hannibal rock | (чака) | C+B | This rock is blocking Hannibal's army. So they set it on fire. | | | | |

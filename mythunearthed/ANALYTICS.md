@@ -23,3 +23,13 @@ Slot (day/time), intro type (A/B/C from INTROS.md), length, stayed%, avg % viewe
 
 ## Status
 - 15.12: requested the full export from HERALD (CSV + heatmap + retention curves of the top 3). Waiting for "analytics uploaded" in the voices artifact (analytics/).
+
+## ANALYSIS 15.12 (HR export from HERALD, lifetime to 14.12)
+- Stayed to watch: secret 64.9, siege 64.4, gatehouse 61.7, garderobe 61.2, colosseum 57.6, priest 56.5, tomb 36.7. All are below the 70% target.
+- Intro: a THREAT or opponent in sentence 1 wins (attack / enemy searches). A passive one ("building a tomb") fails at 36.7%. A date first (priest) is weaker.
+- 5 of 7 clips have the biggest loss at 3.5–4.7 s, right after the first sentence or the first cut. Rule: give a visual payoff or the conflict by 3 s, with no static setup.
+- Length: 36–40 s gives 81–85% viewed; 65 s gives 67%. The new builds are 52–74 s, which is a risk. Test them; if they come in under 70%, cut to ≤45 s.
+- Lifecycle: each video lives about 2 days (4582 → 318 views 2 days after the last post). 99.6% of viewers are new, so the channel lives only on the feed. Daily posting is mandatory.
+- Audience: US 25%, GB 7%, IN 6%; ages 25–44 are 54%. The heatmap peaks 18:00–24:00 Sofia, so keep the 18:00 and 21:00 slots.
+- The 2025 hit "Top 10 Insane WW2 Stories" got 9.1k views, 94% viewed, 65.8% stayed. Test WW2 machines in the build format.
+- Shares are about 0 and subs are 43 in total. The ending needs a reason to share or follow.
