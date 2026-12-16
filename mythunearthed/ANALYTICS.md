@@ -33,3 +33,10 @@ Slot (day/time), intro type (A/B/C from INTROS.md), length, stayed%, avg % viewe
 - Audience: US 25%, GB 7%, IN 6%; ages 25–44 are 54%. The heatmap peaks 18:00–24:00 Sofia, so keep the 18:00 and 21:00 slots.
 - The 2025 hit "Top 10 Insane WW2 Stories" got 9.1k views, 94% viewed, 65.8% stayed. Test WW2 machines in the build format.
 - Shares are about 0 and subs are 43 in total. The ending needs a reason to share or follow.
+
+## 16.12 NEW DATA + REEL Dg9ioAYhUUg (werewolf tower)
+- Trebuchet (69 s): 77 views, 51.5% stayed, ~51% viewed. Lock (52 s): 174 views, 58.1% stayed, 67% viewed. Both are worse than the old 36–40 s duels.
+- Our best: siege mine and secret message, both are a DUEL against an enemy. Our worst: builds against nature or physics, with no opponent.
+- Reel: the same build formula ("so you… but…"), but EVERY fail comes from a living antagonist (the werewolf). "You" is a person on screen in danger, there is a mystery and a twist ending ("thank you"), and it is 67 s.
+- CONCLUSION: the format alone is not the problem. The missing piece is an ANTAGONIST and stakes. Every step must answer the enemy's move, and the clip must end with a twist, not "This is X".
+- Next test: a WW2 submarine against a destroyer (depth charges). ≤45 s, night mood, one enemy, every fail caused by the enemy, twist ending.
