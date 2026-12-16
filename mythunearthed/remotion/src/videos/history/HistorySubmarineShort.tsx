@@ -38,10 +38,10 @@ const shipX = (f: number) => {
   return f < T.leaves ? run : run - 3.2 * (f - T.leaves);
 };
 const shipDir = (f: number) => (f < T.turns ? 1 : f < T.turns + 18 ? Math.cos((Math.PI * (f - T.turns)) / 18) : -1);   // scaleX: 1 right, -1 left
-const subFinalX = () => shipX(T.hunter) + 320 + 330;
+const subFinalX = () => shipX(T.behind) + 900;
 const subX = (f: number) => {
   const drift = 0.4 * Math.min(f, T.engines);
-  return f < T.wait ? drift : lerp(0.4 * T.engines, f < T.behind ? subFinalX() : shipX(f) + 650, ss((f - T.wait) / (T.behind + 10 - T.wait)));
+  return f < T.wait ? drift : lerp(0.4 * T.engines, f < T.behind ? subFinalX() : shipX(f) + 900, ss((f - T.wait) / (T.behind + 10 - T.wait)));
 };
 const subY = (f: number) => {
   let y = 400;
@@ -77,13 +77,16 @@ const camKeys = (): [number, Cam][] => [
   [T.behind + 14, { x: 260, y: 10, z: 0.95 }], [T.end, { x: 260, y: 0, z: 1.05 }],
 ];
 const CUTS = new Set([T.wait]);
-const camAt = (f: number): Cam => {
+const camAt = (f: number): Cam => { const c0 = camBase(f);
+  return { x: c0.x + 22 * Math.sin(f * 0.013) + 10 * Math.sin(f * 0.031), y: c0.y + 14 * Math.sin(f * 0.017 + 1), z: c0.z * (1 + 0.025 * Math.sin(f * 0.009)) };
+};
+const camBase = (f: number): Cam => {
   const K = camKeys(); let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++;
   const [a, A] = K[i], [b, B] = K[i + 1]; if (CUTS.has(b) && f >= b) return B; if (CUTS.has(b)) return A;
   const k = ss((f - a) / Math.max(1, b - a)); const c = { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), z: lerp(A.z, B.z, k) };
-  const tk = ss((f - T.behind + 20) / 30); return tk > 0 ? { x: lerp(c.x, shipX(f) + 330, tk), y: lerp(c.y, -60, tk), z: lerp(c.z, 0.8, tk) } : c;
+  const tk = ss((f - T.behind + 20) / 30); return tk > 0 ? { x: lerp(c.x, shipX(f) + 430, tk), y: lerp(c.y, -40, tk), z: lerp(c.z, 0.66, tk) } : c;
 };
-const shake = (f: number) => { let a = 0; for (const b of blasts()) { const d = f - b.t; if (d >= 0 && d < 22) a += (b.y > 800 ? 26 : 14) * Math.exp(-d / 6); }
+const shake = (f: number) => { let a = 0; for (const b of blasts()) { const d = f - b.t; if (d >= 0 && d < 22) a += (b.y > 800 ? 40 : 26) * Math.exp(-d / 5); }
   return [a * Math.sin(f * 2.1), a * Math.cos(f * 2.9)]; };
 
 // ---------------- shapes ----------------
@@ -103,7 +106,7 @@ const Destroyer: React.FC<{ glow?: number }> = () => (
     {[-240, -180].map((x) => <rect key={x} x={x} y={-24} width={22} height={16} rx={4} fill="#111" />)}
   </g>
 );
-const Sub: React.FC<{ flash: number; prop: number }> = ({ flash, prop }) => (
+const Sub: React.FC<{ flash: number; prop: number; crack: number }> = ({ flash, prop, crack }) => (
   <g>
     {flash > 0.01 ? <rect x={-250} y={-48} width={500} height={96} rx={48} fill="none" stroke="#ffffff" strokeWidth={14} opacity={flash} /> : null}
     <rect x={-236} y={-38} width={472} height={76} rx={38} fill="#8fb6d8" opacity={0.55} /><path d="M-64,-30 L-44,-90 L64,-90 L84,-30 Z" fill="#8fb6d8" opacity={0.55} />
@@ -114,10 +117,11 @@ const Sub: React.FC<{ flash: number; prop: number }> = ({ flash, prop }) => (
     <path d="M-232,0 L-262,-26 L-262,26 Z" fill="#14181e" />
     <g transform={`translate(-270 0) scale(1 ${Math.cos(prop)})`}><rect x={-6} y={-24} width={12} height={48} rx={5} fill="#3a3f48" /></g>
     {[...Array(6)].map((_, i) => <circle key={i} cx={-160 + i * 60} cy={6} r={7} fill="#2c3440" />)}
+    {crack > 0.01 ? <path d="M-150,-30 L-128,-8 L-146,6 L-118,22 L-130,34" stroke="#ffffff" strokeWidth={6} fill="none" strokeLinejoin="round" strokeDasharray={140} strokeDashoffset={140 * (1 - crack)} /> : null}
   </g>
 );
 const XMark: React.FC<{ x: number; y: number; k: number; tx: number; ty: number }> = ({ x, y, k, tx, ty }) => k <= 0.01 ? null : (
-  <g opacity={Math.min(1, k * 2)}>
+  <g opacity={k >= 0.3 ? 1 : k / 0.3}>
     <line x1={tx} y1={ty} x2={x} y2={y} stroke="#000" strokeWidth={12} strokeLinecap="round" /><line x1={tx} y1={ty} x2={x} y2={y} stroke="#e8362a" strokeWidth={6} strokeLinecap="round" />
     <g transform={`translate(${x} ${y}) scale(${0.6 + 0.4 * k + 0.15 * Math.sin(Math.PI * cl(k * 1.4))})`}>
       <circle r={56} fill="#000" /><circle r={50} fill="#e8362a" />
@@ -216,19 +220,19 @@ export const HistorySubmarineShort: React.FC = () => {
     const yy = lerp(-10, y, k < 0.08 ? k * k * 12 : k), rot = (f - td) * 6 + i * 40;
     return <g key={i} transform={`translate(${x0 + 14 * Math.sin(f * 0.15 + i)} ${yy}) rotate(${rot})`}><rect x={-26} y={-34} width={52} height={68} rx={12} fill="#0b0d10" stroke="#3b4250" strokeWidth={4} /><rect x={-26} y={-8} width={52} height={8} fill="#3b4250" /></g>; });
   const booms = blasts().map((b, i) => { const d = f - b.t; if (d < 0 || d > 40) return null; const k = d / 40;
-    return <g key={i}><circle cx={b.x} cy={b.y} r={40 + 220 * Math.sqrt(k)} fill="#ffffff" opacity={Math.max(0, 0.95 - 1.6 * k)} /><circle cx={b.x} cy={b.y} r={60 + 520 * k} fill="none" stroke="#ffffff" strokeWidth={14 * (1 - k)} opacity={1 - k} />
+    return <g key={i}><circle cx={b.x} cy={b.y} r={90 + 420 * Math.sqrt(k)} fill="#ffffff" opacity={Math.max(0, 1 - 1.5 * k)} /><circle cx={b.x} cy={b.y} r={60 + 160 * Math.sqrt(k)} fill="#fffbe0" opacity={Math.max(0, 1 - 2.2 * k)} /><circle cx={b.x} cy={b.y} r={60 + 520 * k} fill="none" stroke="#ffffff" strokeWidth={14 * (1 - k)} opacity={1 - k} />
       {[...Array(10)].map((_, j) => <circle key={j} cx={b.x + (hash(j + i * 10) - 0.5) * 160} cy={b.y - d * (3 + 3 * hash(j * 3 + i))} r={8 + 10 * hash(j + 7)} fill="none" stroke="#cfe8ff" strokeWidth={4} opacity={1 - k} />)}</g>; });
   // decoy debris: oil, wood, jacket rise and float
   const dk = (f - T.decoy - 10) / (T.sank - T.decoy - 10);
   const deb = f >= T.decoy + 10 && f < T.wait ? [0, 1, 2, 3, 4].map((i) => {
     const x = subX(T.decoy) + 60 - i * 50 + 18 * Math.sin(f * 0.07 + i), y = Math.max(4 + 4 * Math.sin(f * 0.12 + i), lerp(1580, 0, ss(dk * (1.1 - i * 0.04))));
-    if (i === 0) { const spread = cl((f - T.sank + 6) / 30); return <ellipse key={i} cx={x} cy={y < 10 ? 6 : y} rx={y < 10 ? 60 + 320 * spread : 50} ry={y < 10 ? 12 : 30} fill="#0a0a0a" opacity={0.92} />; }
-    if (i === 4) return <path key={i} transform={`translate(${x + 100} ${y}) rotate(${10 * Math.sin(f * 0.1)})`} d="M-40,-30 L-16,-38 L0,-26 L16,-38 L40,-30 L50,10 L30,10 L30,34 L-30,34 L-30,10 L-50,10 Z" fill="#7a5a2e" stroke="#2b1f10" strokeWidth={5} />;
-    return <rect key={i} x={x - 10 * i - 50} y={y - 10} width={70 + 20 * (i % 2)} height={20} rx={6} fill="#a06a36" stroke="#3a2412" strokeWidth={4} transform={`rotate(${(i * 23) % 40 - 20} ${x} ${y})`} />;
+    if (i === 0) { const spread = ss((f - T.sank + 6) / 50); return y < 10 ? <g key={i}><ellipse cx={x} cy={8} rx={90 + 520 * spread} ry={16 + 6 * spread} fill="#050505" /><ellipse cx={x - 40} cy={4} rx={40 + 260 * spread} ry={4} fill="#6a5a8a" opacity={0.5} /></g> : <ellipse key={i} cx={x} cy={y} rx={70} ry={42} fill="#050505" />; }
+    if (i === 4) return <path key={i} transform={`translate(${x + 140} ${y - 10}) rotate(${10 * Math.sin(f * 0.1)}) scale(1.9)`} d="M-40,-30 L-16,-38 L0,-26 L16,-38 L40,-30 L50,10 L30,10 L30,34 L-30,34 L-30,10 L-50,10 Z" fill="#7a5a2e" stroke="#2b1f10" strokeWidth={5} />;
+    return <g key={i} transform={`rotate(${(i * 23) % 40 - 20} ${x} ${y})`}><rect x={x - 30 * i - 60} y={y - 18} width={170 + 40 * (i % 2)} height={36} rx={8} fill="#a06a36" stroke="#3a2412" strokeWidth={6} /><line x1={x - 30 * i - 40} y1={y} x2={x - 30 * i + 90} y2={y} stroke="#6b4220" strokeWidth={4} /></g>;
   }) : null;
   // the X marks
   const [x0, x1, x2, x3] = SB_FAILS(), [sxs, sys] = W2S(suX, suY);
-  const xk = (t0: number) => (f >= t0 && f < t0 + 40 ? cl((f - t0) / 8) * (1 - E(f, t0 + 32, t0 + 40)) : 0);
+  const xk = (t0: number) => (f >= t0 && f < t0 + 40 ? cl((f - t0 + 1) / 3) * (1 - E(f, t0 + 32, t0 + 40)) : 0);
   const surfaceWave = (x0: number, x1: number) => { let d = `M${x0},0`; for (let x = x0; x <= x1; x += 40) d += ` L${x},${6 * Math.sin(x * 0.02 + f * 0.12)}`; return d; };
   const decoyLabels = f >= T.sank - 20 && f < T.stops;
 
@@ -247,15 +251,18 @@ export const HistorySubmarineShort: React.FC = () => {
           {rings}
           {/* the destroyer */}
           <g transform={`translate(${shX} ${2 * Math.sin(f * 0.1)}) scale(${shipDir(f)} 1)`}><Destroyer /></g>
-          {f < T.stops ? <path d={`M${shX - 330 * shipDir(f)},10 l${-120 * shipDir(f)},-8 l0,16 Z`} fill="#ffffff" opacity={0.7} /> : null}
+          {f < T.stops || f >= T.leaves ? <path d={`M${shX - 330 * shipDir(f)},10 l${-120 * shipDir(f)},-8 l0,16 Z`} fill="#ffffff" opacity={0.7} /> : null}
           {barrels}{booms}
           {/* the sub */}
-          <g transform={`translate(${suX} ${suY}) rotate(${subTilt(f)}) scale(${subDir(f)} 1)`}><Sub flash={flash} prop={enginesOn(f) ? f * 0.8 : 0.3} /></g>
+          <g transform={`translate(${suX} ${suY}) rotate(${subTilt(f)}) scale(${subDir(f)} 1)`}><Sub flash={flash} prop={enginesOn(f) ? f * 0.8 : 0.3} crack={E(f, T.creak + 8, T.creak + 16)} /></g>
           {enginesOn(f) ? [...Array(6)].map((_, i) => { const k = ((f * 0.05 + i / 6) % 1); return <circle key={i} cx={suX - subDir(f) * (290 + 160 * k)} cy={suY + 10 * Math.sin(i * 2 + f * 0.2) - 30 * k} r={6 + 8 * k} fill="none" stroke="#bfe0ff" strokeWidth={3} opacity={0.8 * (1 - k)} />; }) : null}
           {f >= T.up && f < T.behind + 20 ? [...Array(14)].map((_, i) => { const k = ((f * 0.04 + i / 14) % 1); return <circle key={i} cx={suX + (hash(i) - 0.5) * 420} cy={suY - 40 - 300 * k} r={5 + 9 * hash(i + 3)} fill="none" stroke="#dff3ff" strokeWidth={3} opacity={0.8 * (1 - k)} />; }) : null}
           {deb}
           <path d={surfaceWave(-4000, 4000)} stroke="#e8f6ff" strokeWidth={8} fill="none" />
         </g>
+        <defs><radialGradient id="vig" cx="50%" cy="48%" r="75%"><stop offset="0.55" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={0.55} /></radialGradient></defs>
+        <rect width={width} height={height} fill="url(#vig)" />
+        {blasts().map((b, i) => { const d = f - b.t; return d >= 0 && d < 8 ? <rect key={i} width={width} height={height} fill="#fff" opacity={0.55 * (1 - d / 8)} /> : null; })}
         {/* HUD: depth meter */}
         <g transform="translate(64 430)" opacity={1 - E(f, T.behind - 4, T.behind + 8)}>
           <rect x={-14} y={-24} width={124} height={900} rx={22} fill="#000" opacity={0.45} />
