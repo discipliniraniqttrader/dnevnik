@@ -40,3 +40,12 @@ Slot (day/time), intro type (A/B/C from INTROS.md), length, stayed%, avg % viewe
 - Reel: the same build formula ("so you… but…"), but EVERY fail comes from a living antagonist (the werewolf). "You" is a person on screen in danger, there is a mystery and a twist ending ("thank you"), and it is 67 s.
 - CONCLUSION: the format alone is not the problem. The missing piece is an ANTAGONIST and stakes. Every step must answer the enemy's move, and the clip must end with a twist, not "This is X".
 - Next test: a WW2 submarine against a destroyer (depth charges). ≤45 s, night mood, one enemy, every fail caused by the enemy, twist ending.
+
+## 16.12 REEL Dgexd7Rx-8Y (sugarcane press, 11M views) — the formula to copy
+- No antagonist, so an enemy is NOT required. The differences from us:
+  - Pace: one continuous chain ("but... so you..."), a new upgrade every 3–4 s, about 17 steps in 66 s. We have about 8 steps, with pauses.
+  - Frame 1 is the process already happening (a log rolling over cane, juice spraying). We open on a static setup.
+  - Satisfying process visuals: liquid, crushing, glow. A transformation from raw material to finished product.
+  - Close camera that is always moving, with a cut every ~1 s. Fails are shown by action and SFX, not by red ✗ labels.
+  - End: "Congratulations, you just built X, one failure at a time" plus the brand tag "BUILT BY FAILURE".
+- Crane (74 s): ~1500 fast, then stopped. This is typical: the test wave passed on stayed % (~67%), but there was no next pool. Most likely cause: low average % viewed at 74 s and few likes and shares. A second wave can come 1–3 days later.
