@@ -17,27 +17,29 @@ export const textStyle = (size: number, col = "#ffffff"): React.CSSProperties =>
 });
 
 /** reel captions: one short phrase per chunk (a sentence, or halves of a long one), natural case */
-export const reelCaps = (W: Word[]) => {
+export const reelCaps = (W: Word[], maxW = Infinity) => {
   const out: { w: string[]; s: number; e: number }[] = [];
   const sents = [...new Set(W.map((w) => w.sent))];
   sents.forEach((i) => {
     const ws = W.filter((w) => w.sent === i); let parts: Word[][] = [ws];
     if (ws.length > 5) { let k = ws.findIndex((w, j) => j >= 2 && j < ws.length - 2 && /,$/.test(w.w)); k = k < 0 ? Math.ceil(ws.length / 2) - 1 : k; parts = [ws.slice(0, k + 1), ws.slice(k + 1)]; }
+    const cut = (p: Word[]): Word[][] => { if (p.length <= maxW) return [p]; let k = p.findIndex((w, j) => j >= 2 && j < p.length - 2 && /,$/.test(w.w)); if (k < 0 || k + 1 > maxW) k = Math.min(maxW, Math.ceil(p.length / 2)) - 1; return [...cut(p.slice(0, k + 1)), ...cut(p.slice(k + 1))]; };
+    parts = parts.flatMap(cut);
     parts.forEach((p) => out.push({ w: p.map((w) => w.w), s: p[0].s, e: p[p.length - 1].e }));
   });
   for (let i = 0; i < out.length - 1; i++) out[i].e = Math.max(out[i].e, Math.min(out[i + 1].s - 0.03, out[i].e + 0.35));
   return out;
 };
 
-type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; labelSize?: number; reelKeys?: string[]; children?: React.ReactNode };
-export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, labelSize = 66, reelKeys, children }) => {
+type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; labelSize?: number; reelKeys?: string[]; capMax?: number; children?: React.ReactNode };
+export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, labelSize = 66, reelKeys, capMax, children }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null), lref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("HRShell init"));
   const st = useRef<{ r: THREE.WebGLRenderer; s: HRStage; cam: THREE.PerspectiveCamera } | null>(null);
   const [ready, setReady] = useState(false); const done0 = useRef(false);
   const caps = useMemo(() => autoCaps(words), [words]);
-  const rcaps = useMemo(() => (reelKeys ? reelCaps(words) : []), [words, reelKeys]);
+  const rcaps = useMemo(() => (reelKeys ? reelCaps(words, capMax) : []), [words, reelKeys, capMax]);
 
   useEffect(() => {
     let live = true;
