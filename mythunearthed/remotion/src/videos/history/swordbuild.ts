@@ -146,9 +146,9 @@ const camAt = (f: number): O => {
 export class SwordStage extends HRStage {
   P: Record<string, THREE.Object3D> = {};
   hot = M("#e2400c", 0.6, 1); slagM = M("#ff7a1a", 0.5, 2); bladeM = new THREE.MeshStandardMaterial({ color: "#8a8f98", roughness: 0.35, metalness: 0.8 });
-  barM = M("#ff7a1a", 0.5, 2); bloomM = new THREE.MeshStandardMaterial({ color: "#3a3430", roughness: 0.95 });
+  barM = M("#ff7a1a", 0.5, 2); bloomM = new THREE.MeshStandardMaterial({ color: "#3a3430", roughness: 0.95, emissive: "#ff4a10", emissiveIntensity: 0.45 });
   fireL = new THREE.PointLight("#ff8a3a", 4, 10, 1.4); topL = new THREE.PointLight("#ff9a4a", 0, 7, 1.6); slagL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6); swL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6);
-  courses: THREE.Object3D[] = []; ore: THREE.Mesh[] = []; slag: THREE.Mesh[] = []; arms: THREE.Group[] = []; nArm = 0;
+  drops: THREE.Mesh[] = []; courses: THREE.Object3D[] = []; ore: THREE.Mesh[] = []; slag: THREE.Mesh[] = []; arms: THREE.Group[] = []; nArm = 0;
   bags: THREE.Group[] = []; boards: THREE.Mesh[] = [];
   bar!: THREE.Group; hinge!: THREE.Group; halfA!: THREE.Mesh; halfB!: THREE.Mesh; sword!: THREE.Group; tip!: THREE.Group; bloom!: THREE.Mesh;
   hammer!: THREE.Group; tongs: THREE.Mesh[] = []; chip!: THREE.Mesh; steamWater!: THREE.Mesh;
@@ -178,6 +178,7 @@ export class SwordStage extends HRStage {
     const logM = new THREE.MeshStandardMaterial({ color: "#5a3a22", map: woodTex(), roughness: 0.9 }), charM = M("#1a1210", 1);
     for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + 0.3; const l = mesh(cyl(0.05, 0.06, 0.8, 8), i % 2 ? logM : charM, [0.12 * Math.cos(a), 0.12, 0.12 * Math.sin(a)]); l.rotation.set(Math.PI / 2 - 0.35, 0, 0); l.rotation.order = "YXZ"; l.rotation.y = a; R.add(l); }
     for (let i = 0; i < 16; i++) { const a = hash(i * 3.7) * 6.28, r = 0.36 * Math.sqrt(hash(i * 5.1)); const o = mesh(new THREE.DodecahedronGeometry(0.07 + 0.05 * hash(i * 2.9), 0), this.hot, [r * Math.cos(a), 0.08 + 0.06 * hash(i), r * Math.sin(a)]); o.rotation.set(i, i * 1.3, 0); R.add(o); this.ore.push(o); }
+    for (let i = 0; i < 3; i++) { const d = mesh(new THREE.DodecahedronGeometry(0.1, 0), this.hot); R.add(d); this.drops.push(d); }
     // ---- the clay chimney: 6 courses, a tap hole at the front, an air hole at the back ----
     const clayM = new THREE.MeshStandardMaterial({ color: "#ffffff", map: noiseTex(11, [178, 112, 66], 0.45), roughness: 0.95, side: THREE.DoubleSide });
     for (let i = 0; i < 6; i++) { const y0 = (i * CH_H) / 6, r0 = lerp(0.6, 0.36, i / 6), r1 = lerp(0.6, 0.36, (i + 1) / 6), gr = this.grp(`c${i}`, [0, y0, 0]);
@@ -267,6 +268,10 @@ export class SwordStage extends HRStage {
     }
     this.P.taphole.visible = built[0] > 0.5; ((this.P.taphole.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial).emissive.copy(hc);
     if (built[0] > 0.5) this.glowP.put([TAP[0] - 0.08, TAP[1], TAP[2]], 0.35 + 0.35 * h, h > 0.9 ? "#ffe0a0" : "#ff7a2a", 0.5 * h);
+    // three more red rocks are thrown in (sparks puff up as each lands)
+    this.drops.forEach((d, i) => { const t0 = 14 + i * 34, u = cl((f - t0) / 10); d.visible = f >= t0 - 1 && !up; if (!d.visible) return;
+      d.position.set(lerp(-0.9, 0.12 * Math.cos(i * 2), u), 0.16 + 1.1 * (1 - u * u), lerp(-0.3, 0.12 * Math.sin(i * 2), u)); d.rotation.set(f * 0.3, f * 0.2, 0);
+      this.sparks(f, t0 + 10, [d.position.x, 0.18, d.position.z], 26, "#ffb040"); });
     // ---- BLOOMERY: the one label ----
     if (f >= T.bloom && f < T.still + 4) this.labels.push({ t: "BLOOMERY", col: "#d86a2a", p: [0, 1.15, -0.3], a: win(f, T.bloom + 2, T.still + 4, 6), off: [150, -170] });
 
@@ -308,17 +313,13 @@ export class SwordStage extends HRStage {
     } else this.tongs.forEach((t) => (t.visible = false));
     // ---- the bar: fold, flatten, fold again, long ----
     const barOn = f >= T.fold && f < T.long + 4; this.bar.visible = barOn;
-    if (barOn) { const f1 = E(f, T.fold + 6, T.fold + 18), f2 = E(f, T.again + 2, T.again + 14);
-      const flat1 = cl(nHits(f, T.flat, T.again) / 4), flat2 = cl(nHits(f, T.again + 10, T.long + 4) / 3);
-      const folded = (f1 >= 1 && flat1 < 1) || (f2 > 0 && f2 <= 1 && (f2 < 1 || flat2 === 0));
-      const L = f < T.again ? lerp(0.25, f1 >= 1 ? lerp(0.25, 0.3, flat1) : 0.25, 1) : 0.3, foldA = f < T.again ? (flat1 > 0 ? 0 : f1) : (flat2 > 0 ? 0 : f2);
-      const th = folded && foldA >= 1 ? 1 : 1 + (f < T.again ? f1 * (1 - flat1) : f2 * (1 - flat2));
-      this.bar.position.set(ANV[0] + 0.05, ANV[1] + 0.02, ANV[2]); this.bar.scale.set(L / 0.25 * (foldA > 0 && foldA < 1 ? 1 : 1), th, 1);
-      this.hinge.rotation.z = Math.PI * foldA; this.halfB.visible = foldA > 0 || true;
-      if (foldA >= 1) { this.hinge.rotation.z = Math.PI; }
-      if (foldA === 0) this.hinge.rotation.z = 0;
+    if (barOn) { const late = f >= T.again, fa = late ? E(f, T.again + 2, T.again + 14) : E(f, T.fold + 6, T.fold + 18);
+      const m = late ? cl(nHits(f, T.again + 10, T.long + 4) / 3) : cl(nHits(f, T.flat, T.again) / 4);
+      this.bar.position.set(ANV[0] + 0.05, ANV[1] + 0.02, ANV[2]); this.bar.scale.setScalar(1);
+      if (m > 0) { const len = lerp(0.25, 0.5, m); this.halfB.visible = false; this.hinge.rotation.z = 0; this.halfA.position.x = 0; this.halfA.scale.set(len / 0.25, lerp(2, 1, m), 1); }
+      else { this.halfB.visible = true; this.halfA.position.x = -0.125; this.halfA.scale.set(1, 1, 1); this.hinge.rotation.z = Math.PI * fa; }
       const glowH = 0.85 - 0.15 * Math.sin(f * 0.05); this.barM.color.set(hotCol(glowH)); this.barM.emissive.set(hotCol(glowH)); this.barM.emissiveIntensity = 1.8;
-      if (f >= T.long - 2) this.bar.scale.multiplyScalar(Math.max(1e-3, 1 - E(f, T.long - 2, T.long + 4)));
+      if (f >= T.long - 2) this.bar.scale.setScalar(Math.max(1e-3, 1 - E(f, T.long - 2, T.long + 4)));
     }
     // ---- hammer: lifts and strikes on each hit; sparks ----
     const HT = hits(), hOn = f >= T.hammer + 2 && f < T.bends - 2; this.hammer.visible = hOn;
