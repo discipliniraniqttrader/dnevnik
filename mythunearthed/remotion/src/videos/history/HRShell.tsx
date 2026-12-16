@@ -5,19 +5,19 @@ import * as THREE from "three";
 import { HRStage, Label, Word, autoCaps, cl, E } from "./hrkit";
 
 export const SAFE = 80;
-const FONT = "HRFredoka";
+export const FONT = "HRFredoka";
 let fontP: Promise<void> | null = null;
-const loadFont = () => (fontP ??= new FontFace(FONT, `url(${staticFile("fonts/fredoka-latin-700-normal.woff2")})`, { weight: "700" })
+export const loadFont = () => (fontP ??= new FontFace(FONT, `url(${staticFile("fonts/fredoka-latin-700-normal.woff2")})`, { weight: "700" })
   .load().then((ff) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(ff); }).catch(() => undefined));
 
-const outline = (w: number, c = "#000") => { const s: string[] = []; for (let a = 0; a < 16; a++) s.push(`${(w * Math.cos((a * Math.PI) / 8)).toFixed(1)}px ${(w * Math.sin((a * Math.PI) / 8)).toFixed(1)}px 0 ${c}`); return s.join(","); };
-const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
+export const outline = (w: number, c = "#000") => { const s: string[] = []; for (let a = 0; a < 16; a++) s.push(`${(w * Math.cos((a * Math.PI) / 8)).toFixed(1)}px ${(w * Math.sin((a * Math.PI) / 8)).toFixed(1)}px 0 ${c}`); return s.join(","); };
+export const textStyle = (size: number, col = "#ffffff"): React.CSSProperties => ({
   fontFamily: `${FONT}, Arial Black, sans-serif`, fontWeight: 700, fontSize: size, color: col, lineHeight: 1.05, textAlign: "center",
   textShadow: `${outline(Math.max(4, size * 0.09))}, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.5)`, letterSpacing: 1,
 });
 
 /** reel captions: one short phrase per chunk (a sentence, or halves of a long one), natural case */
-const reelCaps = (W: Word[]) => {
+export const reelCaps = (W: Word[]) => {
   const out: { w: string[]; s: number; e: number }[] = [];
   const sents = [...new Set(W.map((w) => w.sent))];
   sents.forEach((i) => {
