@@ -314,5 +314,22 @@
   "description": "Your field is up on a hill and the river is down below. Carry it by hand? A bucket on a pole? A wheel of buckets? A pipe? Then you wrap a tube around a pole, tilt it into the river and turn it. This is the Archimedes screw, and giant ones still keep the Netherlands dry today.\n#history #engineering #archimedes #shorts",
   "pinned_comment": "Which attempt would you have tried first?",
   "ready": true
+ },
+ {
+  "slot": "2026-12-17 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_bouncing_bomb.mp4",
+  "parts": [
+   "hr_bouncing_bomb.mp4.part00",
+   "hr_bouncing_bomb.mp4.part01",
+   "hr_bouncing_bomb.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_bouncing_bomb.jpg",
+  "title": "How to Bounce a Bomb Into a Dam #shorts",
+  "description": "1943. You have to blow up a giant dam. Bombs miss, torpedoes hit the nets, a skipping bomb flies right over. So you spin it backwards, fly exactly 18 meters above the water at night using two lights, and bounce it three times into the wall. This is the bouncing bomb, and it was tested with golf balls in a bathtub.\n#history #ww2 #engineering #shorts",
+  "pinned_comment": "Would you have flown 18 meters above the water at night?",
+  "ready": true
  }
 ]
