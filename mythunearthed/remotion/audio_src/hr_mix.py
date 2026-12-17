@@ -20,6 +20,7 @@ CFG = {  # bpm, chord roots (midi) per bar, minor?, reveal frame key in T
     "hr_bouncing_bomb": dict(bpm=104, roots=[45, 45, 41, 43], reveal="boom"),
     "hr_submarine": dict(bpm=88, roots=[38, 38, 34, 36], reveal="behind"),
     "hr_iron_sword": dict(bpm=100, roots=[40, 40, 36, 38], reveal="hold"),
+    "hr_mulberry": dict(bpm=96, roots=[43, 43, 39, 41], reveal="mulberry"),
 }[NAME]
 CJ = json.load(open(os.path.join(R, "tools/hr/work/cuts.json")))[NAME]; T = {k: v / 30 for k, v in CJ["T"].items()}; CUTS = CJ["cuts"]
 

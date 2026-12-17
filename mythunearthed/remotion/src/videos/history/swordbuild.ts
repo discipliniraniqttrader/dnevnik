@@ -78,7 +78,7 @@ const nHits = (f: number, a: number, b: number) => hits().filter((t) => t >= a &
 
 // the bloom path: half out of the tap hole -> dragged to the anvil
 const BLOOM_OUT: V3 = [-0.78, 0.16, 0.05];
-const bloomAt = (f: number): V3 => { const k = E(f, T.drag + 4, T.drag + 34); const p: V3 = [lerp(BLOOM_OUT[0], ANV[0], k), lerp(BLOOM_OUT[1], ANV[1] + 0.09, k) + 0.5 * Math.sin(Math.PI * k), lerp(BLOOM_OUT[2], ANV[2], k)];
+const bloomAt = (f: number): V3 => { const k = E(f, T.drag + 2, T.drag + 24); const p: V3 = [lerp(BLOOM_OUT[0], ANV[0], k), lerp(BLOOM_OUT[1], ANV[1] + 0.09, k) + 0.5 * Math.sin(Math.PI * k), lerp(BLOOM_OUT[2], ANV[2], k)];
   if (f < T.spongy + 4) p[0] = lerp(TAP[0] + 0.1, BLOOM_OUT[0], E(f, T.spongy - 8, T.spongy + 4)); return p; };
 
 // the sword: where it is and how it is held

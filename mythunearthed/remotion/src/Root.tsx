@@ -10,6 +10,7 @@ import { HistoryEgyptLockShort, HR_EGYPTLOCK_TOTAL } from "./videos/history/Hist
 import { HistoryArchimedesShort, HR_ARCHSCREW_TOTAL } from "./videos/history/HistoryArchimedesShort";
 import { HistoryBouncingBombShort, HR_BOUNCEBOMB_TOTAL } from "./videos/history/HistoryBouncingBombShort";
 import { HistoryIronSwordShort, HR_IRONSWORD_TOTAL } from "./videos/history/HistoryIronSwordShort";
+import { HistoryMulberryShort, HR_MULBERRY_TOTAL } from "./videos/history/HistoryMulberryShort";
 import { HistorySubmarineShort, HR_SUBMARINE_TOTAL } from "./videos/history/HistorySubmarineShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
 
@@ -25,6 +26,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HistoryArchimedesShort" component={HistoryArchimedesShort} durationInFrames={HR_ARCHSCREW_TOTAL} {...V} />
     <Composition id="HistoryBouncingBombShort" component={HistoryBouncingBombShort} durationInFrames={HR_BOUNCEBOMB_TOTAL} {...V} />
     <Composition id="HistoryIronSwordShort" component={HistoryIronSwordShort} durationInFrames={HR_IRONSWORD_TOTAL} {...V} />
+    <Composition id="HistoryMulberryShort" component={HistoryMulberryShort} durationInFrames={HR_MULBERRY_TOTAL} {...V} />
     <Composition id="HistorySubmarineShort" component={HistorySubmarineShort} durationInFrames={HR_SUBMARINE_TOTAL} {...V} />
     <Composition id="HRElephantTest" component={HRElephantTest} durationInFrames={10} {...V} />
     <Composition id="HRCharTest" component={HRCharTest} durationInFrames={40} {...V} />
