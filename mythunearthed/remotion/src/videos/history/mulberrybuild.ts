@@ -71,14 +71,14 @@ const segs = (): Seg[] => [
   { t: T.storm, c: [-40, 3, PIER_Z], d: 85, az: -150, el: 10 },
   { t: T.block, c: [BLOCK_X, 3, 0], d: 150, az: -110, el: 12 },
   { t: T.better, c: [BLOCK_X + 30, 2, 20], d: 110, az: 160, el: 20, one: [{ c: [BLOCK_X + 30, 2, 20], d: 140, el: 22, az: 150 }, { c: [BLOCK_X + 20, 2, 20], d: 120, el: 18, az: 170 }] },
-  { t: T.docks, c: [-60, 3, 120], d: 80, az: -150, el: 10 },
-  { t: T.boxes, c: [YARD[0], 8, YARD[2]], d: 110, az: -140, el: 14 },
+  { t: T.docks, c: [-440, 6, -120], d: 170, az: -120, el: 10 },
+  { t: T.boxes, c: [YARD[0] + 50, 8, YARD[2] - 10], d: 200, az: -140, el: 18 },
   { t: T.float, c: (f) => caisPos(f, 0), d: 120, az: -120, el: 12 },
   { t: T.sinkc, c: [CAIS_X, 2, -40], d: 150, az: -110, el: 10 },
   { t: T.wall, c: [CAIS_X + 40, 0, 0], d: 360, az: 175, el: 30, one: [{ c: [CAIS_X + 60, 0, 0], d: 420, el: 34, az: 170 }, { c: [CAIS_X + 40, 0, 0], d: 360, el: 28, az: 180 }] },
-  { t: T.tide, c: [-55, 4, RAMP_Z], d: 95, az: -120, el: 10 },
+  { t: T.tide, c: [-45, 5, RAMP_Z], d: 110, az: -140, el: 10, one: [{ c: [-45, 5, RAMP_Z], d: 120, el: 10, az: -146 }, { c: [-50, 6, RAMP_Z], d: 100, el: 12, az: -134 }] },
   { t: T.roads, c: [PH[0] + 30, 6, PH[2]], d: 120, az: -120, el: 16 },
-  { t: T.trucks, c: (f) => [truckX(f, 1), 3, PH[2]], d: 75, az: -60, el: 16 },
+  { t: T.trucks, c: (f) => [truckX(f, 1), 3, PH[2]], d: 75, az: -70, el: 20 },
   { t: T.mulberry, c: [-120, 0, 30], d: 300, az: -150, el: 26, one: [{ c: [-120, 0, 30], d: 280, el: 22, az: -160 }, { c: [-140, 0, 20], d: 340, el: 30, az: -140 }] },
   { t: T.secret, c: [PH[0] + 40, 6, PH[2]], d: 130, az: -70, el: 14 },
   { t: T.towed, c: [-150, 0, 0], d: 520, az: -150, el: 30, one: [{ c: [-160, 0, 20], d: 200, el: 16, az: -160 }, { c: [-170, 0, 0], d: 720, el: 34, az: -135 }] },
@@ -195,9 +195,9 @@ export class MulberryStage extends HRStage {
     if (st > 0.05) this.puffs.column(f, { at: [-40, 40, PIER_Z], t0: T.storm - 6, k: Math.round(260 * st), life: 10, rise: -40, spread: 160, size: [0.25, 0.25], col: "#b8c4d8", op: 0.5 * st, seed: 3 });
     // ---- the hero ship: sails in, grounds on the bar (sand + foam), tilts ----
     { const x = heroX(f), g = this.hero; const stuck = E(f, T.stuck, T.stuck + 8); g.visible = f < T.block + 20;
-      g.position.set(x, seaY(x, 0, f) * (1 - stuck) + 1.5 * stuck + 0.5, 0); g.rotation.set(0.03 * Math.sin(f * 0.12) * (1 - stuck) + 0.06 * stuck, 0, -0.05 * stuck);
-      if (f < T.stuck) this.puffs.column(f, { at: [x - 40, seaY(x - 40, 0, f) + 0.5, 0], t0: 0, k: 18, life: 14, rise: 2.5, spread: 8, size: [0.8, 2.2], col: "#f4f8ff", op: 0.8, seed: 5 });
-      if (f >= T.stuck && f < T.stuck + 30) this.puffs.column(f, { at: [x - 40, 1, 0], t0: T.stuck, t1: T.stuck + 8, k: 50, life: 26, rise: 4, spread: 18, size: [2, 6], col: "#c8a878", op: 0.8, seed: 6 }); }
+      g.position.set(x, seaY(x, 0, f) * (1 - stuck) + 1.5 * stuck + 0.5, 0); g.rotation.set(0.03 * Math.sin(f * 0.12) * (1 - stuck) + 0.12 * stuck, 0, 0.07 * stuck);
+      if (f < T.stuck) this.puffs.column(f, { at: [x + 40, seaY(x - 40, 0, f) + 0.5, 0], t0: 0, k: 18, life: 14, rise: 2.5, spread: 8, size: [0.8, 2.2], col: "#f4f8ff", op: 0.8, seed: 5 });
+      if (f >= T.stuck && f < T.stuck + 30) this.puffs.column(f, { at: [x + 38, 1, 0], t0: T.stuck, t1: T.stuck + 10, k: 90, life: 30, rise: 7, spread: 30, size: [3, 9], col: "#d8b888", op: 0.9, seed: 6 }); this.spray(f, [x + 38, 1, 0], T.stuck, 1.6, 4); }
     // the other transports wait offshore; later two of them moor at the pierhead
     this.ships.forEach((g, i) => { const moor = i < 2 && f >= T.roads; const x = moor ? PH[0] - 37 : -420 - 70 * (i % 3), z = moor ? PH[2] + (i ? 95 : 0) : -260 + i * 140;
       g.position.set(x, seaY(x, z, f) + 1, z); g.rotation.set(0.02 * Math.sin(f * 0.1 + i), moor ? Math.PI / 2 : 0.2, 0); });
@@ -230,10 +230,12 @@ export class MulberryStage extends HRStage {
     // tow ropes (re-using the pole mesh idea is overkill: thin rods)
     // ---- the tide: a fixed ramp to a ship; the ship rides up and down, the ramp floods / hangs ----
     const rampOn = f >= T.tide - 6 && f < T.roads + 30; this.ramp.visible = rampOn; this.rampShip.visible = rampOn; this.P.pole.visible = f >= T.tide - 6 && f < T.trucks;
-    if (rampOn) { const ty = tideY(f); rodTo(this.ramp, [-5, 2.2, RAMP_Z], [-45, 2.2, RAMP_Z]); this.ramp.scale.set(1, 1, 1); this.ramp.rotation.set(0, 0, Math.PI / 2); this.ramp.scale.set(1, 1, 1);
-      this.ramp.position.set(-25, 2.2, RAMP_Z); this.ramp.rotation.set(0, 0, 0);
-      this.rampShip.position.set(-80, seaY(-80, RAMP_Z, f) + 0.5, RAMP_Z); this.rampShip.rotation.set(0, 0, 0); void ty;
-      if (tideY(f) > 2.5) this.spray(f, [-44, tideY(f) + 0.5, RAMP_Z], T.tide + 30 + 10 * Math.floor((f - T.tide - 30) / 10), 0.6, 9); }
+    if (rampOn) { const sy = seaY(-80, RAMP_Z, f) + 0.5, deck = sy + 4, slip = E(f, T.tide + 40, T.tide + 50);
+      const A: V3 = [-6, ground(-6) + 0.6, RAMP_Z], B: V3 = [lerp(-48, -44, slip), lerp(deck + 0.5, tideY(f) - 1.5, slip * slip), RAMP_Z];
+      const dv = new THREE.Vector3(B[0] - A[0], B[1] - A[1], 0), L = dv.length(); this.ramp.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, RAMP_Z);
+      this.ramp.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dv.normalize()); this.ramp.scale.set(L / 40, 1, 1);
+      this.rampShip.position.set(-80, sy, RAMP_Z); this.rampShip.rotation.set(0, 0, 0);
+      this.spray(f, [-45, tideY(f), RAMP_Z], T.tide + 49, 1.3, 9); }
     this.P.pole.position.set(-48, ground(-48), RAMP_Z + 10);
     // ---- the floating road: pierhead slides up its legs; pontoon spans follow the tide ----
     const pk = pop(f, T.roads, 12); this.P.pierhead.visible = f >= T.roads; this.P.pierhead.scale.setScalar(Math.max(1e-3, pk));
