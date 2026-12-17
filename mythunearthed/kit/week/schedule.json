@@ -331,5 +331,23 @@
   "description": "1943. You have to blow up a giant dam. Bombs miss, torpedoes hit the nets, a skipping bomb flies right over. So you spin it backwards, fly exactly 18 meters above the water at night using two lights, and bounce it three times into the wall. This is the bouncing bomb, and it was tested with golf balls in a bathtub.\n#history #ww2 #engineering #shorts",
   "pinned_comment": "Would you have flown 18 meters above the water at night?",
   "ready": true
+ },
+ {
+  "slot": "2026-12-17 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_iron_sword.mp4",
+  "parts": [
+   "hr_iron_sword.mp4.part00",
+   "hr_iron_sword.mp4.part01",
+   "hr_iron_sword.mp4.part02",
+   "hr_iron_sword.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_iron_sword.jpg",
+  "title": "Raiders Come in 3 Days. You Only Have Rocks #shorts",
+  "description": "Raiders will burn your village in three days, and all you have is red rocks. A campfire, a clay chimney, goatskin bellows, a hammer and a bucket of water. Step by step, one failure at a time, the rocks become a sword.\n#history #iron #blacksmith #shorts",
+  "pinned_comment": "Would you have finished it in 3 days?",
+  "ready": true
  }
 ]
