@@ -84,3 +84,10 @@
 
 ## ПРАВИЛО (15.12, Петър): ПОКАЗВАЙ ПРОВАЛА
 Всеки неуспешен вариант се ВИЖДА как се проваля на екрана (камъкът не мърда, въжето се къса, водата се изтича, крадецът отваря), а не само се казва. ~1-1.5 сек: опит → видим провал → червено ✗ / звук.
+
+## RULES FROM PETAR (17.12, after sword/mulberry)
+- First 3–4 s: it must be clear WHO is doing it and WHY (a person in frame and the threat visible), not a fire with rocks out of context. The viewer has no obligation to watch; if they don't understand within 2 s, they swipe.
+- Camera: moves ONLY to show a change or follow an action. Idle spins with nothing changing are forbidden; they look stupid.
+- Cuts: not every 1–2 s for the sake of it. Hold a shot while something changes; cut when something new happens. No repetitive identical angles.
+- A story with an enemy/threat (raiders) works. Engineering without an enemy (Mulberry) does not; DROPPED.
+- The style of the sword (dusk, glow, shadows) is approved as a direction.
