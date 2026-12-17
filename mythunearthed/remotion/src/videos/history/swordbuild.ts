@@ -14,7 +14,7 @@ export const ISW = words.words as Word[];
 export const IS_FRAMES = Math.ceil(words.duration * 30);
 const { s, sw } = sents(ISW, IS_FRAMES);
 export const T = {
-  raid: 0, q: sw(0, "all"), rocks: sw(0, "all"), fire: s(1), weak: sw(1, "weak"), clay: sw(1, "clay"), roar: sw(1, "roar"), bloom: sw(1, "roar") + 20,
+  raid: 0, q: sw(0, "all"), rocks: sw(0, "all"), fire: s(1), weak: sw(1, "weak"), clay: sw(1, "clay"), roar: sw(1, "roar"), bloom: sw(1, "roar") + 6,
   still: s(2), bag: sw(2, "goatskin"), white: sw(2, "white"),
   arms: s(3), plank: sw(3, "plank"), feet: sw(3, "feet"),
   slag: s(4), spongy: sw(4, "spongy"), drag: sw(4, "drag"), hammer: sw(4, "hammer"),
@@ -61,15 +61,16 @@ const heat = (f: number) => {
 const hotCol = (h: number) => { const a = new THREE.Color("#5a1a08"), b = new THREE.Color("#e2400c"), c = new THREE.Color("#ff8a1e"), d = new THREE.Color("#fff3d2");
   return h < 0.3 ? a.lerp(b, h / 0.3) : h < 0.65 ? b.lerp(c, (h - 0.3) / 0.35) : c.lerp(d, (h - 0.65) / 0.35); };
 // hand bag pumping speed (1 = full), sags when the arms give out
+const L3h = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const handPump = (f: number) => (f < T.bag || f >= T.plank + 6 ? 0 : 1 - 0.8 * E(f, T.arms + 4, T.arms + 34));
-const feetOn = (f: number) => f >= T.feet - 6;
+const feetOn = (f: number) => f >= T.plank + 10;
 
 // hammer hits (frames)
 const hits = () => {
   const L: number[] = [];
   for (let t = T.hammer + 10; t < T.fold - 2; t += 12) L.push(t);
-  for (let t = T.flat + 2; t < T.again; t += 10) L.push(t);
-  for (let t = T.again + 18; t < T.long + 4; t += 10) L.push(t);
+  for (let t = T.flat + 2; t < T.again; t += 8) L.push(t);
+  for (let t = T.again + 14; t < T.long + 4; t += 9) L.push(t);
   for (let t = T.long + 6; t < T.bends - 4; t += 10) L.push(t);
   return L;
 };
@@ -85,13 +86,11 @@ const swordAt = (f: number) => {
   if (f < T.bends) return { p: [ANV[0] - 0.1, ANV[1] + 0.012, ANV[2]] as V3, r: [0, 0, -Math.PI / 2] as V3, held: false };
   if (f < T.plunge) { // swing at the post
     const k = E(f, T.bends + 2, HIT_BEND()), rec = E(f, HIT_BEND() + 10, HIT_BEND() + 24);
-    const hand: V3 = [POST[0] + 0.95, 1.05 + 0.25 * (1 - k), POST[2] + 0.1]; return { p: hand, r: [0, 0, lerp(-0.4, 1.35, k) - 0.25 * rec] as V3, held: true };
+    const hand: V3 = [POST[0] + 0.52, 1.0 + 0.25 * (1 - k), POST[2] + 0.02]; return { p: hand, r: [0, 0, lerp(-0.4, 1.35, k) - 0.3 * rec] as V3, held: true };
   }
   if (f < T.congrats) { // down into the water, out again, one more hit
-    const dn = E(f, T.plunge + 8, T.plunge + 18), up = E(f, T.glass - 14, T.glass - 2), sw2 = E(f, T.glass, T.glass + 6);
-    const y = lerp(1.25, 0.62, dn) + 0.6 * up;
-    if (sw2 > 0) { const hand: V3 = [POST[0] + 0.95, 1.05, POST[2] + 0.1]; return { p: hand, r: [0, 0, lerp(-0.4, 1.35, sw2)] as V3, held: true }; }
-    return { p: [TRO[0], y, TRO[2]] as V3, r: [0, 0, Math.PI] as V3, held: true };
+    const dn = E(f, T.plunge + 8, T.plunge + 18), up = E(f, T.glass - 16, T.glass - 2);
+    return { p: [lerp(TRO[0], TRO[0] + 0.3, up), lerp(1.25, 0.62, dn) + 0.2 * up, TRO[2]] as V3, r: [0, 0, lerp(Math.PI, 0.5, up)] as V3, held: true };
   }
   if (f < T.hold) return { p: [ANV[0] + 0.25, ANV[1] + 0.012, ANV[2] - 0.05] as V3, r: [0, 0.3, -Math.PI / 2] as V3, held: false };
   return { p: HOLD, r: [0, Math.PI / 2, -0.06] as V3, held: true };
@@ -101,7 +100,7 @@ const swordHeat = (f: number) => {
   if (f < T.plunge - 4) return 0;
   return f < T.plunge + 16 ? 0.85 : lerp(0.85, 0, E(f, T.plunge + 16, T.hiss + 16));
 };
-const bendAmt = (f: number) => (f >= HIT_BEND() && f < T.plunge - 2 ? 0.75 * E(f, HIT_BEND(), HIT_BEND() + 4) : 0);
+const bendAmt = (f: number) => (f >= HIT_BEND() && f < T.plunge - 2 ? E(f, HIT_BEND(), HIT_BEND() + 6) : 0);
 
 // ---------------- camera: a cut every ~1.2 s, every shot moves ----------------
 type Seg = { t: number; c: V3 | ((f: number) => V3); d: number; az: number; el: number; one?: [O, O] };
@@ -112,17 +111,17 @@ const segs = (): Seg[] => [
   { t: T.roar, c: [0, 1.55, 0], d: 2.4, az: -30, el: 12 },
   { t: T.bloom, c: [0, 0.9, 0], d: 4.6, az: -25, el: 10, one: [{ c: [0, 0.95, 0], d: 5.6, el: 8, az: -40 }, { c: [0, 0.95, 0], d: 4.4, el: 12, az: -22 }] },
   { t: T.still, c: [-0.2, 0.8, 0], d: 2.2, az: -15, el: 12 },
-  { t: T.bag, c: [-0.05, 0.35, -1.25], d: 2.0, az: -45, el: 22 },
+  { t: T.bag, c: [-0.1, 0.3, -1.0], d: 1.9, az: -55, el: 26, one: [{ c: [-0.1, 0.3, -1.2], d: 2.4, el: 22, az: -104 }, { c: [-0.1, 0.28, -1.25], d: 2.0, el: 18, az: -84 }] },
   { t: T.white, c: [-0.45, 0.22, 0], d: 1.1, az: -10, el: 14 },
-  { t: T.arms, c: [-0.1, 0.35, -1.4], d: 1.9, az: -40, el: 20 },
-  { t: T.plank, c: [0.2, 0.45, -1.55], d: 2.7, az: -55, el: 18 },
+  { t: T.arms, c: [-0.15, 0.3, -1.5], d: 1.6, az: -60, el: 24, one: [{ c: [-0.15, 0.25, -1.5], d: 1.9, el: 24, az: -96 }, { c: [-0.15, 0.25, -1.5], d: 1.6, el: 20, az: -82 }] },
+  { t: T.plank, c: [0.2, 0.5, -1.55], d: 1.7, az: -88, el: 10, one: [{ c: [0.2, 0.42, -1.55], d: 3.0, el: 6, az: -84 }, { c: [0.2, 0.45, -1.55], d: 2.6, el: 9, az: -96 }] },
   { t: T.slag, c: [-0.95, 0.12, 0.25], d: 1.6, az: -20, el: 22 },
   { t: T.spongy, c: (f) => bloomAt(f), d: 1.3, az: -25, el: 22 },
   { t: T.hammer, c: [ANV[0], ANV[1] + 0.05, ANV[2]], d: 1.35, az: -15, el: 18 },
   { t: T.fold, c: [ANV[0], ANV[1] + 0.03, ANV[2]], d: 1.1, az: -10, el: 24 },
-  { t: T.bends, c: [POST[0] + 0.4, 1.0, POST[2]], d: 1.4, az: -90, el: 8 },
+  { t: T.bends, c: [POST[0] + 0.25, 1.05, POST[2]], d: 1.4, az: -90, el: 6, one: [{ c: [POST[0] + 0.3, 1.05, POST[2]], d: 1.7, el: 5, az: -92 }, { c: [POST[0] + 0.2, 1.08, POST[2]], d: 1.25, el: 7, az: -86 }] },
   { t: T.plunge, c: [TRO[0], 0.55, TRO[2]], d: 1.7, az: -35, el: 16 },
-  { t: T.glass, c: [POST[0] + 0.4, 1.0, POST[2]], d: 1.4, az: -90, el: 8 },
+  { t: T.glass, c: [TRO[0], 1.04, TRO[2]], d: 1, az: -90, el: 5, one: [{ c: [TRO[0] + 0.3 - 0.22, 0.82 + 0.4, TRO[2]], d: 1.75, el: 6, az: -96 }, { c: [TRO[0] + 0.3 - 0.22, 0.82 + 0.4, TRO[2]], d: 1.5, el: 5, az: -84 }] },
   { t: T.day3, c: [-1.2, 0.8, 0], d: 6, az: -30, el: 14, one: [{ c: [-1.2, 0.7, 0.4], d: 6.5, el: 16, az: -40 }, { c: [-0.6, 1.4, 0], d: 8.5, el: 9, az: -16 }] },
   { t: T.come, c: [RIDGE_X, RIDGE_TOP, 0], d: 30, az: -4, el: 3, one: [{ c: [RIDGE_X - 2, RIDGE_TOP + 1, 0], d: 40, el: 4, az: -3, fov: 36 }, { c: [RIDGE_X - 4, RIDGE_TOP + 0.5, 0], d: 34, el: 4, az: -1, fov: 30 }] },
   { t: T.hold, c: HOLD, d: 0.9, az: -10, el: 6, one: [{ c: [HOLD[0], HOLD[1] + 0.4, HOLD[2]], d: 1.25, el: 4, az: -30, fov: 36 }, { c: [HOLD[0] - 1.5 + 11.4, 1.42, HOLD[2] - 0.2], d: 11.4, el: 0.9, az: 0, fov: 40 }] },
@@ -165,7 +164,7 @@ export class SwordStage extends HRStage {
   P: Record<string, THREE.Object3D> = {};
   hot = M("#e2400c", 0.6, 1); slagM = M("#ff7a1a", 0.5, 2); bladeM = new THREE.MeshStandardMaterial({ color: "#9aa2ac", roughness: 0.35, metalness: 0.3 });
   barM = M("#ff7a1a", 0.5, 2); bloomM = new THREE.MeshStandardMaterial({ color: "#3a3430", roughness: 0.95, emissive: "#ff4a10", emissiveIntensity: 0.45 });
-  fireL = new THREE.PointLight("#ff8a3a", 4, 10, 1.4); topL = new THREE.PointLight("#ff9a4a", 0, 7, 1.6); slagL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6); swL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6);
+  fireL = new THREE.PointLight("#ff8a3a", 4, 10, 1.4); topL = new THREE.PointLight("#ff9a4a", 0, 7, 1.6); slagL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6); swL = new THREE.PointLight("#ff7a1a", 0, 3, 1.6); keyL = new THREE.PointLight("#ffe2c0", 0, 6, 1.2); bagL = new THREE.PointLight("#ffb070", 0, 5, 1.3); bladeSegs: THREE.Group[] = [];
   drops: THREE.Mesh[] = []; raiders: THREE.Group[] = []; courses: THREE.Object3D[] = []; ore: THREE.Mesh[] = []; slag: THREE.Mesh[] = []; arms: THREE.Group[] = []; nArm = 0;
   bags: THREE.Group[] = []; boards: THREE.Mesh[] = [];
   bar!: THREE.Group; hinge!: THREE.Group; halfA!: THREE.Mesh; halfB!: THREE.Mesh; sword!: THREE.Group; tip!: THREE.Group; bloom!: THREE.Mesh;
@@ -174,7 +173,7 @@ export class SwordStage extends HRStage {
   constructor() {
     super({ skyTop: DUSK.top, skyHor: DUSK.hor, sun: [-30, 10, -24], shadow: 16, sunI: 1.3 });
     this.sun.color.set("#ffb27a"); this.hemi.color.set("#8a8fc8"); this.hemi.groundColor.set("#3a2a20"); this.hemi.intensity = 0.55; this.base.hemi = 0.55;
-    [this.fireL, this.topL, this.slagL, this.swL].forEach((l) => this.scene.add(l)); this.fireL.position.set(-0.2, 0.5, 0);
+    [this.fireL, this.topL, this.slagL, this.swL, this.keyL, this.bagL].forEach((l) => this.scene.add(l)); this.fireL.position.set(-0.2, 0.5, 0);
     const R = this.root;
     // dirt ground, textured
     const gt = noiseTex(5, [104, 78, 56], 0.5); gt.repeat.set(60, 60);
@@ -211,10 +210,13 @@ export class SwordStage extends HRStage {
       const lip = mesh(new THREE.TorusGeometry(r1 - 0.045, 0.05, 8, 28), clayM, [0, CH_H / 6, 0]); lip.rotation.x = Math.PI / 2; gr.add(lip); this.courses.push(gr); }
     const holeM = M("#ff7a1a", 0.6, 2.5); const th = mesh(new THREE.CircleGeometry(0.11, 20), holeM, [TAP[0] - 0.035, TAP[1], TAP[2]], false); th.rotation.y = -Math.PI / 2; this.grp("taphole").add(th);
     // ---- the goatskin bag(s), the air pipe, the boards for the feet ----
-    const hideM = new THREE.MeshStandardMaterial({ color: "#ffffff", map: noiseTex(21, [128, 92, 60], 0.55), roughness: 0.9 });
+    const hideM = new THREE.MeshStandardMaterial({ color: "#ffffff", map: noiseTex(21, [214, 168, 112], 0.4), roughness: 0.75, emissive: "#3a2210", emissiveIntensity: 0.25 });
     [BAG1, BAG2].forEach((b, i) => { const gb = this.grp(`bag${i}`, b); const body = mesh(new THREE.SphereGeometry(0.3, 24, 16), hideM, [0, 0.22, 0]); body.scale.set(1.2, 0.7, 0.9); gb.add(body); body.name = "body";
       const nk = mesh(cyl(0.05, 0.09, 0.3, 12), hideM, [0, 0.2, 0.32]); nk.rotation.x = Math.PI / 2; gb.add(nk);
-      const bd = mesh(box(0.52, 0.04, 0.34), logM, [0, 0.42, 0]); gb.add(bd); this.boards.push(bd); bd.visible = false; this.bags.push(gb); });
+      this.bags.push(gb); });
+    // the see-saw plank over both bags, on a log in the middle
+    const sp = this.grp("seesaw", [(BAG1[0] + BAG2[0]) / 2, 0.36, BAG1[2]]); const pl = mesh(box(1.25, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: "#c08a56", map: woodTex(), roughness: 0.8 }), [0, 0, 0]); sp.add(pl); this.boards.push(pl);
+    const fl = mesh(cyl(0.1, 0.1, 0.4, 12), logM, [(BAG1[0] + BAG2[0]) / 2, 0.29, BAG1[2]]); fl.rotation.x = Math.PI / 2; this.grp("fulcrum").add(fl);
     const pipeM = M("#8a5a3a", 0.8); this.grp("pipe").add(rodTo(mesh(cyl(0.035, 0.035, 1, 10), pipeM), [BAG1[0], 0.2, BAG1[2] + 0.45], TUY));
     this.grp("pipe2").add(rodTo(mesh(cyl(0.035, 0.035, 1, 10), pipeM), [BAG2[0], 0.2, BAG2[2] + 0.45], [TUY[0] + 0.1, TUY[1], TUY[2]]));
     // ---- slag: glowing blobs along a run out of the tap hole ----
@@ -237,11 +239,11 @@ export class SwordStage extends HRStage {
     this.sword = new THREE.Group(); R.add(this.sword);
     const gripM = M("#4a2a18", 0.8), guardM = new THREE.MeshStandardMaterial({ color: "#5a5048", roughness: 0.5, metalness: 0.6 });
     this.sword.add(mesh(cyl(0.018, 0.02, 0.17, 10), gripM, [0, -0.1, 0])); this.sword.add(mesh(new THREE.SphereGeometry(0.03, 10, 8), guardM, [0, -0.2, 0])); this.sword.add(mesh(box(0.2, 0.025, 0.035), guardM, [0, -0.005, 0]));
-    this.sword.add(mesh(box(0.055, 0.42, 0.012), this.bladeM, [0, 0.22, 0]));
-    this.tip = new THREE.Group(); this.tip.position.set(0, 0.43, 0); this.sword.add(this.tip);
-    this.tip.add(mesh(box(0.052, 0.3, 0.011), this.bladeM, [0, 0.15, 0]));
-    const tipS = new THREE.Shape(); tipS.moveTo(-0.026, 0); tipS.lineTo(0.026, 0); tipS.lineTo(0, 0.1); tipS.closePath();
-    const tg2 = new THREE.ExtrudeGeometry(tipS, { depth: 0.011, bevelEnabled: false }); tg2.translate(0, 0, -0.0055); this.tip.add(mesh(tg2, this.bladeM, [0, 0.3, 0]));
+    this.sword.add(mesh(box(0.055, 0.18, 0.012), this.bladeM, [0, 0.09, 0]));
+    let par: THREE.Object3D = this.sword; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.position.set(0, i === 0 ? 0.18 : 0.11, 0); par.add(g); g.add(mesh(box(0.054 - 0.0006 * i, 0.112, 0.012), this.bladeM, [0, 0.055, 0])); this.bladeSegs.push(g); par = g; }
+    this.tip = new THREE.Group(); this.tip.position.set(0, 0.11, 0); par.add(this.tip);
+    const tipS = new THREE.Shape(); tipS.moveTo(-0.0265, 0); tipS.lineTo(0.0265, 0); tipS.lineTo(0, 0.1); tipS.closePath();
+    const tg2 = new THREE.ExtrudeGeometry(tipS, { depth: 0.011, bevelEnabled: false }); tg2.translate(0, 0, -0.0055); this.tip.add(mesh(tg2, this.bladeM, [0, 0, 0]));
     // ---- tools: hammer, tongs; the post; the water trough ----
     this.hammer = new THREE.Group(); R.add(this.hammer); this.hammer.add(mesh(cyl(0.017, 0.02, 0.42, 8), logM, [0.21, 0, 0]).rotateZ(Math.PI / 2)); this.hammer.add(mesh(new THREE.DodecahedronGeometry(0.075, 0), stoneM, [0, 0, 0]));
     const ironM = M("#2a2624", 0.6); for (let i = 0; i < 2; i++) { const t = mesh(cyl(0.012, 0.012, 1, 6), ironM); R.add(t); this.tongs.push(t); }
@@ -311,19 +313,25 @@ export class SwordStage extends HRStage {
     this.part("bag0", f, T.bag - 6, 10); this.part("pipe", f, T.bag - 2, 10); this.part("bag1", f, T.plank + 2, 10); this.part("pipe2", f, T.plank + 6, 10);
     const hp = handPump(f), hand = f >= T.bag && f < T.plank;
     const ph0 = f >= T.bag ? (f - T.bag) * 0.42 - Math.max(0, f - T.arms) * 0.26 : 0;
-    const bagSq = (i: number, v: number) => { const b = this.bags[i].getObjectByName("body")!; b.scale.set(1.2 + 0.12 * (1 - v), 0.7 * v + 0.05, 0.9 + 0.1 * (1 - v)); b.position.y = 0.22 * (0.4 + 0.6 * v); };
+    const bagSq = (i: number, v: number) => { const b = this.bags[i].getObjectByName("body")!; const sy = 0.25 + 0.7 * v; b.scale.set(1.1 + 0.15 * (1 - v), sy, 0.85 + 0.1 * (1 - v)); b.position.y = 0.3 * sy; };
+    const bagTop = (v: number) => 0.6 * (0.25 + 0.7 * v);
+    const bagOn = f >= T.bag - 6 && f < T.slag + 10; this.bagL.intensity = bagOn ? 2.2 : 0; this.bagL.position.set(BAG1[0] - 0.7, 0.9, BAG1[2] - 0.8);
+    const puff = (str: number, t: number) => { if (str < 0.05) return; this.puffs.column(f, { at: [TUY[0], TUY[1] + 0.02, TUY[2] - 0.1], t0: t, t1: t + 3, k: 10, life: 12, rise: 0.15, spread: 0.25, size: [0.06, 0.2], col: "#fff2e0", op: 0.75 * str, seed: t }); this.glowP.put([TAP[0] - 0.05, TAP[1], TAP[2]], 0.35 * str, "#ffffff", 0.8 * str); this.glowP.put([0, CH_H + 0.15, 0], 0.7 * str, "#fff0c0", 0.7 * str); };
     if (f < T.plank) { const sag = E(f, T.arms + 22, T.arms + 44); const v = f >= T.bag ? (0.55 + 0.45 * Math.cos(ph0)) * (1 - 0.7 * sag) + 0.12 * sag : 1; bagSq(0, v);
-      if (hand) { const top: V3 = [BAG1[0], 0.22 + 0.46 * v * (1 - 0.4 * sag), BAG1[2]]; const tired = E(f, T.arms + 6, T.arms + 30);
-        this.arm([BAG1[0] - 0.55, 1.15 - 0.25 * tired, BAG1[2] - 0.35], [top[0] - 0.08, top[1] + 0.05, top[2] - 0.08], 0.1 + 0.1 * tired);
+      if (hand) { const top: V3 = [BAG1[0], bagTop(v), BAG1[2]]; const tired = E(f, T.arms + 6, T.arms + 30);
+        const slump = E(f, T.arms + 14, T.arms + 30);
+        this.arm([BAG1[0] - 0.55, 1.15 - 0.25 * tired, BAG1[2] - 0.35], L3h([top[0] - 0.08, top[1] + 0.05, top[2] - 0.08], [BAG1[0] - 0.42, 0.12, BAG1[2] - 0.32], slump), 0.1 + 0.05 * tired);
         this.arm([BAG1[0] - 0.55, 1.15 - 0.25 * tired, BAG1[2] + 0.35], [top[0] - 0.08, top[1] + 0.05, top[2] + 0.1], 0.1 + 0.1 * tired);
-        if (hp > 0.4 && Math.sin(ph0) > 0.6) this.puffs.column(f, { at: [TUY[0] - 0.05, TUY[1], TUY[2] + 0.05], t0: f - 2, t1: f, k: 3, life: 8, rise: 0.05, spread: 0.12, size: [0.04, 0.1], col: "#ffd0a0", op: 0.4, seed: f }); }
+        const cyc = Math.floor(ph0 / (2 * Math.PI)), tc = T.bag + Math.round((cyc * 2 * Math.PI + Math.PI / 2) / 0.42); if (f >= tc && f < tc + 14) puff(hp, tc); }
     }
     // ---- foot bellows: the worker steps on two boards ----
-    this.boards.forEach((b) => (b.visible = f >= T.plank + 4));
-    if (f >= T.plank) { const ph = feetOn(f) ? (f - T.feet) * 0.36 : 0, v0 = 0.6 + 0.4 * Math.cos(ph), v1 = 0.6 - 0.4 * Math.cos(ph); bagSq(0, v0); bagSq(1, v1);
-      this.boards[0].position.y = 0.42 * (0.4 + 0.6 * v0) + 0.06; this.boards[1].position.y = 0.42 * (0.4 + 0.6 * v1) + 0.06;
-      if (f >= T.plank + 10 && f < T.spongy) { const fig = this.act("smith", MAN(3, { tunic: "#7a4a2a", legs: "#3a2a1e" }), [(BAG1[0] + BAG2[0]) / 2, 0.42 * 0.7 + 0.04, BAG1[2]], 0, feetOn(f) ? "walk" : "stand", ph * 0.5 + 1.5);
-        fig.position.y += 0.08 * Math.abs(Math.sin(ph)); } }
+    
+    this.P.seesaw.visible = false; this.P.fulcrum.visible = false;
+    if (f >= T.plank) { this.part("seesaw", f, T.plank + 2, 10); this.part("fulcrum", f, T.plank, 8); const ph = feetOn(f) ? (f - T.plank - 10) * 0.3 : 0, v0 = 0.6 + 0.4 * Math.cos(ph), v1 = 0.6 - 0.4 * Math.cos(ph); bagSq(0, v0); bagSq(1, v1);
+      const tilt = feetOn(f) ? Math.atan2(bagTop(v1) - bagTop(v0), BAG2[0] - BAG1[0]) : 0; this.P.seesaw.rotation.z = tilt; this.P.seesaw.position.y = (bagTop(v0) + bagTop(v1)) / 2 + 0.03;
+      if (feetOn(f)) { const k2 = Math.floor((f - T.plank - 10) * 0.3 / Math.PI); const tk = T.plank + 10 + Math.round((k2 * Math.PI) / 0.3); if (f >= tk && f < tk + 12) puff(1, tk); }
+      if (f >= T.plank + 10 && f < T.spongy) { const fig = this.act("smith", MAN(3, { tunic: "#7a4a2a", legs: "#3a2a1e" }), [(BAG1[0] + BAG2[0]) / 2, this.P.seesaw.position.y + 0.03, BAG1[2]], 0, "stand", f * 0.2);
+        fig.rotation.z = tilt * 0.8; fig.position.x += 0.12 * Math.cos(ph); } }
     // ---- slag ----
     const sl = f >= T.slag - 4 ? E(f, T.slag - 4, T.slag + 40) : 0;
     this.slag.forEach((b, i) => { const u = i / 13; b.visible = sl > u; this.slagM.emissiveIntensity = 0.6; });
@@ -346,7 +354,7 @@ export class SwordStage extends HRStage {
     // ---- the bar: fold, flatten, fold again, long ----
     const barOn = f >= T.fold && f < T.long + 4; this.bar.visible = barOn;
     if (barOn) { const late = f >= T.again, fa = late ? E(f, T.again + 2, T.again + 14) : E(f, T.fold + 6, T.fold + 18);
-      const m = late ? cl(nHits(f, T.again + 10, T.long + 4) / 3) : cl(nHits(f, T.flat, T.again) / 4);
+      const m = late ? cl(nHits(f, T.again + 10, T.long + 4) / 2) : cl(nHits(f, T.flat, T.again) / 3);
       this.bar.position.set(ANV[0] + 0.05, ANV[1] + 0.02, ANV[2]); this.bar.scale.setScalar(1);
       if (m > 0) { const len = lerp(0.25, 0.5, m); this.halfB.visible = false; this.hinge.rotation.z = 0; this.halfA.position.x = 0; this.halfA.scale.set(len / 0.25, lerp(2, 1, m), 1); }
       else { this.halfB.visible = true; this.halfA.position.x = -0.125; this.halfA.scale.set(1, 1, 1); this.hinge.rotation.z = Math.PI * fa; }
@@ -370,11 +378,14 @@ export class SwordStage extends HRStage {
       this.sword.scale.setScalar(Math.max(1e-3, f < T.bends ? pop(f, T.long - 2, 8) : 1));
       this.bladeM.emissive.copy(hotCol(0.3 + 0.6 * sh2)); this.bladeM.emissiveIntensity = 2.2 * sh2;
       if (f >= T.hold) { this.bladeM.emissive.set("#ff9a4a"); this.bladeM.emissiveIntensity = 0.12; const u = ((f - T.hold) % 50) / 50; this.glowP.put([HOLD[0], HOLD[1] + 0.1 + 0.7 * u, HOLD[2]], 0.1, "#ffffff", Math.sin(Math.PI * u)); }
-      this.bladeM.roughness = f >= T.hiss + 10 ? 0.2 : 0.45; this.bladeM.color.set(f >= T.hiss + 10 ? "#dfe6ee" : "#9aa0a8");
-      this.tip.rotation.z = -bendAmt(f);
+      this.bladeM.roughness = f >= T.hiss + 10 ? 0.2 : 0.45; this.bladeM.color.set(f >= T.hiss + 10 && f < T.hold ? "#6a737e" : f >= T.hold ? "#dfe6ee" : "#b8bec6");
+      if (f >= T.bends && f < T.plunge - 4) { this.bladeM.emissive.set("#ff5a20"); this.bladeM.emissiveIntensity = 0.3; }
+      if (f >= T.glass - 4 && f < T.hold) { const u = cl((f - T.glass) / 22); const dir: V3 = [-Math.sin(0.5), Math.cos(0.5), 0]; const p0 = sa.p; const L = 0.12 + 0.86 * u;
+        this.glowP.put([p0[0] + dir[0] * L, p0[1] + dir[1] * L, p0[2] - 0.012], 0.1, "#ffffff", f >= T.glass ? Math.sin(Math.PI * u) : 0); this.glowP.put([p0[0] + dir[0] * L, p0[1] + dir[1] * L, p0[2] - 0.012], 0.05, "#ffffff", f >= T.glass ? 1 : 0); }
+      const bd = bendAmt(f); this.bladeSegs.forEach((g, i) => (g.rotation.z = -bd * (0.04 + 0.075 * i))); this.tip.rotation.z = -bd * 0.4;
       this.swL.position.set(sa.p[0], sa.p[1] + 0.2, sa.p[2]); this.swL.intensity = 2.5 * sh2;
       if (sa.held && f >= T.hold) { const g = sa.p; this.arm([g[0] - 0.5, g[1] + 0.05, g[2] - 0.3], [g[0] - 0.03, g[1] - 0.1, g[2] - 0.03], 0.15); this.arm([g[0] - 0.5, g[1] + 0.0, g[2] + 0.3], [g[0] - 0.03, g[1] - 0.17, g[2] + 0.03], 0.15); }
-      else if (sa.held) { const g = sa.p; this.arm([g[0] + 0.5, g[1] + 0.45, g[2] - 0.45], [g[0], g[1] - 0.12, g[2]]); }
+      else if (sa.held) { const g = sa.p; this.arm([g[0] + 0.5, g[1] + 0.35, g[2] + 0.4], [g[0], g[1] - 0.12, g[2]]); }
       if (f >= T.congrats + 20) { const gl = Math.max(0, Math.sin((f - T.congrats - 20) * 0.08)); this.glowP.put([ANV[0] + 0.25 + 0.55 * cl((f - T.congrats - 20) / 40), ANV[1] + 0.03, ANV[2] - 0.05], 0.25, "#ffffff", 0.8 * gl); }
     }
     // the bend: a thud of chips off the post, the blade bends
@@ -383,9 +394,9 @@ export class SwordStage extends HRStage {
     if (f >= T.plunge + 16 && f < T.glass) { const k = 1 - E(f, T.hiss + 20, T.glass);
       this.puffs.column(f, { at: [TRO[0], 0.45, TRO[2]], t0: T.plunge + 16, k: Math.round(60 * k) + 4, life: 34, rise: 1.6, spread: 0.7, size: [0.25, 0.9], col: "#f2f2f2", op: 0.85, seed: 41 });
       this.puffs.column(f, { at: [TRO[0], 0.41, TRO[2]], t0: T.plunge + 16, k: Math.round(20 * k), life: 8, rise: 0.06, spread: 0.3, size: [0.05, 0.03], col: "#ffffff", op: 1, seed: 42 }); }
-    const ch = f >= T.glass + 6 && f < T.glass + 30; this.chip.visible = ch;
-    if (ch) { const u = (f - T.glass - 6) / 24; this.chip.position.set(POST[0] - 0.35 * u, 1.0 + 0.6 * u - 1.8 * u * u, POST[2] + 0.25 * u); this.chip.rotation.set(u * 9, u * 7, 0); }
-    if (f >= T.glass + 6 && f < T.glass + 22) this.sparks(f, T.glass + 6, [POST[0] + 0.08, 1.0, POST[2]], 20, "#ffffff");
+    this.chip.visible = false;
+    this.keyL.intensity = (f >= T.bends && f < T.plunge) || (f >= T.glass - 6 && f < T.day3) ? 4 : 0;
+    this.keyL.position.set(...(f < T.plunge ? [POST[0] + 0.4, 1.7, POST[2] - 1.1] : [TRO[0] + 0.2, 1.6, TRO[2] - 1.0]) as V3);
     // persistent parts that just exist (anvil from the drag on, post at the bend, trough at the plunge)
     this.part("anvil", f, T.drag - 6, 10); this.part("post", f, T.bends - 4, 10); this.part("trough", f, T.plunge - 6, 10);
 

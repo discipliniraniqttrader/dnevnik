@@ -17,7 +17,7 @@ for si, s in enumerate(SENT):
         for t in norm(w): toks.append(t); owner.append((si, wi, w))
 for t in set(toks):
     if d.lookup_word(t) is None and t.endswith("'s") and d.lookup_word(t[:-2]): d.add_word(t, d.lookup_word(t[:-2]) + " Z", True)
-PRON = {"trebuchet": "T R EH B Y UW SH EH T", "reloading": "R IY L OW D IH NG", "shadoof": "SH AH D UW F"}
+PRON = {"trebuchet": "T R EH B Y UW SH EH T", "reloading": "R IY L OW D IH NG", "shadoof": "SH AH D UW F", "goatskin": "G OW T S K IH N"}
 for t in set(toks):
     if d.lookup_word(t) is None and t in PRON: d.add_word(t, PRON[t], True)
 miss = [t for t in set(toks) if d.lookup_word(t) is None]
