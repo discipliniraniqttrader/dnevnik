@@ -99,14 +99,14 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   { t: T.tie, a: o([5.6, 0.5, -4.3], 4.0, 22, -150), b: o([5.6, 0.5, -4.3], 3.7, 22, -150) },
   { t: T.steady, a: o([6.0, 0.8, -4.0], 5.2, 10, -100), b: o([6.0, 0.8, -4.0], 4.9, 10, -100) },
   // 15. water seeps through a crack (close, inside the hull); 16. hot pine resin
-  { t: T.seeps - 6, a: o([0, 0.02, 0], 1.9, 64, 90, 40), b: o([0, 0.02, 0], 1.7, 65, 90, 40), trk: (st) => st.crackW },
+  { t: T.seeps - 6, a: o([0, 0.02, 0], 1.6, 75, 90, 40), b: o([0, 0.02, 0], 1.45, 76, 90, 40), trk: (st) => st.crackW },
   { t: T.plug, a: o([6.1, 0.5, -3.6], 2.6, 26, -120), b: o([6.1, 0.5, -3.6], 2.35, 26, -120), trk: (st) => [0, st.boatW[1], 0] },
   // 17. night falls: rain, lightning; 18. the river comes over the bank (high, wide)
   { t: T.night, a: o([3.5, 1.0, -1.5], 9.0, 10, -150, 44), b: o([3.5, 1.0, -1.5], 8.6, 10, -150, 44) },
-  { t: T.over, a: PL([9.2, 1.9, -6.2], [-1.5, 0.2, 1.8], 46), b: PL([9.0, 2.0, -6.0], [-1.5, 0.2, 1.8], 46) },
+  { t: T.over, a: PL([11.5, 3.6, -8.8], [-1.5, 0.2, 1.8], 46), b: PL([11.2, 3.7, -8.5], [-1.5, 0.2, 1.8], 46) },
   // 19. hands can't push the water; 20. he carves a paddle from a branch
   { t: T.hands, a: o([6.0, 0.6, -3.6], 4.0, 14, -120), b: o([6.0, 0.6, -3.6], 3.7, 14, -120), trk: (st) => [0, st.boatW[1], 0] },
-  { t: T.carve - 8, a: o([0, 0.75, 0], 3.2, 14, -130, 40), b: o([0, 0.75, 0], 2.9, 14, -130, 40), trk: (st) => [st.handW[0], st.boatW[1], st.handW[2]] },
+  { t: T.carve - 8, a: o([0, 0.75, 0], 4.4, 14, -130, 40), b: o([0, 0.75, 0], 4.1, 14, -130, 40), trk: (st) => [st.handW[0], st.boatW[1], st.handW[2]] },
   // 21. the village goes under; 22. the family floats away: pull back
   { t: T.under, a: o([0, 0.8, 0], 7.5, 14, -150, 44), b: o([0, 0.8, 0], 8.0, 16, -160, 44), trk: (st) => st.boatW },
   { t: T.family, a: o([0, 1.0, 0], 6.0, 12, 160, 42), b: o([0, 1.0, 0], 16.0, 26, 150, 46), trk: (st) => [st.boatW[0], 2.4, st.boatW[2]] },
@@ -172,7 +172,7 @@ export class DugoutStage extends HRStage {
     for (let i = 0; i < 60; i++) { const a = hash(i * 9.7) * 6.28, r = 14 + 30 * hash(i * 5.9), x = r * Math.cos(a), z = r * Math.sin(a), s2 = 0.8 + 0.8 * hash(i * 2.2);
       if (x > 0 && x < 16) continue; const tg = new THREE.Group(); tg.position.set(x, 0, z); tg.scale.setScalar(s2); tg.add(mesh(cyl(0.18, 0.25, 2.4, 8), trunkM, [0, 1.2, 0])); tg.add(mesh(new THREE.ConeGeometry(1.6, 4.2, 9), treeM, [0, 4.2, 0])); tg.add(mesh(new THREE.ConeGeometry(1.25, 3.2, 9), treeM, [0, 5.8, 0])); R.add(tg); }
     // ---- the river and the flood ----
-    const wM = new THREE.MeshStandardMaterial({ color: "#5a7a90", roughness: 0.25, metalness: 0.0, emissive: "#22384a", emissiveIntensity: 0.6, transparent: true, opacity: 0.93 });
+    const wM = new THREE.MeshStandardMaterial({ color: "#5a7a90", roughness: 0.55, metalness: 0.0, emissive: "#22384a", emissiveIntensity: 0.6, transparent: true, opacity: 0.93 });
     this.river = mesh(new THREE.PlaneGeometry(10.5, 120), wM, [BANK_X + 5.25, 0.04, 0], false); this.river.rotation.x = -Math.PI / 2; this.river.receiveShadow = true; R.add(this.river);
     this.flood = mesh(new THREE.PlaneGeometry(200, 200), wM, [0, -1, 0], false); this.flood.rotation.x = -Math.PI / 2; R.add(this.flood);
     // ---- the village ----
