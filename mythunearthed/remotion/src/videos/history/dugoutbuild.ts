@@ -18,7 +18,7 @@ export const T = {
   floats: s(4), rolls: s(5), climb: sw(5, "climb"), tie: sw(5, "tie"), steady: s(6), seeps: sw(6, "seeps"), plug: sw(6, "plug"),
   night: s(7), over: s(8), hands: s(9), carve: sw(9, "carve"), under: s(10), family: s(11), end: DF_FRAMES,
 };
-const FALL = () => [T.down + 4, T.down + 26] as const;        // the tree tips and hits the ground
+const FALL = () => [T.down + 2, T.down + 32] as const;        // the tree tips and hits the ground
 const CAPS = () => T.climb + 10;                               // the dugout rolls over
 export const DF_FAILS = () => [T.heavy + 12, T.sinks + 18, T.slow + 16, CAPS() + 4, T.seeps + 12, T.hands + 16];
 export const DF_KEYS = ["river", "flood", "village", "tomorrow", "night,", "tree.", "tree", "chop", "heavy", "roll", "logs.", "sinks", "hollow", "axe", "slow,", "burn", "coals,",
@@ -42,7 +42,8 @@ const STORM = { top: "#2a3248", hor: "#c8805a" }, NIGHT = { top: "#0c1226", hor:
 
 // water: the river surface and the flood
 const riverY = (f: number) => lerp(0.04, 0.22, E(f, T.night, T.over));
-const floodY = (f: number) => (f < T.over ? -1 : lerp(lerp(0.05, 0.42, E(f, T.over + 4, T.over + 60)), 2.45, E(f, T.under, T.family + 30)));
+const floodY = (f: number) => (f < T.over ? -1 : lerp(lerp(0.06, 0.4, E(f, T.over + 30, T.hands + 20)), 2.45, E(f, T.under, T.family + 30)));
+const floodEdge = (f: number) => (f < T.under ? lerp(BANK_X, -14, E(f, T.over + 6, T.over + 80)) : -60);
 const waterY = (f: number) => Math.max(riverY(f), floodY(f));
 // hollow depth 0..1, step by step: a few chips with the axe, then burn + scrape cycles
 const depth = (f: number) => {
@@ -57,7 +58,7 @@ const boatAt = (f: number) => {
   if (f < T.sinks) { const k = E(f, T.roll + 6, T.sinks - 6); return { p: [lerp(TREE[0] - 0.3 - LOG_L / 2, 2.6, k), LOG_R + 0.24, -3.6] as V3, ry: 0, rx: 0, rz: 0 }; }
   if (f < T.hollow) { const k = E(f, T.sinks, T.sinks + 26), sk = E(f, T.sinks + 14, T.sinks + 44); return { p: [lerp(2.6, 6.8, k), lerp(LOG_R + 0.24, W - 0.1, k) - 0.32 * sk, -3.6] as V3, ry: 0, rx: 0, rz: -0.12 * sk }; }
   if (f < T.floats) return { p: LOGB, ry: 0, rx: 0, rz: 0 };
-  if (f < T.tie) { const cap = E(f, CAPS(), CAPS() + 12); return { p: [6.4, W + 0.34 + bob - 0.1 * cap, -3.6] as V3, ry: 0, rx: Math.PI * cap + 0.06 * Math.sin(f * 0.5) * (f > T.climb && cap < 0.05 ? 1 : 0), rz: 0 }; }
+  if (f < T.tie) { const cap = E(f, CAPS(), CAPS() + 18); return { p: [6.4, W + 0.34 + bob - 0.1 * cap, -3.6] as V3, ry: 0, rx: Math.PI * cap + 0.06 * Math.sin(f * 0.5) * (f > T.climb && cap < 0.05 ? 1 : 0), rz: 0 }; }
   if (f < T.night) return { p: [6.0, W + 0.34 + bob, -3.6] as V3, ry: 0, rx: 0.02 * Math.sin(f * 0.2), rz: 0 };
   if (f < T.hands) return { p: [6.0, W + 0.34 + bob, -3.6] as V3, ry: 0.05 * Math.sin(f * 0.05), rx: 0.04 * Math.sin(f * 0.3), rz: 0 };
   if (f < T.carve) return { p: [6.0 + 0.1 * Math.sin(f * 0.07), W + 0.34 + bob, -3.6] as V3, ry: 0.5 * Math.sin((f - T.hands) * 0.06), rx: 0.05 * Math.sin(f * 0.3), rz: 0 };
@@ -79,7 +80,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   { t: T.tree, a: o([TREE[0] + 0.4, 2.0, TREE[2]], 5.4, -2, 90, 50), b: o([TREE[0] + 0.4, 2.4, TREE[2]], 5.2, 0, 90, 50) },
   // 3. chopping, chips fly; 4. the tree falls (wide, still)
   { t: T.chop, a: o([TREE[0] - 0.6, 1.0, TREE[2]], 3.8, 8, 60), b: o([TREE[0] - 0.6, 1.0, TREE[2]], 3.5, 8, 60) },
-  { t: T.down, a: o([-1.0, 1.6, TREE[2]], 10.5, 8, -90, 42), b: o([-1.0, 1.2, TREE[2]], 10.0, 7, -90, 42) },
+  { t: T.down, a: o([-1.2, 2.4, TREE[2]], 13.5, 6, -90, 46), b: o([-1.2, 2.2, TREE[2]], 13.0, 6, -90, 46) },
   // 5. too heavy to carry
   { t: T.heavy, a: o([TREE[0] - 0.2, 0.7, TREE[2]], 3.6, 10, -120), b: o([TREE[0] - 0.2, 0.7, TREE[2]], 3.3, 10, -120) },
   // 6. rolled to the river on logs (follow)
@@ -93,19 +94,19 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   // 11. it floats!
   { t: T.floats, a: o([5.6, 0.7, -3.0], 5.4, 12, -150), b: o([5.6, 0.7, -3.0], 5.0, 12, -150) },
   // 12. he climbs in and it rolls over
-  { t: T.climb - 14, a: o([6.2, 0.6, -3.6], 4.0, 10, -110), b: o([6.2, 0.5, -3.6], 3.7, 10, -110) },
+  { t: T.climb - 14, a: o([6.2, 0.7, -3.4], 6.0, 4, 125), b: o([6.2, 0.7, -3.4], 5.6, 4, 125) },
   // 13. a second log tied to the side; 14. now it's steady
   { t: T.tie, a: o([5.6, 0.5, -4.3], 4.0, 22, -150), b: o([5.6, 0.5, -4.3], 3.7, 22, -150) },
   { t: T.steady, a: o([6.0, 0.8, -4.0], 5.2, 10, -100), b: o([6.0, 0.8, -4.0], 4.9, 10, -100) },
   // 15. water seeps through a crack (close, inside the hull); 16. hot pine resin
-  { t: T.seeps - 6, a: o([7.0, -0.15, -3.6], 1.9, 70, 95, 38), b: o([7.0, -0.15, -3.6], 1.7, 72, 95, 38), trk: (st) => [0, st.boatW[1], 0] },
+  { t: T.seeps - 6, a: o([0, 0.02, 0], 1.9, 64, 90, 40), b: o([0, 0.02, 0], 1.7, 65, 90, 40), trk: (st) => st.crackW },
   { t: T.plug, a: o([6.1, 0.5, -3.6], 2.6, 26, -120), b: o([6.1, 0.5, -3.6], 2.35, 26, -120), trk: (st) => [0, st.boatW[1], 0] },
   // 17. night falls: rain, lightning; 18. the river comes over the bank (high, wide)
   { t: T.night, a: o([3.5, 1.0, -1.5], 9.0, 10, -150, 44), b: o([3.5, 1.0, -1.5], 8.6, 10, -150, 44) },
-  { t: T.over, a: o([1.5, 0.3, 0.5], 12, 28, -160, 44), b: o([1.0, 0.3, 0.5], 12.5, 32, -165, 44) },
+  { t: T.over, a: PL([9.2, 1.9, -6.2], [-1.5, 0.2, 1.8], 46), b: PL([9.0, 2.0, -6.0], [-1.5, 0.2, 1.8], 46) },
   // 19. hands can't push the water; 20. he carves a paddle from a branch
   { t: T.hands, a: o([6.0, 0.6, -3.6], 4.0, 14, -120), b: o([6.0, 0.6, -3.6], 3.7, 14, -120), trk: (st) => [0, st.boatW[1], 0] },
-  { t: T.carve - 8, a: o([0, 0.7, 0], 1.9, 16, -130, 38), b: o([0, 0.7, 0], 1.7, 16, -130, 38), trk: (st) => [st.handW[0], st.boatW[1], st.handW[2]] },
+  { t: T.carve - 8, a: o([0, 0.75, 0], 3.2, 14, -130, 40), b: o([0, 0.75, 0], 2.9, 14, -130, 40), trk: (st) => [st.handW[0], st.boatW[1], st.handW[2]] },
   // 21. the village goes under; 22. the family floats away: pull back
   { t: T.under, a: o([0, 0.8, 0], 7.5, 14, -150, 44), b: o([0, 0.8, 0], 8.0, 16, -160, 44), trk: (st) => st.boatW },
   { t: T.family, a: o([0, 1.0, 0], 6.0, 12, 160, 42), b: o([0, 1.0, 0], 16.0, 26, 150, 46), trk: (st) => [st.boatW[0], 2.4, st.boatW[2]] },
@@ -144,17 +145,17 @@ const hullGeo = (d: number, woodM: THREE.Material, charM: THREE.Material) => {
 // ---------------- the stage ----------------
 export class DugoutStage extends HRStage {
   P: Record<string, THREE.Object3D> = {}; tools: Record<string, THREE.Object3D> = {}; fig?: Figure;
-  handW: V3 = [0, 0, 0]; boatW: V3 = [0, 0, 0];
+  handW: V3 = [0, 0, 0]; boatW: V3 = [0, 0, 0]; crackW: V3 = [0, 0, 0];
   woodM!: THREE.MeshStandardMaterial; charM = new THREE.MeshStandardMaterial({ color: "#1c1614", roughness: 1 }); stoneM!: THREE.MeshStandardMaterial;
   hot = new THREE.MeshStandardMaterial({ color: "#ff6a1a", emissive: "#ff5a10", emissiveIntensity: 2, roughness: 0.6 });
-  boat = new THREE.Group(); hulls: THREE.Group[] = []; hullK = -1; outr = new THREE.Group(); coals: THREE.Mesh[] = []; crack!: THREE.Mesh; puddle!: THREE.Mesh; resin!: THREE.Mesh;
+  boat = new THREE.Group(); hulls: THREE.Group[] = []; hullK = -1; outr = new THREE.Group(); coals: THREE.Mesh[] = []; crack!: THREE.Object3D; puddle!: THREE.Mesh; resin!: THREE.Mesh;
   tree = new THREE.Group(); trunkLow!: THREE.Mesh; notch!: THREE.Mesh; rollers: THREE.Mesh[] = []; river!: THREE.Mesh; flood!: THREE.Mesh; rain!: THREE.LineSegments;
   fireL = new THREE.PointLight("#ff8a3a", 0, 6, 1.4); flashL = new THREE.DirectionalLight("#cfd8ff", 0); moon = new THREE.DirectionalLight("#9ab0ff", 0);
 
   constructor() {
     super({ skyTop: STORM.top, skyHor: STORM.hor, sun: [-30, 10, -24], shadow: 16, sunI: 0.9 });
     this.sun.color.set("#ffc8a0"); this.hemi.color.set("#b0b4d0"); this.hemi.groundColor.set("#5a5040"); this.hemi.intensity = 1.25; this.base.hemi = 1.25;
-    this.scene.add(this.fireL, this.flashL, this.moon); this.flashL.position.set(10, 30, 10); this.moon.position.set(20, 25, 15);
+    this.scene.add(this.fireL, this.flashL, this.moon, this.moon.target); this.flashL.position.set(10, 30, 10); this.moon.position.set(20, 25, 15);
     const R = this.root;
     const gt = noiseTex(5, [86, 92, 60], 0.5); gt.repeat.set(60, 60);
     const g = mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshStandardMaterial({ color: "#ffffff", map: gt, roughness: 1 }), [0, 0, 0]); g.rotation.x = -Math.PI / 2; g.castShadow = false; g.receiveShadow = true; R.add(g);
@@ -173,7 +174,7 @@ export class DugoutStage extends HRStage {
     // ---- the river and the flood ----
     const wM = new THREE.MeshStandardMaterial({ color: "#5a7a90", roughness: 0.25, metalness: 0.0, emissive: "#22384a", emissiveIntensity: 0.6, transparent: true, opacity: 0.93 });
     this.river = mesh(new THREE.PlaneGeometry(10.5, 120), wM, [BANK_X + 5.25, 0.04, 0], false); this.river.rotation.x = -Math.PI / 2; this.river.receiveShadow = true; R.add(this.river);
-    this.flood = mesh(new THREE.CircleGeometry(150, 48), wM, [0, -1, 0], false); this.flood.rotation.x = -Math.PI / 2; R.add(this.flood);
+    this.flood = mesh(new THREE.PlaneGeometry(200, 200), wM, [0, -1, 0], false); this.flood.rotation.x = -Math.PI / 2; R.add(this.flood);
     // ---- the village ----
     const hutWall = new THREE.MeshStandardMaterial({ color: "#ffffff", map: noiseTex(13, [150, 112, 78], 0.45), roughness: 0.95 });
     const thatch = new THREE.MeshStandardMaterial({ color: "#ffffff", map: noiseTex(17, [128, 100, 56], 0.6), roughness: 1 }), doorM = M("#140c06", 1), winM = M("#ffb050", 0.6, 1.6);
@@ -197,8 +198,9 @@ export class DugoutStage extends HRStage {
     R.add(this.boat);
     for (let k = 0; k <= 8; k++) { const h = hullGeo(k / 8, this.woodM, this.charM); h.visible = false; this.boat.add(h); this.hulls.push(h); }
     for (let i = 0; i < 18; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.05 + 0.03 * hash(i), 0), this.hot); c.position.set(-1.6 + 3.2 * (i / 17), 0, 0.12 * (hash(i * 3) - 0.5)); this.boat.add(c); this.coals.push(c); }
-    this.crack = mesh(box(0.5, 0.01, 0.02), M("#0a0806", 1), [0.6, 0, 0.03]); this.crack.rotation.y = 0.4; this.boat.add(this.crack);
-    this.puddle = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: "#6a8aa0", roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.85 }), [0.6, 0, 0], false); this.puddle.rotation.x = -Math.PI / 2; this.boat.add(this.puddle);
+    this.crack = new THREE.Group(); this.crack.position.set(0.6, 0, 0.03); this.boat.add(this.crack);
+    { const cm = M("#050302", 1); let x = -0.3, z = 0; for (let i = 0; i < 7; i++) { const nx = x + 0.09, nz = (i % 2 ? 1 : -1) * 0.03 * (0.5 + hash(i * 3)); const seg = mesh(box(Math.hypot(nx - x, nz - z) + 0.01, 0.012, 0.022 - 0.002 * Math.abs(i - 3)), cm, [(x + nx) / 2, 0, (z + nz) / 2], false); seg.rotation.y = -Math.atan2(nz - z, nx - x); this.crack.add(seg); x = nx; z = nz; } }
+    this.puddle = mesh(new THREE.CircleGeometry(0.5, 28), new THREE.MeshStandardMaterial({ color: "#9ac4e0", roughness: 0.05, emissive: "#3a6a90", emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), [0.6, 0, 0.03], false); this.puddle.rotation.x = -Math.PI / 2; this.boat.add(this.puddle);
     this.resin = mesh(box(0.55, 0.025, 0.08), M("#ff9a2a", 0.4, 2), [0.6, 0, 0.03]); this.resin.rotation.y = 0.4; this.boat.add(this.resin);
     this.boat.add(this.outr); const ol = mesh(cyl(0.13, 0.12, 3.0, 12), barkM, [0, 0, -1.25]); ol.rotation.z = Math.PI / 2; this.outr.add(ol);
     for (const x of [-0.9, 0.9]) { const p = mesh(cyl(0.035, 0.035, 1.5, 6), this.woodM, [x, LOG_R * 0.75, -0.62]); p.rotation.x = Math.PI / 2 - 0.25; this.outr.add(p); this.outr.add(mesh(cyl(0.05, 0.05, 0.08, 8), M("#c8a870", 0.9), [x, 0.08, -1.25])); }
@@ -242,10 +244,11 @@ export class DugoutStage extends HRStage {
     const nk = E(f, T.night - 6, T.night + 20); const sky = (a: string, b: string) => new THREE.Color(a).lerp(new THREE.Color(b), nk);
     const flashes = [T.night + 8, T.over + 24, T.hands + 30, T.under + 12], fl = Math.max(0, ...flashes.map((t) => (f >= t && f < t + 5 ? [1, 0.4, 0.9, 0.3, 0.1][f - t] : 0)));
     this.skyMat.uniforms.top.value.copy(sky(STORM.top, NIGHT.top)).lerp(new THREE.Color("#8a9ad8"), 0.5 * fl); this.skyMat.uniforms.hor.value.copy(sky(STORM.hor, NIGHT.hor)).lerp(new THREE.Color("#c8d4ff"), 0.6 * fl);
-    this.sun.intensity = lerp(1.7, 0.0, nk); this.hemi.intensity = lerp(1.25, 1.1, nk); this.hemi.color.set(nk > 0.5 ? "#7a90d0" : "#b0b4d0"); this.moon.intensity = 1.1 * nk; this.flashL.intensity = 0.8 + 3 * fl;
+    this.sun.intensity = lerp(1.7, 0.0, nk); this.hemi.intensity = lerp(1.25, 1.3, nk); this.hemi.color.set(nk > 0.5 ? "#7a90d0" : "#b0b4d0"); this.moon.intensity = 2.2 * nk; this.flashL.intensity = 0.8 + 3 * fl;
     if (this.scene.fog) (this.scene.fog as THREE.Fog).color.copy(sky("#7a6a70", "#1e2a40"));
     // ---- water ----
-    const W = waterY(f), fy = floodY(f); this.river.position.y = riverY(f); this.flood.visible = fy > 0; this.flood.position.y = fy;
+    const W = waterY(f), fy = floodY(f); this.river.position.y = riverY(f); this.flood.visible = fy > 0; this.flood.position.y = fy; const fe = floodEdge(f); this.flood.position.x = fe + 100;
+    if (fy > 0 && f < T.under) for (let i = 0; i < 90; i++) { const z = -16 + 32 * (i / 89), wob = 0.25 * Math.sin(z * 1.3 + f * 0.2); this.puffs.put([fe + wob + 0.15 * hash(i + Math.floor(f / 3)), fy + 0.03, z], 0.3, "#e8f0f6", 0.75); this.puffs.put([fe + wob + 0.5, fy + 0.04, z + 0.2], 0.2, "#cfe0ea", 0.5); }
     const speed = 0.06 + 0.06 * nk;
     for (let i = 0; i < 160; i++) { const x = BANK_X + 0.3 + 9.5 * hash(i * 1.3), z = 30 - (((hash(i * 2.9) * 60 + f * speed * (0.7 + 0.6 * hash(i))) % 60)); this.puffs.put([x, W + 0.02, z], 0.12 + 0.12 * hash(i * 4), "#c8d4dc", 0.35); }
     // ---- rain: thin streaks around the view ----
@@ -259,7 +262,7 @@ export class DugoutStage extends HRStage {
     this.tree.visible = f < T.roll; this.tree.rotation.z = (PI / 2 - 0.02) * fall; this.tree.position.y = LOG_R * fall;
     this.trunkLow.visible = f < f1 + 2; this.P.stump.visible = f >= f1;
     const nh = f >= T.chop ? Math.min(1, (f - T.chop) / (T.down - T.chop + 4)) : 0; this.notch.visible = nh > 0.05 && f < f1; this.notch.scale.set(0.3 + nh, 0.4 + 0.6 * nh, 0.4 + 0.6 * nh);
-    if (f >= f1 && f < f1 + 30) this.puffs.column(f, { at: [TREE[0] - 3, 0.2, TREE[2]], t0: f1, t1: f1 + 4, k: 40, life: 30, rise: 0.8, spread: 5, size: [0.3, 1.0], col: "#8a7a64", op: 0.6, seed: 5 });
+    if (f >= f1 && f < f1 + 40) for (let j = 0; j < 4; j++) this.puffs.column(f, { at: [TREE[0] - 1 - 1.6 * j, 0.2, TREE[2]], t0: f1, t1: f1 + 4, k: 30, life: 36, rise: 1.2, spread: 2.4, size: [0.5, 1.6], col: "#c8b498", op: 0.9, seed: 5 + j });
     // ---- the dugout ----
     const B = boatAt(f), d = depth(f), onShow = f >= f1 + 2;
     this.boat.visible = onShow; this.boat.position.set(...B.p); this.boat.rotation.order = "YXZ"; this.boat.rotation.set(B.rx, B.ry, B.rz);
@@ -274,15 +277,18 @@ export class DugoutStage extends HRStage {
     // crack, leak, resin
     this.crack.visible = f >= T.steady && d > 0.9; this.crack.position.y = fl0 + 0.012;
     const leak = f >= T.seeps - 4 ? E(f, T.seeps - 4, T.plug + 10) : 0, plugged = E(f, T.plug + 14, T.plug + 34);
-    this.puddle.visible = leak > 0.02 && f < T.night; this.puddle.position.y = fl0 + 0.02 + 0.03 * leak; this.puddle.scale.set(0.3 + 1.6 * leak, 0.2 + 0.4 * leak, 1); this.crack.scale.set(1.4, 1, 2);
-    if (leak > 0 && plugged < 1) { const cp = this.bp([0.6, fl0 + 0.02, 0.03]); this.glowP.column(f, { at: cp, t0: T.seeps - 4, k: 16, life: 10, rise: 0.12, spread: 0.08, size: [0.03, 0.015], col: "#d8ecff", op: 0.9 * (1 - plugged), seed: 21 }); }
+    this.puddle.visible = leak > 0.02 && f < T.night; this.puddle.position.y = fl0 + 0.02 + 0.03 * leak; this.puddle.scale.set(0.15 + 0.9 * leak, 0.1 + 0.3 * leak, 1); this.crack.position.y = fl0 + 0.03; this.crack.scale.set(1.3, 1, 0.55); this.crackW = this.bp([0.6, fl0, 0.03]);
+    if (leak > 0 && plugged < 1) { const op = 1 - plugged;
+      for (let j = 0; j < 4; j++) { const cp = this.bp([0.42 + 0.12 * j, fl0 + 0.02, 0.03 + 0.02 * Math.sin(j * 2)]); const ht = (0.1 + 0.06 * Math.sin(f * 0.9 + j)) * op;
+        for (let q = 0; q < 6; q++) { const u = q / 5; this.glowP.put([cp[0] + 0.03 * u, cp[1] + ht * Math.sin(Math.PI * u * 0.9), cp[2]], 0.014, "#eaf8ff", 0.9 * op); }
+        this.glowP.column(f, { at: cp, t0: T.seeps - 4, k: 10, life: 10, rise: 0.14, spread: 0.06, size: [0.014, 0.008], col: "#ffffff", op, seed: 21 + j }); } }
     this.resin.visible = f >= T.plug + 14 && f < T.night + 40; this.resin.position.y = fl0 + 0.016; (this.resin.material as THREE.MeshStandardMaterial).emissiveIntensity = 2 * (1 - E(f, T.plug + 40, T.night));
     this.outr.visible = f >= T.tie + 10; this.outr.scale.setScalar(Math.max(1e-3, pop(f, T.tie + 10, 12)));
     // ---- rollers under the log while it is rolled ----
     this.rollers.forEach((r, i) => { r.visible = f >= T.heavy && f < T.sinks + 20; const b0 = TREE[0] - 0.3 - LOG_L / 2, bx = f < T.roll ? b0 : f < T.sinks ? B.p[0] : 2.6; const x = b0 + (bx - b0) / 2 + [-1.4, 0, 1.4][i]; r.position.set(x, 0.12, TREE[2]); r.rotation.set(Math.PI / 2, 0, 0); r.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -x / 0.12); });
     // splashes
     const splash = (t: number, at: V3, n = 50) => { if (f >= t && f < t + 26) { this.puffs.column(f, { at, t0: t, t1: t + 4, k: n, life: 22, rise: 1.0, spread: 1.6, size: [0.1, 0.35], col: "#e8f0f4", op: 0.85, seed: t }); } };
-    splash(T.sinks + 22, [5.4, W, -3.6], 40); splash(CAPS() + 8, [6.4, W, -3.3], 70); splash(T.floats - 4, [6.4, W, -3.6], 30);
+    splash(T.sinks + 22, [5.4, W, -3.6], 40); splash(CAPS() + 6, [6.3, W, -3.0], 90); splash(CAPS() + 14, [6.2, W, -2.9], 60); splash(T.floats - 4, [6.4, W, -3.6], 30);
 
     this.people(f, B, fl0);
     this.finish();
@@ -303,7 +309,7 @@ export class DugoutStage extends HRStage {
       const fig = this.vill(p0, PI / 2, "stand", 0, { armR: as, armL: as }); const pos = this.fit(fig, head, tgt);
       this.vill(pos, PI / 2, "stand", 0, { armR: as - 1.4 * lift, armL: as - 1.4 * lift, face: "frown" });
       const hit = T.chop + Math.floor((f - T.chop) / per) * per + Math.round(per * 0.8); if (f >= hit && f < hit + 14) this.puffs.column(f, { at: tgt, t0: hit, t1: hit + 2, k: 14, life: 14, rise: 0.5, spread: 1.0, size: [0.05, 0.03], col: "#e0c090", op: 1, seed: hit });
-    } else if (f < T.heavy) this.vill([TREE[0] - 1.0, 0, TREE[2] + 1.6], 2.6, "stand", f * 0.2, { face: "o" });
+    } else if (f < T.heavy) { const k = E(f, FALL()[0], FALL()[0] + 18); this.vill([lerp(TREE[0] - 1.25, TREE[0] + 0.9, k), 0, lerp(TREE[2] + 0.1, TREE[2] - 1.6, k)], k < 1 ? 2.6 : -2.0, k < 1 ? "walk" : "shock", f * 0.35, { face: "o" }); }
     else if (f < T.roll) { // tries to lift the end: strains, nothing moves
       const tr = 0.15 * Math.sin(f * 1.3); this.vill([TREE[0] - 0.3 + 0.7, 0, TREE[2] + 0.05], -PI / 2, "dig", 0.3 + tr, { armR: -0.9 + tr, armL: -0.9 - tr, face: "frown" }, 0.25);
     } else if (f < T.sinks) { // pushes the log along on the rollers
@@ -318,12 +324,12 @@ export class DugoutStage extends HRStage {
       const sc = Math.sin(f * 0.5); show("scr", 1.4);
       this.vill([LOGB[0] + 0.3 * sc, 0, LOGB[2] + 0.95], PI, "kneel", f * 0.2, { armR: -1.0 + 0.15 * sc, armL: -0.6 }, 0.35);
     } else if (f < T.climb - 14) this.vill([BANK_X - 0.7, 0, -2.6], 2.0, "cheer", f * 0.3, { face: "grin" });
-    else if (f < CAPS() + 4) { // steps into the dugout ...
-      const k = E(f, T.climb - 14, T.climb + 2); const st = seat(-0.2);
-      this.vill([lerp(BANK_X - 0.3, st[0], k), lerp(0, st[1], k), lerp(-3.6, st[2], k)], PI / 2, k < 1 ? "walk" : "stand", f * 0.3, { armL: -1.2, armR: -1.2, face: "calm" });
-      if (f >= CAPS()) { const fg = this.fig!; fg.rotation.x = 0; fg.rotation.z = -B.p[1] * 0; fg.rotation.order = "YXZ"; fg.rotation.x = 0; }
-    } else if (f < T.tie) { // ... and goes in the water
-      const k = E(f, CAPS() + 4, CAPS() + 20); this.vill([6.4, lerp(0.4, W - 1.25, k), -2.6], PI, "shock", f * 0.3, { face: "o" });
+    else if (f < CAPS() + 22) { // steps into the dugout, it rolls over and tips him into the river
+      const k = E(f, T.climb - 14, T.climb + 2), st = seat(-0.2), cap = E(f, CAPS(), CAPS() + 18), fall = E(f, CAPS() + 8, CAPS() + 22);
+      const fg = this.vill([lerp(BANK_X - 0.3, st[0], k), lerp(0, st[1], k) - 1.1 * fall, lerp(-3.6, st[2], k) + 0.7 * fall], PI / 2, k < 1 ? "walk" : cap > 0 ? "shock" : "stand", f * 0.3, { armL: -1.2, armR: -1.2, face: cap > 0 ? "o" : "calm" });
+      fg.rotation.z = Math.min(PI * cap, 1.75);
+    } else if (f < T.tie) { // ... and comes up in the water
+      this.vill([6.2, W - 1.2, -2.9], PI, "shock", f * 0.3, { face: "o" });
     } else if (f < T.steady) { // ties the second log on, from the shallows
       const tie = Math.sin(f * 0.6); this.vill([5.4, W - 0.55, -5.0], 0.4, "stir", f * 0.6 + tie, { face: "calm" });
     } else if (f < T.plug - 4) this.vill(seat(-1.0), PI / 2 + B.ry, "sit", f * 0.2, { face: f > T.seeps ? "frown" : "smile" });
@@ -347,6 +353,7 @@ export class DugoutStage extends HRStage {
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
     const c = oo.c, pos: V3 = [c[0] - oo.d * Math.cos(el) * Math.cos(az), Math.max(0.12, waterY(this.frameF) + 0.15, c[1] + oo.d * Math.sin(el)), c[2] + oo.d * Math.cos(el) * Math.sin(az)];
     this.sun.position.set(c[0] - 30, c[1] + 10, c[2] - 24); this.sun.target.position.set(...c); this.sun.target.updateMatrixWorld();
+    const bk = new THREE.Vector3(c[0] - pos[0], 0, c[2] - pos[2]).normalize(); this.moon.position.set(c[0] + 10 * bk.x, c[1] + 9, c[2] + 10 * bk.z); this.moon.target.position.set(...c); this.moon.target.updateMatrixWorld();
     return { pos, look: c, fov: oo.fov ?? 40 }; }
   frameF = 0;
 }

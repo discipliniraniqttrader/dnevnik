@@ -49,3 +49,10 @@ Slot (day/time), intro type (A/B/C from INTROS.md), length, stayed%, avg % viewe
   - Close camera that is always moving, with a cut every ~1 s. Fails are shown by action and SFX, not by red ✗ labels.
   - End: "Congratulations, you just built X, one failure at a time" plus the brand tag "BUILT BY FAILURE".
 - Crane (74 s): ~1500 fast, then stopped. This is typical: the test wave passed on stayed % (~67%), but there was no next pool. Most likely cause: low average % viewed at 74 s and few likes and shares. A second wave can come 1–3 days later.
+
+## 18.12 — CRANE BREAKOUT (hr_treadwheel_crane): 13–14k views, ~80% viewed
+- Second wave came. Proof the format works: problem in sentence 1 → step-by-step "but… so you…" chain → each fail shown → final machine.
+- Mid-clip retention is flat/high = the build chain works. Keep it as the core of every clip.
+- Loss 1: first 2–3 s. The opening line "You need to put a three-ton block..." is an instruction with no person/threat on screen yet. FIX: frame 1 = the person + the problem already in action (men straining at the stone), and the first line carries stakes ("...or the temple is never finished").
+- Loss 2: last 1–2 s. After the payoff ("four men lift what fifty couldn't move" / name of the machine) the clip adds a trailing fact ("one is still hidden inside a cathedral roof"). Viewers leave at the payoff. FIX: end ON the payoff, max 1 short line after it, ideally a line that loops into the opening frame (seamless loop = rewatch % above 100).
+- Template for all next clips: crane chain + sword villager/threat opening + payoff as the last line + loop.
