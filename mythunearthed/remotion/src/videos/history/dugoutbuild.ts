@@ -31,17 +31,17 @@ export const dfTags = () => [
 
 // ---------------- layout (metres): village west (-x), the river east (+x, flowing along -z) ----------------
 const BANK_X = 4.5;                                           // the river starts here
-const V0: V3 = [2.0, 0, 2.6];                                 // the villager watching the river (opening)
+const V0: V3 = [3.5, 0, 2.8];                                 // the villager watching the river (opening)
 const TREE: V3 = [1.6, 0, -3.6];                              // the big tree (falls toward -x)
 const TR_H = 6.2, LOG_L = 4.0, LOG_R = 0.42;
 const LOGB: V3 = [2.4, LOG_R, -3.6];                          // the log on the bank while it is hollowed (axis along x)
-const HUTS: [number, number, number][] = [[-0.6, 0.4, 0.9], [-0.4, 6.0, 0.95], [-3.6, 3.0, 1.0], [-4.2, -2.4, 0.95], [-6.8, 6.4, 1.0], [-7.5, 0.6, 1.05], [-3.0, 9.0, 0.9]];
+const HUTS: [number, number, number][] = [[3.3, 5.4, 0.9], [2.4, 8.6, 0.95], [-0.6, 0.4, 0.9], [-0.4, 6.0, 0.95], [-3.6, 3.0, 1.0], [-4.2, -2.4, 0.95], [-6.8, 6.4, 1.0], [-7.5, 0.6, 1.05], [-3.0, 9.0, 0.9]];
 const VILL = MAN(3, { tunic: "#7a4a2a", legs: "#3a2a1e" });
 const FAM = [MAN(6, { tunic: "#4a6a8a", robe: true, hair: "#2a1a10" }), MAN(1, { tunic: "#8a6a2a" }), MAN(4, { tunic: "#6a3a5a" })];
 const STORM = { top: "#2a3248", hor: "#c8805a" }, NIGHT = { top: "#0c1226", hor: "#34466a" };
 
 // water: the river surface and the flood
-const riverY = (f: number) => lerp(0.04, 0.22, E(f, T.night, T.over));
+const riverY = (f: number) => lerp(0.16, 0.24, E(f, T.night, T.over));
 const floodY = (f: number) => (f < T.over ? -1 : lerp(lerp(0.06, 0.4, E(f, T.over + 30, T.hands + 20)), 2.45, E(f, T.under, T.family + 30)));
 const floodEdge = (f: number) => (f < T.under ? lerp(BANK_X, -14, E(f, T.over + 6, T.over + 80)) : -60);
 const waterY = (f: number) => Math.max(riverY(f), floodY(f));
@@ -75,7 +75,7 @@ const o = (c: V3, d: number, el: number, az: number, fov = 40): O => ({ c, d, el
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   // 1. a stormy dusk: the villager between the huts, the swollen river ahead
-  { t: 0, a: PL([V0[0] - 3.4, 1.45, V0[2] + 0.5], [14, 1.3, 0.8], 50), b: PL([V0[0] - 3.0, 1.45, V0[2] + 0.45], [14, 1.3, 0.8], 48) },
+  { t: 0, a: PL([6.6, 1.0, -1.2], [3.6, 0.8, 3.6], 52), b: PL([6.5, 1.0, -1.0], [3.6, 0.8, 3.6], 51) },
   // 2. he lays a hand on the one big tree (low, looking up)
   { t: T.tree, a: o([TREE[0] + 0.4, 2.0, TREE[2]], 5.4, -2, 90, 50), b: o([TREE[0] + 0.4, 2.4, TREE[2]], 5.2, 0, 90, 50) },
   // 3. chopping, chips fly; 4. the tree falls (wide, still)
@@ -99,7 +99,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   { t: T.tie, a: o([5.6, 0.5, -4.3], 4.0, 22, -150), b: o([5.6, 0.5, -4.3], 3.7, 22, -150) },
   { t: T.steady, a: o([6.0, 0.8, -4.0], 5.2, 10, -100), b: o([6.0, 0.8, -4.0], 4.9, 10, -100) },
   // 15. water seeps through a crack (close, inside the hull); 16. hot pine resin
-  { t: T.seeps - 6, a: o([0, 0.02, 0], 1.6, 75, 90, 40), b: o([0, 0.02, 0], 1.45, 76, 90, 40), trk: (st) => st.crackW },
+  { t: T.seeps - 6, a: o([-0.3, 0.5, 0], 2.9, 24, 172, 40), b: o([-0.3, 0.5, 0], 2.7, 25, 172, 40), trk: (st) => st.crackW },
   { t: T.plug, a: o([6.1, 0.5, -3.6], 2.6, 26, -120), b: o([6.1, 0.5, -3.6], 2.35, 26, -120), trk: (st) => [0, st.boatW[1], 0] },
   // 17. night falls: rain, lightning; 18. the river comes over the bank (high, wide)
   { t: T.night, a: o([3.5, 1.0, -1.5], 9.0, 10, -150, 44), b: o([3.5, 1.0, -1.5], 8.6, 10, -150, 44) },
@@ -200,7 +200,7 @@ export class DugoutStage extends HRStage {
     for (let i = 0; i < 18; i++) { const c = mesh(new THREE.DodecahedronGeometry(0.05 + 0.03 * hash(i), 0), this.hot); c.position.set(-1.6 + 3.2 * (i / 17), 0, 0.12 * (hash(i * 3) - 0.5)); this.boat.add(c); this.coals.push(c); }
     this.crack = new THREE.Group(); this.crack.position.set(0.6, 0, 0.03); this.boat.add(this.crack);
     { const cm = M("#050302", 1); let x = -0.3, z = 0; for (let i = 0; i < 7; i++) { const nx = x + 0.09, nz = (i % 2 ? 1 : -1) * 0.03 * (0.5 + hash(i * 3)); const seg = mesh(box(Math.hypot(nx - x, nz - z) + 0.01, 0.012, 0.022 - 0.002 * Math.abs(i - 3)), cm, [(x + nx) / 2, 0, (z + nz) / 2], false); seg.rotation.y = -Math.atan2(nz - z, nx - x); this.crack.add(seg); x = nx; z = nz; } }
-    this.puddle = mesh(new THREE.CircleGeometry(0.5, 28), new THREE.MeshStandardMaterial({ color: "#9ac4e0", roughness: 0.05, emissive: "#3a6a90", emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), [0.6, 0, 0.03], false); this.puddle.rotation.x = -Math.PI / 2; this.boat.add(this.puddle);
+    this.puddle = mesh(new THREE.CircleGeometry(0.5, 28), new THREE.MeshStandardMaterial({ color: "#7a9cb4", roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.6 }), [0.6, 0, 0.03], false); this.puddle.rotation.x = -Math.PI / 2; this.boat.add(this.puddle);
     this.resin = mesh(box(0.55, 0.025, 0.08), M("#ff9a2a", 0.4, 2), [0.6, 0, 0.03]); this.resin.rotation.y = 0.4; this.boat.add(this.resin);
     this.boat.add(this.outr); const ol = mesh(cyl(0.13, 0.12, 3.0, 12), barkM, [0, 0, -1.25]); ol.rotation.z = Math.PI / 2; this.outr.add(ol);
     for (const x of [-0.9, 0.9]) { const p = mesh(cyl(0.035, 0.035, 1.5, 6), this.woodM, [x, LOG_R * 0.75, -0.62]); p.rotation.x = Math.PI / 2 - 0.25; this.outr.add(p); this.outr.add(mesh(cyl(0.05, 0.05, 0.08, 8), M("#c8a870", 0.9), [x, 0.08, -1.25])); }
@@ -249,8 +249,10 @@ export class DugoutStage extends HRStage {
     // ---- water ----
     const W = waterY(f), fy = floodY(f); this.river.position.y = riverY(f); this.flood.visible = fy > 0; this.flood.position.y = fy; const fe = floodEdge(f); this.flood.position.x = fe + 100;
     if (fy > 0 && f < T.under) for (let i = 0; i < 90; i++) { const z = -16 + 32 * (i / 89), wob = 0.25 * Math.sin(z * 1.3 + f * 0.2); this.puffs.put([fe + wob + 0.15 * hash(i + Math.floor(f / 3)), fy + 0.03, z], 0.3, "#e8f0f6", 0.75); this.puffs.put([fe + wob + 0.5, fy + 0.04, z + 0.2], 0.2, "#cfe0ea", 0.5); }
-    const speed = 0.06 + 0.06 * nk;
-    for (let i = 0; i < 160; i++) { const x = BANK_X + 0.3 + 9.5 * hash(i * 1.3), z = 30 - (((hash(i * 2.9) * 60 + f * speed * (0.7 + 0.6 * hash(i))) % 60)); this.puffs.put([x, W + 0.02, z], 0.12 + 0.12 * hash(i * 4), "#c8d4dc", 0.35); }
+    const speed = 0.16 + 0.06 * nk;
+    for (let i = 0; i < 160; i++) { const x = BANK_X + 0.3 + 9.5 * hash(i * 1.3), z = 30 - (((hash(i * 2.9) * 60 + f * speed * (0.7 + 0.6 * hash(i))) % 60)); this.puffs.put([x, W + 0.02 + 0.04 * Math.sin(f * 0.3 + i), z], 0.16 + 0.12 * hash(i * 4), "#c8d4dc", 0.35); }
+    // churning: whitecaps and spray along the near bank, rolling waves
+    if (f < T.night) for (let j = 0; j < 10; j++) this.puffs.column(f, { at: [BANK_X + 0.3 + 0.9 * (j % 5), W, 5 - 1.6 * j], t0: 0, k: 20, life: 18, rise: 0.4, spread: 1.4, size: [0.18, 0.55], col: "#eef4f6", op: 0.85, seed: 50 + j, drift: [0, 0, -1.6] });
     // ---- rain: thin streaks around the view ----
     { const pos = (this.rain.geometry.getAttribute("position") as THREE.BufferAttribute), c = camAt(this, f).c, n = Math.round(lerp(500, 1600, nk));
       for (let i = 0; i < 1600; i++) { if (i >= n) { pos.setXYZ(i * 2, 0, -50, 0); pos.setXYZ(i * 2 + 1, 0, -50, 0); continue; }
@@ -266,7 +268,7 @@ export class DugoutStage extends HRStage {
     // ---- the dugout ----
     const B = boatAt(f), d = depth(f), onShow = f >= f1 + 2;
     this.boat.visible = onShow; this.boat.position.set(...B.p); this.boat.rotation.order = "YXZ"; this.boat.rotation.set(B.rx, B.ry, B.rz);
-    this.charM.color.set(f >= T.floats ? "#6a4630" : "#1c1614");
+    const clean = f >= T.floats; if ((this.charM.map !== null) !== clean) { this.charM.map = clean ? this.woodM.map : null; this.charM.needsUpdate = true; } this.charM.color.set(clean ? "#9a7650" : "#1c1614");
     const hk = Math.min(8, Math.round(d * 8)); this.hulls.forEach((h, i) => (h.visible = i === hk)); this.boat.updateMatrixWorld(true); this.boatW = [B.p[0], B.p[1], B.p[2]];
     const fl0 = d < 0.02 ? LOG_R : lerp(LOG_R * (1 - 0.35 * cl(d * 3)), -LOG_R + 0.1, d);
     // coals glowing along the hollow while it burns
@@ -277,7 +279,7 @@ export class DugoutStage extends HRStage {
     // crack, leak, resin
     this.crack.visible = f >= T.steady && d > 0.9; this.crack.position.y = fl0 + 0.012;
     const leak = f >= T.seeps - 4 ? E(f, T.seeps - 4, T.plug + 10) : 0, plugged = E(f, T.plug + 14, T.plug + 34);
-    this.puddle.visible = leak > 0.02 && f < T.night; this.puddle.position.y = fl0 + 0.02 + 0.03 * leak; this.puddle.scale.set(0.15 + 0.9 * leak, 0.1 + 0.3 * leak, 1); this.crack.position.y = fl0 + 0.03; this.crack.scale.set(1.3, 1, 0.55); this.crackW = this.bp([0.6, fl0, 0.03]);
+    this.puddle.visible = leak > 0.02 && f < T.night; this.puddle.position.y = fl0 + 0.02 + 0.03 * leak; this.puddle.scale.set(0.3 + 1.1 * leak, 0.15 + 0.3 * leak, 1); this.puddle.position.x = 0.45; this.crack.position.y = fl0 + 0.03; this.crack.scale.set(0.9, 0.6, 0.3); this.crackW = this.bp([0.6, fl0, 0.03]);
     if (leak > 0 && plugged < 1) { const op = 1 - plugged;
       for (let j = 0; j < 4; j++) { const cp = this.bp([0.42 + 0.12 * j, fl0 + 0.02, 0.03 + 0.02 * Math.sin(j * 2)]); const ht = (0.1 + 0.06 * Math.sin(f * 0.9 + j)) * op;
         for (let q = 0; q < 6; q++) { const u = q / 5; this.glowP.put([cp[0] + 0.03 * u, cp[1] + ht * Math.sin(Math.PI * u * 0.9), cp[2]], 0.014, "#eaf8ff", 0.9 * op); }
@@ -299,7 +301,7 @@ export class DugoutStage extends HRStage {
     const PI = Math.PI, W = waterY(f), tl = this.tools;
     const show = (k: string, b: number) => { const t = tl[k]; t.visible = true; t.rotation.x = b; return t; };
     const seat = (x: number) => this.bp([x, fl0, 0]);
-    if (f < T.tree) this.vill(V0, PI / 2, "stand", f * 0.2, { face: "frown" });
+    if (f < T.tree) this.vill(V0, PI / 2 + 0.35, "stand", f * 0.2, { face: "frown" });
     else if (f < T.chop) { // walks up and lays a hand on the trunk
       this.vill([TREE[0] + 0.85, 0, TREE[2] + 0.3], -1.93, "stand", f * 0.2, { armR: -1.45, armL: -0.1 });
     } else if (f < FALL()[0]) { // chop: overhead swings into the notch
@@ -332,7 +334,8 @@ export class DugoutStage extends HRStage {
       this.vill([6.2, W - 1.2, -2.9], PI, "shock", f * 0.3, { face: "o" });
     } else if (f < T.steady) { // ties the second log on, from the shallows
       const tie = Math.sin(f * 0.6); this.vill([5.4, W - 0.55, -5.0], 0.4, "stir", f * 0.6 + tie, { face: "calm" });
-    } else if (f < T.plug - 4) this.vill(seat(-1.0), PI / 2 + B.ry, "sit", f * 0.2, { face: f > T.seeps ? "frown" : "smile" });
+    } else if (f < T.seeps - 6) this.vill(seat(-1.0), PI / 2 + B.ry, "sit", f * 0.2, { face: "smile" });
+    else if (f < T.plug - 4) { const fg = this.vill(seat(-0.05), PI / 2 + B.ry, "kneel", f * 0.2, { face: "frown", armR: -0.5, armL: -0.4 }, 0.15); const P = fg.userData.parts as { head: THREE.Group }; P.head.rotation.x = 0.35; }
     else if (f < T.night) this.vill(seat(-0.6), PI / 2 + B.ry, "sit", f * 0.2, { armR: -0.9, armL: -0.4, held: "pot" }, 0.2);
     else if (f < T.hands) this.vill(seat(-1.0), PI / 2 + B.ry, "sit", f * 0.2, { face: "frown" });
     else if (f < T.carve - 8) { // paddles with his hands: nothing happens
