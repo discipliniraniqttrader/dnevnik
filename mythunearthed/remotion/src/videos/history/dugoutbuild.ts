@@ -57,13 +57,13 @@ const boatAt = (f: number) => {
   if (f < T.sinks) { const k = E(f, T.roll + 6, T.sinks - 6); return { p: [lerp(TREE[0] - 0.3 - LOG_L / 2, 2.6, k), LOG_R + 0.24, -3.6] as V3, ry: 0, rx: 0, rz: 0 }; }
   if (f < T.hollow) { const k = E(f, T.sinks, T.sinks + 26), sk = E(f, T.sinks + 14, T.sinks + 44); return { p: [lerp(2.6, 6.8, k), lerp(LOG_R + 0.24, W - 0.1, k) - 0.32 * sk, -3.6] as V3, ry: 0, rx: 0, rz: -0.12 * sk }; }
   if (f < T.floats) return { p: LOGB, ry: 0, rx: 0, rz: 0 };
-  if (f < T.tie) { const cap = E(f, CAPS(), CAPS() + 12); return { p: [6.4, W + 0.12 + bob - 0.1 * cap, -3.6] as V3, ry: 0, rx: Math.PI * cap + 0.06 * Math.sin(f * 0.5) * (f > T.climb && cap < 0.05 ? 1 : 0), rz: 0 }; }
-  if (f < T.night) return { p: [6.0, W + 0.12 + bob, -3.6] as V3, ry: 0, rx: 0.02 * Math.sin(f * 0.2), rz: 0 };
-  if (f < T.hands) return { p: [6.0, W + 0.12 + bob, -3.6] as V3, ry: 0.05 * Math.sin(f * 0.05), rx: 0.04 * Math.sin(f * 0.3), rz: 0 };
-  if (f < T.carve) return { p: [6.0 + 0.1 * Math.sin(f * 0.07), W + 0.12 + bob, -3.6] as V3, ry: 0.5 * Math.sin((f - T.hands) * 0.06), rx: 0.05 * Math.sin(f * 0.3), rz: 0 };
-  if (f < T.under) return { p: [5.6, W + 0.12 + bob, -2.8] as V3, ry: 0.3, rx: 0.03 * Math.sin(f * 0.3), rz: 0 };
+  if (f < T.tie) { const cap = E(f, CAPS(), CAPS() + 12); return { p: [6.4, W + 0.34 + bob - 0.1 * cap, -3.6] as V3, ry: 0, rx: Math.PI * cap + 0.06 * Math.sin(f * 0.5) * (f > T.climb && cap < 0.05 ? 1 : 0), rz: 0 }; }
+  if (f < T.night) return { p: [6.0, W + 0.34 + bob, -3.6] as V3, ry: 0, rx: 0.02 * Math.sin(f * 0.2), rz: 0 };
+  if (f < T.hands) return { p: [6.0, W + 0.34 + bob, -3.6] as V3, ry: 0.05 * Math.sin(f * 0.05), rx: 0.04 * Math.sin(f * 0.3), rz: 0 };
+  if (f < T.carve) return { p: [6.0 + 0.1 * Math.sin(f * 0.07), W + 0.34 + bob, -3.6] as V3, ry: 0.5 * Math.sin((f - T.hands) * 0.06), rx: 0.05 * Math.sin(f * 0.3), rz: 0 };
+  if (f < T.under) return { p: [5.6, W + 0.34 + bob, -2.8] as V3, ry: 0.3, rx: 0.03 * Math.sin(f * 0.3), rz: 0 };
   // paddled away between the drowning huts, then downstream (-z)
-  const k = E(f, T.under, T.end); const p: V3 = [lerp(1.0, -1.0, k), W + 0.12 + bob, lerp(3.4, -10, k)]; return { p, ry: -Math.PI / 2 - 0.15, rx: 0.03 * Math.sin(f * 0.3), rz: 0 };
+  const k = E(f, T.under, T.end); const p: V3 = [lerp(1.0, -1.0, k), W + 0.34 + bob, lerp(3.4, -10, k)]; return { p, ry: -Math.PI / 2 - 0.15, rx: 0.03 * Math.sin(f * 0.3), rz: 0 };
 };
 
 // ---------------- camera: steady shots; moves only to reveal a change or follow an action; a cut only on a new event ----------------
