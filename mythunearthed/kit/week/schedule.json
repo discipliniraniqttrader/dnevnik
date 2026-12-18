@@ -349,5 +349,24 @@
   "description": "Raiders will burn your village in three days, and all you have is red rocks. A campfire, a clay chimney, goatskin bellows, a hammer and a bucket of water. Step by step, one failure at a time, the rocks become a sword.\n#history #iron #blacksmith #shorts",
   "pinned_comment": "Would you have finished it in 3 days?",
   "ready": true
+ },
+ {
+  "slot": "2026-12-18 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_iron_sword_v2.mp4",
+  "parts": [
+   "hr_iron_sword_v2.mp4.part00",
+   "hr_iron_sword_v2.mp4.part01",
+   "hr_iron_sword_v2.mp4.part02",
+   "hr_iron_sword_v2.mp4.part03"
+  ],
+  "thumbnail": "thumbs/thumb_hr_iron_sword.jpg",
+  "title": "You Have 3 Days to Make a Sword From Rocks #shorts",
+  "description": "Raiders are coming to burn your village and all you have is red rocks. A campfire, a clay chimney, goatskin bellows, a hammer and a bucket of water. One failure at a time, the rocks become a sword.\n#history #blacksmith #survival #shorts",
+  "pinned_comment": "Could you do it in 3 days?",
+  "ready": true,
+  "note": "RE-UPLOAD: the 17.12 iron sword upload stalled at 2 views. Set that one to PRIVATE (do not delete), then upload this fresh file."
  }
 ]
