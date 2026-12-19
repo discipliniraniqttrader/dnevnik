@@ -368,5 +368,23 @@
   "pinned_comment": "Could you do it in 3 days?",
   "ready": true,
   "note": "RE-UPLOAD: the 17.12 iron sword upload stalled at 2 views. Set that one to PRIVATE (do not delete), then upload this fresh file."
+ },
+ {
+  "slot": "2026-12-19 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_dugout_flood.mp4",
+  "parts": [
+   "hr_dugout_flood.mp4.part00",
+   "hr_dugout_flood.mp4.part01",
+   "hr_dugout_flood.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_dugout_flood.jpg",
+  "title": "A Flood Comes Tonight. You Only Have One Tree #shorts",
+  "description": "The river will drown your village by tomorrow night and all you have is one big tree. Chop it, roll it, burn it hollow, tie on a float, plug the leak with pine resin. One failure at a time, the tree becomes a boat.\n#history #survival #flood #shorts",
+  "pinned_comment": "Would your boat have floated?",
+  "ready": true,
+  "note": "Public 2026-12-19 21:00 Europe/Sofia. Not made for kids. Custom thumbnail."
  }
 ]
