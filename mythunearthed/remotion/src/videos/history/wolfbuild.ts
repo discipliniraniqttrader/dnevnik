@@ -50,7 +50,7 @@ const tallK = (f: number) => E(f, T.taller + 3, T.push - 3);                    
 const buryK = (f: number) => E(f, T.bury + 2, T.stand - 3);                           // poles set into the trench
 const trenchK = (f: number) => E(f, T.trench + 4, T.bury - 2);
 const rockK = (f: number) => E(f, T.rocks + 3, T.cant - 2);
-const weaveK = (f: number) => E(f, T.weave + 3, T.nogaps - 1);
+const weaveK = (f: number) => E(f, T.weave + 3, T.nogaps + 14);
 
 // ---------------- camera: steady shots; moves only on a change; a cut only on a new event ----------------
 type Shot = { t: number; a: O; b?: O; trk?: (st: WolfStage, f: number) => V3 };
@@ -70,7 +70,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   // 5. taller poles
   { t: T.taller, a: PL([5.6, 2.2, 5.2], [0.6, 1.0, 0.4], 48), b: PL([5.4, 2.2, 5.0], [0.6, 1.0, 0.4], 48) },
   // 6. the wolves push them down (from inside the pen, looking out at them)
-  { t: T.push, a: PL([1.6, 1.4, 1.2], [-3.4, 0.8, -0.2], 50), b: PL([1.5, 1.4, 1.1], [-3.4, 0.7, -0.2], 50) },
+  { t: T.push, a: PL([-2.3, 2.3, 8.4], [-2.3, 0.6, 0.0], 46), b: PL([-2.3, 2.3, 8.2], [-2.3, 0.6, 0.0], 46) },
   // 7. he digs a trench; 8. sets the poles in and buries the bottoms
   { t: T.trench, a: PL(ring(0.62, RP + 4.6, 2.3), ring(1.1, RP, 0.5), 46), b: PL(ring(0.64, RP + 4.4, 2.3), ring(1.1, RP, 0.5), 46) },
   { t: T.bury, a: PL([5.0, 2.6, -4.2], [0.3, 0.6, 0], 46), b: PL([4.8, 2.6, -4.0], [0.3, 0.6, 0], 46) },
@@ -85,9 +85,9 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   // 13. one squeezes through a gap
   { t: T.gap, a: PL(ring(GAP_A + 0.4, RP + 2.8, 2.5), ring(GAP_A, RP - 0.2, 0.3), 46), b: PL(ring(GAP_A + 0.39, RP + 2.7, 2.45), ring(GAP_A, RP - 0.2, 0.3), 46) },
   // 14. he weaves branches between the poles (follow along the wall)
-  { t: T.weave, a: PL(ring(1.0, RP + 3.8, 1.6), ring(1.2, RP, 0.8), 46), b: PL(ring(1.0, RP + 3.6, 1.6), ring(1.2, RP, 0.8), 46) },
+  { t: T.weave, a: PL(ring(0.5, RP + 3.8, 1.6), ring(0.7, RP, 0.8), 46), b: PL(ring(0.5, RP + 3.6, 1.6), ring(0.7, RP, 0.8), 46) },
   // 15. no more gaps
-  { t: T.nogaps, a: PL(ring(0.35, RP + 1.6, 1.2), ring(0.75, RP, 0.9), 44), b: PL(ring(0.35, RP + 2.4, 1.5), ring(0.7, RP, 0.9), 46) },
+  { t: T.nogaps, a: PL(ring(1.25, RP + 4.6, 1.6), ring(0.66, RP, 0.95), 46), b: PL(ring(1.24, RP + 4.4, 1.6), ring(0.66, RP, 0.95), 46) },
   // 16. the sun goes down (wide, the wall against the sunset and the woods)
   { t: T.sun, a: PL([7.8, 3.6, 5.4], [-3.0, 0.8, -1.2], 48), b: PL([7.6, 3.6, 5.2], [-3.0, 0.8, -1.2], 48) },
   // 17. eyes in the dark (from inside the pen, over the wall)
@@ -283,7 +283,7 @@ export class WolfStage extends HRStage {
     if (this.scene.fog) (this.scene.fog as THREE.Fog).color.copy(col("#8a6a6a", "#1c2840", "#c8c0b8"));
     // ---- the fence ----
     const sk = sticksK(f), tk = tallK(f), bk = buryK(f), night = f >= T.sun;
-    const pushTilt = (i: number) => { const d = Math.abs(((pa(i) - PUSH_A + 3 * PI) % (2 * PI)) - PI); if (d > 0.5 || f < FALLP()) return 0; return 1.35 * E(f, FALLP() + 8 * d, FALLP() + 14 + 10 * d); };
+    const pushTilt = (i: number) => { const d = Math.abs(((pa(i) - PUSH_A + 3 * PI) % (2 * PI)) - PI); if (d > 0.62 || f < FALLP()) return 0; return 1.5 * E(f, FALLP() + 8 * d, FALLP() + 14 + 10 * d); };
     this.posts.forEach((p, i) => {
       const u = i / NP; let h = 0, y0 = 0, tilt = 0, vis = false;
       if (f < T.taller) { vis = sk > u; h = 0.85 * Math.min(1, pop(f, T.stick + 3 + u * (T.jump - 4 - T.stick - 3), 6)); }
@@ -409,7 +409,9 @@ export class WolfStage extends HRStage {
     else if (f < T.rocks) this.vill(ring(PI / 4 + 0.4, RP + 0.9), atRing(0.08).ry + 0.4, f > T.under + 26 ? "shock" : "stand", f * 0.2, { face: f > T.under + 26 ? "o" : "frown" });
     else if (f < T.cant) { const r = atRing(rockK(f), RP + 0.6); show("rock", 0.6); this.vill(r.p, r.ry + 0.5, "carry", f * 0.3, { face: "frown" }); }
     else if (f < T.weave) this.vill(ring(PI / 4 + 0.4, RP + 0.9), atRing(0.08).ry + 0.4, f > T.gap + 18 ? "shock" : "stand", f * 0.2, { face: f > T.gap + 18 ? "o" : "smile" });
-    else if (f < T.nogaps) { const r = atRing(weaveK(f), RP + 0.42), w2 = Math.sin(f * 0.5); show("branch", 1.5); this.vill(r.p, r.ry, "stir", f * 0.5, { armR: -1.1 + 0.3 * w2, armL: -1.0 - 0.3 * w2, face: "calm" }, 0.1); }
+    else if (f < T.sun) { // weaves at the closing point; in "no more gaps" he ties the last branch in
+      const a = A0 - 0.1, p = ring(a, RP + 0.42), ry = Math.atan2(-Math.cos(a), -Math.sin(a)), w2 = Math.sin(f * 0.5), tie = f >= T.nogaps;
+      show("branch", 1.5); this.vill(p, ry, "stir", f * 0.5, { armR: (tie ? -1.4 : -1.1) + 0.3 * w2, armL: (tie ? -1.3 : -1.0) - 0.3 * w2, face: tie ? "smile" : "calm" }, 0.1); }
     else if (f < T.sun) this.vill(ring(PI / 4 + 0.25, RP + 1.0), atRing(0.04).ry + 0.6, "stand", f * 0.2, { face: "smile" });
     else if (f < T.morning) { // inside the pen with a torch among the sheep
       const p: V3 = [1.3, 0, 0.6]; this.vill(p, -PI / 2 - 0.2, "stand", f * 0.2, { held: "torch", face: "frown" });
