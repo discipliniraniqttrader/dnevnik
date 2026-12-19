@@ -21,6 +21,7 @@ CFG = {  # bpm, chord roots (midi) per bar, minor?, reveal frame key in T
     "hr_submarine": dict(bpm=88, roots=[38, 38, 34, 36], reveal="behind"),
     "hr_iron_sword": dict(bpm=100, roots=[40, 40, 36, 38], reveal="hold"),
     "hr_mulberry": dict(bpm=96, roots=[43, 43, 39, 41], reveal="mulberry"),
+    "hr_dugout_flood": dict(bpm=98, roots=[41, 41, 37, 39], reveal="floats"),
 }[NAME]
 CJ = json.load(open(os.path.join(R, "tools/hr/work/cuts.json")))[NAME]; T = {k: v / 30 for k, v in CJ["T"].items()}; CUTS = CJ["cuts"]
 
@@ -80,7 +81,7 @@ def riser(d):
     return y * 0.6 + 0.25 * np.sin(2 * np.pi * np.cumsum(200 + 600 * u ** 2) / SR) * u ** 2
 
 # ---------- score ----------
-BEAT = 60 / CFG["bpm"]; BAR = 4 * BEAT; Q = T["q"]; RV = T[CFG["reveal"]]; LASTW = max(w["e"] for w in W)
+BEAT = 60 / CFG["bpm"]; BAR = 4 * BEAT; Q = T.get("q", T.get("chop", 3.0)); RV = T[CFG["reveal"]]; LASTW = max(w["e"] for w in W)
 ROOTS = CFG["roots"]; MINOR = [0, 3, 7]
 # open: low pulse on 8ths + riser into the question
 for i in range(int(Q / (BEAT / 2))):
