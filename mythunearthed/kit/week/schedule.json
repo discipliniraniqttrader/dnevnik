@@ -422,5 +422,23 @@
   "pinned_comment": "Would your food have survived?",
   "ready": true,
   "note": "Public 2026-12-21 18:00 Europe/Sofia. Not made for kids. Custom thumbnail."
+ },
+ {
+  "slot": "2026-12-21 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_lava_village.mp4",
+  "parts": [
+   "hr_lava_village.mp4.part00",
+   "hr_lava_village.mp4.part01",
+   "hr_lava_village.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_lava_village.jpg",
+  "title": "Lava Is Coming for Your Village. You Only Have Buckets #shorts",
+  "description": "The volcano erupts and a river of lava heads for your village. Water, a stone wall, a ditch... then the whole village pours seawater on the front edge until it freezes. In 1973 Iceland really stopped a lava flow this way.\n#history #volcano #survival #shorts",
+  "pinned_comment": "Would you have stayed and poured?",
+  "ready": true,
+  "note": "Public 2026-12-21 21:00 Europe/Sofia. Not made for kids."
  }
 ]
