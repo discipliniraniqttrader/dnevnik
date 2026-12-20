@@ -122,9 +122,14 @@ export class LavaStage extends HRStage {
     const sand = mesh(new THREE.PlaneGeometry(6, 300), M("#d8c08a", 1), [SEA_X - 2, 0.012, 0], false); sand.rotation.x = -Math.PI / 2; sand.receiveShadow = true; R.add(sand);
     // ---- the volcano far behind, its glowing crater ----
     const rockT = texPair("bark", 256, barkFn, [6, 3], 4);
-    const vg = new THREE.ConeGeometry(48, 34, 48, 8, true); { const p = vg.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 16.5) { p.setY(i, 16.5); const k = 7 / Math.hypot(p.getX(i), p.getZ(i) || 1e-3); p.setX(i, p.getX(i) * Math.min(1, k * 3)); p.setZ(i, p.getZ(i) * Math.min(1, k * 3)); } p.setX(i, p.getX(i) * (1 + 0.06 * Math.sin(i * 1.7))); } vg.computeVertexNormals(); }
-    R.add(mesh(vg, new THREE.MeshStandardMaterial({ map: rockT.map, color: "#5a4c48", roughness: 1, flatShading: true }), [-6, 17, -95], false));
-    this.crater = mesh(new THREE.CircleGeometry(7, 24), new THREE.MeshStandardMaterial({ color: "#ff6a20", emissive: "#ff5a10", emissiveIntensity: 3 }), [-6, 33.6, -95], false); this.crater.rotation.x = -Math.PI / 2; R.add(this.crater);
+    const VX = -36, VZ = -120, VH = 46, VR = 40, VTOP = 6;   // a dark cone, truncated at a glowing crater
+    const vg = new THREE.CylinderGeometry(VTOP, VR, VH, 56, 10, true); { const p = vg.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const k = 1 + 0.07 * Math.sin(i * 1.7) + 0.05 * Math.sin(i * 0.37); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } vg.computeVertexNormals(); }
+    R.add(mesh(vg, new THREE.MeshStandardMaterial({ map: rockT.map, color: "#3a302c", roughness: 1, flatShading: true }), [VX, VH / 2, VZ], false));
+    this.crater = mesh(new THREE.CircleGeometry(VTOP, 24), new THREE.MeshStandardMaterial({ color: "#ff6a20", emissive: "#ff5a10", emissiveIntensity: 1.8 }), [VX, VH - 0.3, VZ], false); this.crater.rotation.x = -Math.PI / 2; R.add(this.crater);
+    { const sm = new THREE.MeshStandardMaterial({ color: "#ff7a20", emissive: "#ff5a10", emissiveIntensity: 1.6, roughness: 0.6 });
+      for (let j = 0; j < 6; j++) { const a0 = Math.PI / 2 + (j - 2.5) * 0.22, pts: THREE.Vector3[] = [];
+        for (let q = 0; q <= 16; q++) { const t = q / 16 * (0.55 + 0.4 * hash(j * 3.3)), r = lerp(VTOP, VR, t) + 0.3, a = a0 + 0.08 * Math.sin(q * 0.9 + j); pts.push(new THREE.Vector3(VX + r * Math.cos(a), VH * (1 - t), VZ + r * Math.sin(a))); }
+        R.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.7 + 0.4 * hash(j), 6), sm, [0, 0, 0], false)); } }
     // ---- trees and shrubs around ----
     const barkT = texPair("bark", 256, barkFn, [3, 6], 5), barkM = new THREE.MeshStandardMaterial({ map: barkT.map, normalMap: barkT.normal, roughness: 1 });
     const leafs = ["#3a6a2a", "#4a7a30", "#2e5a24"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true }));
@@ -151,8 +156,10 @@ export class LavaStage extends HRStage {
     this.lobes = [-1, 1].map(() => { const l = lump(1.1, 0.42, 1.0, this.lavaM.clone()); (l.material as THREE.MeshStandardMaterial).clippingPlanes = []; l.castShadow = false; R.add(l); return l; });
     // ---- the stone wall (rocks that glow and sink when the lava reaches them) ----
     const stT = texPair("soil", 512, soilFn, [1, 1], 6);
-    for (let i = 0; i < 11; i++) { const m = new THREE.MeshStandardMaterial({ map: stT.map, normalMap: stT.normal, color: "#a8a49c", roughness: 0.9, flatShading: true, emissive: "#ff5a10", emissiveIntensity: 0 });
-      const rk = mesh(new THREE.DodecahedronGeometry(0.32 + 0.08 * hash(i * 3), 1), m, [-2.6 + 0.52 * i, 0.3 + 0.25 * (i % 2), WALL_Z + 0.1 * (hash(i) - 0.5)]); rk.rotation.set(hash(i) * 3, hash(i * 2) * 3, 0); R.add(rk); this.wall.push(rk); this.wallM.push(m); }
+    for (let row = 0; row < 3; row++) for (let j = 0; j < 9; j++) { const i = row * 9 + j, x = -2.75 + 0.62 * j + (row % 2 ? 0.31 : 0); if (x > 2.8) continue;
+      const m = new THREE.MeshStandardMaterial({ normalMap: stT.normal, color: new THREE.Color("#c8c6c0").multiplyScalar(0.85 + 0.2 * hash(i * 2.7)), roughness: 0.95, flatShading: true, emissive: "#c01c06", emissiveIntensity: 0 });
+      const bg = new THREE.BoxGeometry(0.58 - 0.08 * hash(i), 0.22 + 0.04 * hash(i * 3), 0.42, 2, 1, 2); { const p = bg.getAttribute("position") as THREE.BufferAttribute; for (let k = 0; k < p.count; k++) p.setXYZ(k, p.getX(k) * (1 + 0.06 * (hash(i + k) - 0.5)), p.getY(k), p.getZ(k) * (1 + 0.08 * (hash(i * 2 + k) - 0.5))); bg.computeVertexNormals(); }
+      const rk = mesh(bg, m, [x, 0.12 + 0.235 * row, WALL_Z + 0.04 * (hash(i * 5) - 0.5)]); rk.rotation.y = 0.06 * (hash(i * 7) - 0.5); rk.userData = { row, x, y0: 0.12 + 0.235 * row }; R.add(rk); this.wall.push(rk); this.wallM.push(m); }
     // ---- the ditch: a dark trench turning the flow to the east, and the lava that fills it ----
     const dg = new THREE.PlaneGeometry(9.5, 1.1); dg.rotateX(-Math.PI / 2); dg.rotateY(0.16);
     this.ditch = mesh(dg, new THREE.MeshStandardMaterial({ color: "#2a1c12", roughness: 1 }), [3.2, 0.014, DITCH_Z], false); R.add(this.ditch);
@@ -188,8 +195,12 @@ export class LavaStage extends HRStage {
     if (f >= T.morning) { this.lavaM.emissiveIntensity *= 0.07; this.frontM.emissiveIntensity = 0.03; }
     // ---- wall: rocks pop in, then glow and sink ----
     const melt = E(f, T.melts + 4, FAIL2() + 6);
-    this.wall.forEach((r, i) => { const t = T.wall + 6 + i * 3; const k = cl((f - t) / 8); r.visible = f >= t && f < T.fills; r.scale.setScalar(Math.max(0.01, k < 1 ? k * k * (3 - 2 * k) : 1));
-      const near = Math.abs(-2.6 + 0.52 * i) < 2.2 ? 1 : 0.4; r.position.y = (0.3 + 0.25 * (i % 2)) - 0.55 * melt * near; this.wallM[i].emissiveIntensity = 0.8 * melt * near; this.wallM[i].color.setScalar(lerp(1, 0.4, melt * near)); });
+    this.wall.forEach((r, i) => { const { row, x, y0 } = r.userData as { row: number; x: number; y0: number }; const t = T.wall + 4 + row * 12 + Math.abs(x) * 2; const k = cl((f - t) / 6);
+      r.visible = f >= t && f < T.fills; r.scale.setScalar(Math.max(0.01, k * k * (3 - 2 * k)));
+      // grey until hit; then red-hot from the bottom up, sagging and sinking into the flow
+      const near = Math.abs(x) < 2.2 ? 1 : 0.35, hit = cl((melt * 1.4 - row * 0.15)) * near;
+      r.position.y = Math.max(-0.2, y0 - (0.45 + 0.12 * row) * hit); r.rotation.z = 0.25 * hit * Math.sign(x || 1) * (row + 1) / 3;
+      this.wallM[i].emissiveIntensity = hit * [1.1, 0.4, 0.1][row]; });
     // ---- ditch ----
     const dv = f >= T.ditch; this.ditch.visible = dv; Object.keys(this.P).filter((k) => k.startsWith("dirt")).forEach((k, i) => (this.P[k].visible = dv && f >= T.ditch + 4 + i * 2));
     const dk = ditchK(f); this.ditchLava.visible = dk > 0.01; this.ditchLava.scale.set(Math.max(0.01, dk), 1 + 0.6 * E(f, T.fills, FAIL3()), 1); this.ditchLava.position.y = 0.04 + 0.12 * E(f, T.fills, FAIL3());
@@ -199,7 +210,9 @@ export class LavaStage extends HRStage {
     this.lavaL2.position.set(0, 1.4, fz - 6); this.lavaL2.intensity = 8 * (1 + nk) * (f >= T.morning ? 0.15 : 1);
     this.crater.visible = true;
     // ---- particles: smoke from the volcano, sparks and steam along the flow ----
-    this.puffs.column(f, { at: [-6, 34, -95], t0: -200, k: 6, life: 240, rise: 40, spread: 18, size: [8, 26], col: "#5a5258", op: 0.75, seed: 3, drift: [4, 0, 2] });
+    this.puffs.column(f, { at: [-36, 47, -120], t0: -300, k: 12, life: 300, rise: 60, spread: 16, size: [12, 44], col: "#3e3438", op: 0.85, seed: 3, drift: [6, 0, 1] });
+    this.puffs.column(f, { at: [-8, 46, -120], t0: -300, k: 8, life: 260, rise: 48, spread: 12, size: [9, 32], col: "#6a5a58", op: 0.6, seed: 4, drift: [4, 0, 2] });
+    this.glowP.put([-36, 47.5, -120], 12, "#ff7a30", 0.35);
     this.glowP.column(f, { at: [0, 0.4, fz - 1.4], t0: -100, k: 30, life: 24, rise: 0.8, spread: 2.6, size: [0.04, 0.02], col: "#ffb040", op: f >= T.morning ? 0 : 0.9, seed: 5 });
     for (let j = 0; j < 4; j++) this.puffs.column(f, { at: [(j - 1.5) * 1.2, 0.5, fz - 4 - 5 * j], t0: -50, k: 8, life: 60, rise: 2.4, spread: 1.4, size: [0.4, 1.4], col: "#8a7a78", op: 0.35, seed: 40 + j });
     const steam = (t: number, at: V3, n = 60, life = 40, big = 1) => { if (f < t || f > t + life + 6) return; this.puffs.column(f, { at, t0: t, t1: t + 6, k: n, life, rise: 2.4 * big, spread: 2.2 * big, size: [0.4 * big, 1.6 * big], col: "#f0f0f0", op: 0.9, seed: t }); };
