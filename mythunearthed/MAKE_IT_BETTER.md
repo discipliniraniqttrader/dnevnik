@@ -91,3 +91,14 @@
 - Cuts: not every 1–2 s for the sake of it. Hold a shot while something changes; cut when something new happens. No repetitive identical angles.
 - A story with an enemy/threat (raiders) works. Engineering without an enemy (Mulberry) does not; DROPPED.
 - The style of the sword (dusk, glow, shadows) is approved as a direction.
+
+## 20.12 VISUAL UPGRADE (from the 11M sugarcane reel vs our wolf clip, analyzed with rea-video, installed at /home/user/tools/rea-video)
+rea-video: sugarcane = 1 continuous shot in 68 s (no hard cuts; the camera barely moves; the process happens in frame). Ours: 24 shots in 38 s.
+What makes their frame 1 attractive and ours not:
+1. DAYLIGHT: blue sky, sun, warm bounce. Ours is dark dusk/night. -> Daytime for at least the first 10 s; night only for the climax.
+2. TEXTURES: photo-like bark, dirt with footprints, grass. Ours is flat low-poly color. -> Procedural canvas textures (bark rings, soil noise, grass blades) + normal maps.
+3. DENSITY: hundreds of instanced objects (canes, grass, leaves). -> InstancedMesh grass/debris, 500+ items around the action.
+4. PARTICLES: juice, chips, splashes on EVERY action. -> A particle burst on every action/fail.
+5. CAMERA: one low, close camera at the work surface, a slow push, and the background house/animal/person always visible. -> Fewer cuts (8-12 per clip), each a long continuous shot with the action in frame 1 of the shot.
+6. DEPTH OF FIELD: a soft background. -> Bokeh/DoF pass.
+Frame 1 = an object already in motion close to the camera (a log rolling over canes), not a person standing.
