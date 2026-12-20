@@ -39,10 +39,10 @@ const BAG_X = 0.3;
 
 // ---------------- procedural canvas textures (+ normal maps from the height) ----------------
 const memo = new Map<string, { map: THREE.Texture; normal: THREE.Texture }>();
-const vn = (seed: number) => { const G = 32, h = (i: number, j: number) => hash(seed * 7.1 + (((i % G) + G) % G) * 13.7 + (((j % G) + G) % G) * 71.3);
+export const vn = (seed: number) => { const G = 32, h = (i: number, j: number) => hash(seed * 7.1 + (((i % G) + G) % G) * 13.7 + (((j % G) + G) % G) * 71.3);
   return (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
     return lerp(lerp(h(i, j), h(i + 1, j), ux), lerp(h(i, j + 1), h(i + 1, j + 1), ux), uy); }; };
-const texPair = (key: string, N: number, fn: (x: number, y: number) => [number, number, number, number], rep: [number, number], bump = 3) => {
+export const texPair = (key: string, N: number, fn: (x: number, y: number) => [number, number, number, number], rep: [number, number], bump = 3): { map: THREE.Texture; normal: THREE.Texture } => {
   const m = memo.get(key); if (m) { const a = { map: m.map.clone(), normal: m.normal.clone() }; a.map.repeat.set(...rep); a.normal.repeat.set(...rep); a.map.needsUpdate = a.normal.needsUpdate = true; return a; }
   const cv = document.createElement("canvas"), nc = document.createElement("canvas"); cv.width = cv.height = nc.width = nc.height = N;
   const g = cv.getContext("2d")!, gn = nc.getContext("2d")!, im = g.createImageData(N, N), nm = gn.createImageData(N, N), H = new Float32Array(N * N);
@@ -55,25 +55,25 @@ const texPair = (key: string, N: number, fn: (x: number, y: number) => [number, 
   memo.set(key, { map, normal }); return texPair(key, N, fn, rep, bump);
 };
 const n1 = vn(1), n2 = vn(2), n3 = vn(3), n4 = vn(4);
-const barkFn = (x: number, y: number): [number, number, number, number] => {
+export const barkFn = (x: number, y: number): [number, number, number, number] => {
   const ridge = Math.abs(Math.sin((x * 14 + 0.9 * n1(x * 8, y * 3) ) * Math.PI)), crack = Math.pow(ridge, 0.35), det = n2(x * 64, y * 16);
   const h = crack * 0.8 + 0.2 * det, k = 0.45 + 0.55 * h; return [92 * k + 18 * det, 70 * k + 10 * det, 52 * k, h]; };
-const soilFn = (x: number, y: number): [number, number, number, number] => {
+export const soilFn = (x: number, y: number): [number, number, number, number] => {
   const a = n1(x * 10, y * 10), b = n2(x * 40, y * 40), c = n3(x * 120, y * 120), peb = n4(x * 60, y * 60) > 0.82 ? 1 : 0;
   let h = 0.5 * a + 0.3 * b + 0.2 * c + 0.4 * peb; const fp = Math.abs(((x * 3) % 1) - 0.5) < 0.04 && Math.abs(((y * 3 + 0.3 * Math.floor(x * 3)) % 1) - 0.5) < 0.07 ? 1 : 0; h -= 0.35 * fp;
   const k = 0.55 + 0.45 * h; return [peb ? 150 : 128 * k + 20 * c, peb ? 140 : 92 * k + 10 * c, peb ? 128 : 62 * k, h]; };
-const grassFn = (x: number, y: number): [number, number, number, number] => {
+export const grassFn = (x: number, y: number): [number, number, number, number] => {
   const a = n1(x * 8, y * 8), bl = Math.pow(n2(x * 220, y * 60), 3), d = n3(x * 30, y * 30), dry = n4(x * 6, y * 6);
   const h = 0.4 * a + 0.6 * bl, k = 0.5 + 0.6 * h; return [lerp(70, 120, dry) * k, lerp(118, 112, dry) * k + 20 * d, lerp(44, 52, dry) * k, h]; };
 const sackFn = (x: number, y: number): [number, number, number, number] => {
   const w = 0.5 + 0.25 * Math.sin(x * 2 * Math.PI * 48) + 0.25 * Math.sin(y * 2 * Math.PI * 48), d = n1(x * 20, y * 20), h = w * 0.7 + 0.3 * d, k = 0.75 + 0.3 * h; return [196 * k, 160 * k, 110 * k, h]; };
 const furFn = (x: number, y: number): [number, number, number, number] => {
   const st = Math.pow(n2(x * 90, y * 18), 2), d = n1(x * 12, y * 12), h = 0.6 * st + 0.4 * d, k = 0.75 + 0.45 * h; return [255 * k, 255 * k, 255 * k, h]; };
-const logFn = (x: number, y: number): [number, number, number, number] => {
+export const logFn = (x: number, y: number): [number, number, number, number] => {
   const g = Math.abs(Math.sin((y * 6 + 0.3 * n1(x * 4, y * 4)) * Math.PI)), d = n2(x * 80, y * 8), h = 0.7 * g + 0.3 * d, k = 0.6 + 0.4 * h; return [150 * k, 108 * k, 70 * k, h]; };
 
 /** a mesh coloured by height (fur-ish gradient: dark belly -> lighter back), flat-shaded low poly */
-const gradCol = (geo: THREE.BufferGeometry, lo: string, hi: string, y0: number, y1: number, seed = 0) => {
+export const gradCol = (geo: THREE.BufferGeometry, lo: string, hi: string, y0: number, y1: number, seed = 0) => {
   const p = geo.getAttribute("position") as THREE.BufferAttribute, c = new Float32Array(p.count * 3), a = new THREE.Color(lo), b = new THREE.Color(hi), t = new THREE.Color();
   for (let i = 0; i < p.count; i++) { const k = cl((p.getY(i) - y0) / (y1 - y0)) * 0.85 + 0.15 * hash(i * 0.37 + seed); t.copy(a).lerp(b, k); c[i * 3] = t.r; c[i * 3 + 1] = t.g; c[i * 3 + 2] = t.b; }
   geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo;
