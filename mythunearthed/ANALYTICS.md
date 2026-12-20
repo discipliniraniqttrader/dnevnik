@@ -56,3 +56,9 @@ Slot (day/time), intro type (A/B/C from INTROS.md), length, stayed%, avg % viewe
 - Loss 1: first 2–3 s. The opening line "You need to put a three-ton block..." is an instruction with no person/threat on screen yet. FIX: frame 1 = the person + the problem already in action (men straining at the stone), and the first line carries stakes ("...or the temple is never finished").
 - Loss 2: last 1–2 s. After the payoff ("four men lift what fifty couldn't move" / name of the machine) the clip adds a trailing fact ("one is still hidden inside a cathedral roof"). Viewers leave at the payoff. FIX: end ON the payoff, max 1 short line after it, ideally a line that loops into the opening frame (seamless loop = rewatch % above 100).
 - Template for all next clips: crane chain + sword villager/threat opening + payoff as the last line + loop.
+
+## 21.12 PLAYBOOK (YouTube only; Petar: no cross-posting)
+WORKS: crane 12.6k/80% stayed/86% viewed (problem→fail chain→machine); siege 6.1k; one person + threat + deadline (sword/flood/wolf/bear/lava); fails shown by action; 33–40 s; ending on the payoff; daylight + textures + density + particles + DoF (bear look).
+DOESN'T WORK: abstract/dark scenes (mulberry, submarine), no enemy, idle camera spins, frame 1 = a person standing, trailing facts after the payoff, 60+ s, tomb-style lists (37% stayed), red ✗ fails.
+NEXT TOPICS (big stakes, visual spectacle, known build): pirates at dawn / only a beach (spiked stakes, net, fire ship); a siege tower is coming / only mud (wet hides, moat, counter-ram); a desert caravan without water (solar still, dew trap); a tidal wave warning / only a hill (stone terraces); bandits on a bridge (drawbridge, counterweight); a wildfire / only shovels (firebreak, backburn); a frozen lake rescue (ladder spread, rope chain); locusts eating the harvest (smoke, ditches, nets).
+Rule: if a clip passes 70% stayed in its first 2 hours, make a sequel on the same threat within 24 h.
