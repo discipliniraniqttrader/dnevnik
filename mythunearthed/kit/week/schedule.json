@@ -386,5 +386,23 @@
   "pinned_comment": "Would your boat have floated?",
   "ready": true,
   "note": "Public 2026-12-19 21:00 Europe/Sofia. Not made for kids. Custom thumbnail."
+ },
+ {
+  "slot": "2026-12-20 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_wolf_palisade.mp4",
+  "parts": [
+   "hr_wolf_palisade.mp4.part00",
+   "hr_wolf_palisade.mp4.part01",
+   "hr_wolf_palisade.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_wolf_palisade.jpg",
+  "title": "Wolves Come Tonight. You Only Have Sticks #shorts",
+  "description": "Wolves took two of your sheep and they're coming back tonight. All you have is a pile of sticks. Poles, a trench, rocks, woven branches. One failure at a time, the sticks become a wall.\n#history #survival #wolves #shorts",
+  "pinned_comment": "Would your fence have held?",
+  "ready": true,
+  "note": "Public 2026-12-20 18:00 Europe/Sofia. Not made for kids. Custom thumbnail."
  }
 ]
