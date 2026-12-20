@@ -404,5 +404,23 @@
   "pinned_comment": "Would your fence have held?",
   "ready": true,
   "note": "Public 2026-12-20 18:00 Europe/Sofia. Not made for kids. Custom thumbnail."
+ },
+ {
+  "slot": "2026-12-21 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_bear_honey.mp4",
+  "parts": [
+   "hr_bear_honey.mp4.part00",
+   "hr_bear_honey.mp4.part01",
+   "hr_bear_honey.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_bear_honey.jpg",
+  "title": "A Bear Eats Your Food Every Night. You Only Have Rope #shorts",
+  "description": "A bear has eaten your winter food three nights in a row and tonight it comes back. All you have is rope. A branch, two trees, a pulley, a counterweight rock. One failure at a time, the rope keeps your winter out of reach.\n#history #survival #bear #shorts",
+  "pinned_comment": "Would your food have survived?",
+  "ready": true,
+  "note": "Public 2026-12-21 18:00 Europe/Sofia. Not made for kids. Custom thumbnail."
  }
 ]
