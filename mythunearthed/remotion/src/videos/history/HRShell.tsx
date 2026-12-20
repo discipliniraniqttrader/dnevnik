@@ -61,7 +61,8 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
     const c = S.s.pose(f);
     S.cam.fov = c.fov ?? 36; S.cam.position.set(...c.pos); S.cam.lookAt(...c.look); S.cam.updateProjectionMatrix();
     S.s.setView(height, S.cam.fov);
-    S.r.render(S.s.scene, S.cam);
+    const own = (S.s as unknown as { render?: (r: THREE.WebGLRenderer, c: THREE.PerspectiveCamera) => void }).render;   // a stage may run its own passes (DoF)
+    if (own) own.call(S.s, S.r, S.cam); else S.r.render(S.s.scene, S.cam);
     if (lref.current) drawLabels(lref.current, S.s.labels, S.cam, width, height, capTop, labelSize);
     if (!done0.current) { done0.current = true; continueRender(h0); }
   }, [f, ready, height]);
