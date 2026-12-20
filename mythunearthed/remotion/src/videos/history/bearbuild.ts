@@ -135,7 +135,7 @@ const bearModel = (): THREE.Group => {
     l.add(lump(0.17, 0.4, 0.18, [0, -0.32, 0], "#24140a", "#5e3a1e")); l.add(lump(0.15, 0.08, 0.18, [0, -0.74, 0.04], "#1e1008", "#3e2412", 0)); claws(l, -0.76); return l; });
   const hl = [-1, 1].map((sx) => { const l = new THREE.Group(); l.position.set(0.28 * sx, 0.82, -0.4); g.add(l);
     l.add(lump(0.21, 0.36, 0.26, [0, -0.28, 0], "#24140a", "#6a4020")); l.add(lump(0.15, 0.08, 0.22, [0, -0.77, 0.06], "#1e1008", "#3e2412", 0)); claws(l, -0.8); return l; });
-  g.userData.bp = { hip, torso, head, fl, hl } as BearP;
+  g.userData.bp = { hip, torso, head, fl, hl } as BearP; g.userData.furM = furM;
   g.traverse((c) => { if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).castShadow = true; });
   return g;
 };
@@ -160,13 +160,13 @@ type BagS = { p: V3; vis: boolean; rot?: number; ground?: boolean };
 export class BearStage extends HRStage {
   P: Record<string, THREE.Object3D> = {}; tools: Record<string, THREE.Object3D> = {}; fig?: Figure;
   bear = bearModel(); bag = new THREE.Group(); rock = new THREE.Group(); ropes: THREE.Mesh[] = []; nRope = 0; trees: THREE.Group[] = [];
-  moon = new THREE.DirectionalLight("#a8bcff", 0); fill = new THREE.DirectionalLight("#8aa0e0", 0); focus = 6;
+  bearL = new THREE.PointLight("#ffe2c4", 0, 6, 1.2); bearRim = new THREE.PointLight("#fff4e0", 0, 6, 1.2); moon = new THREE.DirectionalLight("#a8bcff", 0); fill = new THREE.DirectionalLight("#8aa0e0", 0); focus = 6;
   rt?: THREE.WebGLRenderTarget; post?: THREE.ShaderMaterial; pScene = new THREE.Scene(); pCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   constructor() {
     super({ skyTop: DAY.top, skyHor: DAY.hor, sun: [12, 22, 10], shadow: 18, sunI: 2.6 });
     this.sun.color.set("#fff0d6"); this.hemi.color.set("#cfe2ff"); this.hemi.groundColor.set("#9a7448"); this.hemi.intensity = 1.15; this.base.hemi = 1.15;
-    this.scene.add(this.moon, this.moon.target, this.fill, this.fill.target);
+    this.scene.add(this.moon, this.moon.target, this.fill, this.fill.target, this.bearL, this.bearRim);
     const R = this.root;
     // ---- ground: grass everywhere, a trodden soil clearing in the middle ----
     const gr = texPair("grass", 512, grassFn, [40, 40], 4);
@@ -284,13 +284,13 @@ export class BearStage extends HRStage {
     this.rock.visible = f >= T.counter - 2;
     let rockY = 0.3; if (f >= T.counter) rockY = lerp(0.3, 1.55, E(f, T.counter + 22, T.counter + 50)); this.rock.position.set(ROCK_X[0], rockY, ROCK_X[2]);
     this.people(f, B);
-    if (f >= T.hang && f < T.between) { if (hung) { this.rope(BT, top); if (f < T.hang + 36) this.rope(BT, this.hand()); } else this.rope(BT, [BT[0], BT[1] - 0.6, BT[2] + 0.05]); }
-    else if (f >= T.between && f < T.higher) { if (hung) { this.rope(AA, top); this.rope(AB, top); } else { this.rope(AA, [AA[0] + 0.4, AA[1] - 0.7, 0]); this.rope(AB, [AB[0] - 0.4, AB[1] - 0.7, 0]); } }
-    else if (f >= T.higher) { const tt: V3 = hung ? top : [BAG_X, 2.6, 0]; this.rope(AA, tt); this.rope(AB, tt);
-      if (f < T.counter) { if (hung) { this.rope(top, PB); this.rope(PB, this.hand()); } else this.rope(PB, [PB[0], PB[1] - 1.2, 0]); }
+    if (f >= T.hang && f < T.between) { if (hung) { this.rope(BT, top); if (f < T.hang + 36) this.rope(BT, this.hand()); } }
+    else if (f >= T.between && f < T.higher) { if (hung) { this.rope(AA, top); this.rope(AB, top); } }
+    else if (f >= T.higher) {
+      if (f < T.counter) { if (hung) { this.rope(top, PB); this.rope(PB, this.hand()); } }
       else { this.rope(top, PB); this.rope(PB, [ROCK_X[0], rockY, ROCK_X[2]]); if (f < T.counter + 22) this.rope([ROCK_X[0], rockY, ROCK_X[2]], this.hand()); } }
     // ---- the bear ----
-    this.bearAct(f, B);
+    this.cam(camAt(f)); this.bearAct(f, B);
     // ---- bursts: every action and every fail ----
     const burst = (t: number, at: V3, kind: "leaf" | "bark" | "dust" | "grain", n = 40, life = 24) => { if (f < t || f >= t + life) return;
       const c = { leaf: ["#5a8a3a", "#c8a040"], bark: ["#6a4a2a", "#a07848"], dust: ["#c8b090", "#e0d0b0"], grain: ["#e8d08a", "#f0e0a0"] }[kind];
@@ -342,7 +342,14 @@ export class BearStage extends HRStage {
   bearAct(f: number, B: BagS) {
     const b = this.bearAt(f, B); this.bear.visible = b.vis !== false; if (!this.bear.visible) return;
     this.bear.position.set(...b.p); this.bear.rotation.y = b.ry; poseBear(this.bear, b.mode, b.ph, b.k ?? 0);
+    // upright against the sky it would read as a silhouette: a fill from the camera side, a rim from behind, and a lifted albedo
+    const up = ["stand", "climb", "shake"].includes(b.mode), cp = this.camPos, chest: V3 = [b.p[0], b.p[1] + (up ? 1.6 : 0.9), b.p[2]];
+    const tc = new THREE.Vector3(cp[0] - chest[0], cp[1] - chest[1], cp[2] - chest[2]).normalize();
+    this.bearL.position.set(chest[0] + 1.6 * tc.x, chest[1] + 0.6, chest[2] + 1.6 * tc.z); this.bearL.intensity = up ? 9 : 3;
+    this.bearRim.position.set(chest[0] - 1.4 * tc.x, chest[1] + 1.0, chest[2] - 1.4 * tc.z); this.bearRim.intensity = up ? 7 : 2;
+    const fm = this.bear.userData.furM as THREE.MeshStandardMaterial; fm.color.setScalar(up ? 1.45 : 1.1); fm.emissive.set("#2a1608"); fm.emissiveIntensity = up ? 0.6 : 0.2;
   }
+  camPos: V3 = [0, 1, 6];
 
   people(f: number, B: BagS) {
     const PI = Math.PI, pull = (ph: number) => ({ armR: -2.5 + 0.5 * Math.sin(ph), armL: -2.3 - 0.5 * Math.sin(ph) });
@@ -363,7 +370,7 @@ export class BearStage extends HRStage {
     const bk = new THREE.Vector3(c[0] - pos[0], 0, c[2] - pos[2]).normalize();
     this.moon.position.set(c[0] + 10 * bk.x, c[1] + 9, c[2] + 10 * bk.z); this.moon.target.position.set(...c); this.moon.target.updateMatrixWorld();
     this.fill.position.set(pos[0], pos[1] + 6, pos[2]); this.fill.target.position.set(...c); this.fill.target.updateMatrixWorld();
-    this.focus = oo.d; return { pos, look: c, fov: oo.fov ?? 42 }; }
+    this.focus = oo.d; this.camPos = pos; return { pos, look: c, fov: oo.fov ?? 42 }; }
 
   /** depth of field: the scene into a float target with depth, then a disc blur by circle of confusion, then tone mapping */
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {
