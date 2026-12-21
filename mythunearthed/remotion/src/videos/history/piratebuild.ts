@@ -36,23 +36,26 @@ const WATER_Y = 0.0;
 
 // ---------------- camera: long low shots, slow push only ----------------
 type Shot = { t: number; a: O; b?: O };
-const PL = (pos: V3, look: V3, fov = 44): O => { const dx = look[0] - pos[0], dy = pos[1] - look[1], dz = pos[2] - look[2], d = Math.hypot(dx, dy, dz), ce = Math.hypot(dx, dz);
+// pulled-back framing (Petar 21.12: "further back, parts feel cut off"): every shot's camera sits PB x further from its look point, FOV +FW
+const PB = 1.6, FW = 10;
+const back = (pos: V3, look: V3, k = PB): V3 => [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k];
+const PL = (pos0: V3, look: V3, fov0 = 44, k = PB): O => { const pos = back(pos0, look, k), fov = fov0 + FW; const dx = look[0] - pos[0], dy = pos[1] - look[1], dz = pos[2] - look[2], d = Math.hypot(dx, dy, dz), ce = Math.hypot(dx, dz);
   return { c: look, d, el: (Math.atan2(dy, ce) * 180) / Math.PI, az: (Math.atan2(dz, dx) * 180) / Math.PI, fov }; };
-const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44): Shot => { const p2: V3 = [lerp(pos[0], look[0], k), lerp(pos[1], look[1], k), lerp(pos[2], look[2], k)]; return { t, a: PL(pos, look, fov), b: PL(p2, look, fov) }; };
+const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44, kb = PB): Shot => { const p2: V3 = [lerp(pos[0], look[0], k), lerp(pos[1], look[1], k), lerp(pos[2], look[2], k)]; return { t, a: PL(pos, look, fov, kb), b: PL(p2, look, fov, kb) }; };
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
-  sh(0, [3.2, 1.0, 3.4], [0.4, 0.9, -14], 0.08, 40),              // 1. a longboat rowing at the lens, the ship behind, the villager at the edge
+  sh(0, [3.2, 1.9, 3.4], [0.4, 0.9, -14], 0.08, 40, 1.2),              // 1. a longboat rowing at the lens, the ship behind, the villager at the edge
   sh(T.wall, [6.2, 1.0, 3.2], [-0.6, 0.3, -0.2], 0.07, 44),         // 3. a sand wall; a wave washes it flat
   sh(T.stakes, [-5.4, 1.3, 3.0], [1.6, 0.2, -1.2], 0.07, 46),        // 4. stakes; a longboat lands beside them
   sh(T.net, [11.4, 1.3, 0.4], [5.0, -0.1, -3.8], 0.07, 46),          // 5. the net under the water
   sh(T.tangled, [9.0, 1.3, -0.8], [5.0, 0.5, -4.4], 0.06, 46),       // 6. the oars tangle; a pirate cuts it
-  sh(T.fire, [-3.0, 1.4, 3.6], [-6.2, 0.35, 0.3], 0.3, 42),          // 7. the old boat, palm leaves and tar; pushed out at night
+  sh(T.fire, [-3.4, 1.6, 3.6], [-7.0, 0.35, 0.3], 0.3, 42),          // 7. the old boat, palm leaves and tar; pushed out at night
   sh(T.night + 6, [-2.4, 1.3, 3.4], [-6.2, 0.6, -3.6], 0.08, 44),       // 7b. night: the fire boat glides out on the tide
-  sh(T.dawn, [0.6, 1.5, 4.6], [1.6, 0.4, -12], 0.06, 50),             // 8. dawn: the longboats row in
+  sh(T.dawn, [0.6, 2.4, 4.6], [1.6, 0.4, -12], 0.06, 50, 1.15),             // 8. dawn: the longboats row in
   sh(T.tangle2, [9.0, 1.1, -0.8], [5.0, 0.5, -4.6], 0.06, 46),       // 9. the net tangles them
   sh(T.stop, [-5.2, 0.9, 1.6], [-1.2, 0.4, -2.0], 0.06, 46),          // 10. the stakes stop them
-  sh(T.hits, [-9.0, 1.4, -45], [0.0, 3.0, -58], 0.06, 48),            // 11. the fire ship hits the anchor line
-  sh(T.away, [1.2, 3.4, 10.5], [2.4, 0.0, -30], 0.06, 46),             // 12. the pirates sail away
+  sh(T.hits, [-9.0, 1.4, -45], [1.5, 3.0, -58], 0.06, 48, 2.0),            // 11. the fire ship hits the anchor line
+  sh(T.away, [1.2, 4.4, 10.5], [2.4, 0.0, -30], 0.06, 46, 1.05),             // 12. the pirates sail away
 ]);
 export const PB_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;
@@ -362,7 +365,7 @@ export class PirateStage extends HRStage {
     const c = oo.c, pos: V3 = [c[0] - oo.d * Math.cos(el) * Math.cos(az), Math.max(0.3, c[1] + oo.d * Math.sin(el)), c[2] + oo.d * Math.cos(el) * Math.sin(az)];
     this.sun.position.set(pos[0] + 14, 22, pos[2] + 10); this.sun.target.position.set(pos[0], 0, pos[2] - 6); this.sun.target.updateMatrixWorld();
     this.moon.position.set(pos[0] - 8, 14, pos[2] - 10); this.moon.target.position.set(pos[0], 0, pos[2] - 6); this.moon.target.updateMatrixWorld();
-    this.focus = Math.min(oo.d, 14); this.camPos = pos; return { pos, look: c, fov: oo.fov ?? 44 }; }
+    this.focus = Math.min(oo.d, 28); this.camPos = pos; return { pos, look: c, fov: oo.fov ?? 44 }; }
 
   /** DoF + a soft glow from the bright parts (fire, sun glints), then tone mapping */
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {

@@ -30,14 +30,17 @@ const N = 36;
 
 // ---------------- camera ----------------
 type Shot = { t: number; a: O; b?: O };
-const PL = (pos: V3, look: V3, fov = 44): O => { const dx = look[0] - pos[0], dy = pos[1] - look[1], dz = pos[2] - look[2], d = Math.hypot(dx, dy, dz), ce = Math.hypot(dx, dz);
+// pulled-back framing (Petar 21.12: "further back, parts feel cut off"): every shot's camera sits PB x further from its look point, FOV +FW
+const PB = 1.6, FW = 10;
+const back = (pos: V3, look: V3, k = PB): V3 => [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k];
+const PL = (pos0: V3, look: V3, fov0 = 44, k = PB): O => { const pos = back(pos0, look, k), fov = fov0 + FW; const dx = look[0] - pos[0], dy = pos[1] - look[1], dz = pos[2] - look[2], d = Math.hypot(dx, dy, dz), ce = Math.hypot(dx, dz);
   return { c: look, d, el: (Math.atan2(dy, ce) * 180) / Math.PI, az: (Math.atan2(dz, dx) * 180) / Math.PI, fov }; };
-const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44): Shot => { const p2: V3 = [lerp(pos[0], look[0], k), lerp(pos[1], look[1], k), lerp(pos[2], look[2], k)]; return { t, a: PL(pos, look, fov), b: PL(p2, look, fov) }; };
+const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44, kb = PB): Shot => { const p2: V3 = [lerp(pos[0], look[0], k), lerp(pos[1], look[1], k), lerp(pos[2], look[2], k)]; return { t, a: PL(pos, look, fov, kb), b: PL(p2, look, fov, kb) }; };
 const sh2 = (t: number, pos: V3, look: V3, pos2: V3, look2: V3, fov = 44, fov2 = fov): Shot => ({ t, a: PL(pos, look, fov), b: PL(pos2, look2, fov2) });
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [1.8, 1.2, 27.5], [0.2, 1.5, 60], 0.08, 44),                     // 1. the herd thunders at the lens, a hunter with a spear in front
-  sh(T.chase, [8, 1.4, 36], [10, 0.8, 18], 0.06, 50),                   // 2. the chase on foot: the bison runs away from him
+  sh(T.chase, [5, 1.6, 36], [3.5, 0.8, 20], 0.06, 50, 1.9),                   // 2. the chase on foot: the bison runs away from him
   sh(T.sneak, [11, 1.3, 29], [1.5, 1.0, 46], 0.07, 44),                 // 3. sneaking up; they smell him and stampede
   sh(T.wolf, [9.5, 1.2, 33], [2.0, 0.6, 42], 0.08, 44),                 // 4. the wolf skin: crawling in close
   sh(T.one, [-3.6, 1.5, 29.5], [0.4, 0.7, 37], 0.07, 46),               // 5. one bison: not enough for the whole tribe
@@ -46,7 +49,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.runner, [7, 1.4, 24], [0, 1.0, 42], 0.07, 46),                    // 8. the calf-skin runner, the herd follows
   sh(T.jump, [-18, 1.5, -6], [-6, 1.6, 30], 0.06, 48),                    // 9. everyone jumps up and screams
   sh(T.stampede, [6.5, 3.0, -47], [0, 1.0, -8], 0.08, 46),                  // 10. the stampede down the lanes, at herd level
-  sh(T.cliff, [18, -7, -66], [0, -2, -50], 0.06, 52),                    // 11. over the cliff
+  sh(T.cliff, [0, -3, -124], [0, -6, -50], 0.04, 40, 1.0),                    // 11. over the cliff
   sh(T.winter, [-52, 2.2, 86], [-60, 1.0, 74], 0.08, 46),                // 12. the tribe survives the winter
 ]);
 export const BJ_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
@@ -87,7 +90,7 @@ export class BisonStage extends HRStage {
       g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: pr.map, normalMap: pr.normal, roughness: 1 }), [0, 0, 0], false); m.receiveShadow = true; m.userData.noInk = true; R.add(m); }
     { const g = new THREE.PlaneGeometry(400, 200); g.rotateX(-Math.PI / 2); const m = mesh(g, new THREE.MeshStandardMaterial({ map: pr.map, color: "#c8a070", roughness: 1 }), [0, DROP, EDGE - 100], false); m.receiveShadow = true; m.userData.noInk = true; R.add(m); }
     { const g = new THREE.PlaneGeometry(400, -DROP, 160, 12), p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(55);
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 1.6 * (b(x * 0.15, y * 0.3) - 0.5) - 0.8 * (y / DROP + 0.5)); }
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.9 * (b(x * 0.15, y * 0.3) - 0.5)); }
       g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: rk.map, normalMap: rk.normal, roughness: 1, flatShading: true }), [0, DROP / 2, EDGE - 0.4], false); m.rotation.y = Math.PI; m.userData.noInk = true; R.add(m);
       for (let i = 0; i < 40; i++) { const bd = mesh(new THREE.DodecahedronGeometry(1 + 2 * hash(i), 0), new THREE.MeshStandardMaterial({ map: rk.map, color: "#c09070", roughness: 1, flatShading: true }), [-60 + 120 * hash(i * 3.3), DROP + 0.6 * hash(i * 2), EDGE - 2 - 6 * hash(i * 5.1)]); R.add(bd); } }
     // ---- dense tall grass that sways in the wind ----
@@ -193,7 +196,7 @@ export class BisonStage extends HRStage {
         if (run > 0.3 && i % 4 === 0) this.dust(f, 0, [ox(i) * 0.8, 0.3, lerp(78, 50, u) + oz(i) + 1.5], 1.1, i, 40); } }
     else if (f < T.sneak) { // 2. one bison runs, the hunter can't keep up
       for (let i = 1; i < N; i++) graze(i, G[0] + 12, G[2] + 8);
-      const u = E(f, T.chase + 6, T.sneak), x = lerp(2, 44, u * u * 0.6 + u * 0.4); this.bison(0, f, x, 20 + 2 * Math.sin(u * 3), 1, 0, 2); this.dust(f, T.chase + 6, [x - 1.2, 0.3, 20], 0.8, 3, 30); }
+      const u = E(f, T.chase + 6, T.sneak), x = lerp(1, 22, u * u * 0.6 + u * 0.4); this.bison(0, f, x, 20 + 2 * Math.sin(u * 3), 1, 0, 2); this.dust(f, T.chase + 6, [x - 1.2, 0.3, 20], 0.8, 3, 30); }
     else if (f < T.wolf) { // 3. sneaking up; they smell him and stampede away
       const st = E(f, FAIL2(), FAIL2() + 70); for (let i = 0; i < N; i++) { const run = f >= FAIL2() - 4; const x = G[0] + ox(i) - 60 * st, z = G[2] + oz(i) + 14 * st;
         this.bison(i, f, x, z, run ? -1 : Math.cos(i * 2.1), run ? 0.25 : Math.sin(i * 2.1), run ? (f < FAIL2() + 2 ? 0 : 2) : 0, { head: f >= FAIL2() - 6 && f < FAIL2() + 2 ? 0.25 : undefined });
@@ -251,7 +254,7 @@ export class BisonStage extends HRStage {
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
     const c = oo.c, pos: V3 = [c[0] - oo.d * Math.cos(el) * Math.cos(az), c[1] + oo.d * Math.sin(el), c[2] + oo.d * Math.cos(el) * Math.sin(az)];
     this.sun.position.set(pos[0] - 30, Math.max(pos[1], 0) + 14, pos[2] - 6); this.sun.target.position.set(pos[0], 0, pos[2] + (c[2] > pos[2] ? 10 : -10)); this.sun.target.updateMatrixWorld();
-    this.focus = Math.min(oo.d, 30); this.camPos = pos; return { pos, look: c, fov: oo.fov ?? 44 }; }
+    this.focus = Math.min(oo.d, 60); this.camPos = pos; return { pos, look: c, fov: oo.fov ?? 44 }; }
 
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {
     if (r.shadowMap.type !== THREE.BasicShadowMap) { r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.needsUpdate = true; }
