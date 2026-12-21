@@ -31,8 +31,8 @@ export const reelCaps = (W: Word[], maxW = Infinity) => {
   return out;
 };
 
-type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; labelSize?: number; reelKeys?: string[]; capMax?: number; children?: React.ReactNode };
-export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, labelSize = 66, reelKeys, capMax, children }) => {
+type ShellP = { make: () => HRStage; words: Word[]; fog?: string; fogNear?: number; fogFar?: number; capTop?: number; labelSize?: number; reelKeys?: string[]; capMax?: number; children?: React.ReactNode; toon?: boolean; mark?: string };
+export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogFar = 400, capTop = 0.61, labelSize = 66, reelKeys, capMax, children, toon, mark }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null), lref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("HRShell init"));
@@ -76,6 +76,7 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
       <canvas ref={ref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       <canvas ref={lref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       {children}
+      {mark ? <div style={{ position: "absolute", right: 44, top: height * 0.085, fontFamily: `${FONT}, Arial Black, sans-serif`, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: "rgba(255,255,255,0.78)", textShadow: "0 1px 3px rgba(0,0,0,0.35)" }}>{"\u29B8 " + mark}</div> : null}
       {cap ? (
         <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * capTop, display: "flex", justifyContent: "center" }}>
           <div style={{ ...textStyle(104), transform: `scale(${pop})` }}>{cap.t}</div>
@@ -83,8 +84,8 @@ export const HRShell: React.FC<ShellP> = ({ make, words, fog, fogNear = 60, fogF
       ) : null}
       {rc ? (
         <div style={{ position: "absolute", left: SAFE, right: SAFE, top: height * capTop, display: "flex", justifyContent: "center", opacity: E(t, rc.s - 0.05, rc.s + 0.05) }}>
-          <div style={{ ...textStyle(64), textShadow: `${outline(5)}, 0 4px 10px rgba(0,0,0,0.35)`, letterSpacing: 0.5 }}>
-            {rc.w.map((w, i) => <span key={i} style={{ color: isKey(w) ? "#ffd21e" : "#ffffff" }}>{(i ? " " : "") + w}</span>)}
+          <div style={toon ? { ...textStyle(58), textShadow: `${outline(2.5, "#b02a5a")}, 0 0 14px rgba(230,70,130,0.75), 0 3px 6px rgba(0,0,0,0.35)`, letterSpacing: 0.3 } : { ...textStyle(64), textShadow: `${outline(5)}, 0 4px 10px rgba(0,0,0,0.35)`, letterSpacing: 0.5 }}>
+            {rc.w.map((w, i) => <span key={i} style={{ color: toon ? "#ffffff" : isKey(w) ? "#ffd21e" : "#ffffff" }}>{(i ? " " : "") + w}</span>)}
           </div>
         </div>
       ) : null}

@@ -67,7 +67,7 @@ export const autoCaps = (W: Word[]) => {
 // flared skirt with a hem band and folds, collar trim, belt with buckle, sash/toga drape, cape with clasps); detailed hats and props.
 export type PersonOpts = {
   tunic: string; legs?: string; robe?: boolean; skin?: string; hair?: string; beard?: string;
-  hat?: "laurel" | "persian" | "turban" | "roman" | "headband" | "hood" | "none"; hatCol?: string;
+  hat?: "laurel" | "persian" | "turban" | "roman" | "headband" | "hood" | "tricorn" | "none"; hatCol?: string;
   sash?: string; belt?: string; cape?: string; shield?: string;
 };
 export type Figure = THREE.Group;
@@ -211,6 +211,7 @@ export const person = (o: PersonOpts): Figure => {
     case "roman": { const st = mat("#a8a8b0", 0.3, 0.7); head.add(mesh(new THREE.SphereGeometry(0.168, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), st, [0, 0.05, 0])); head.add(rx(mesh(new THREE.TorusGeometry(0.165, 0.016, 5, 22), st, [0, 0.05, 0]), Math.PI / 2));
       for (const s of [-1, 1]) head.add(mesh(box(0.012, 0.13, 0.08), st, [s * 0.16, -0.03, 0.04])); head.add(mesh(box(0.035, 0.12, 0.3), hc, [0, 0.26, -0.01])); head.add(mesh(box(0.2, 0.02, 0.06), st, [0, 0.05, -0.16])); break; }
     case "headband": head.add(rx(mesh(new THREE.TorusGeometry(0.155, 0.02, 6, 20), hc, [0, 0.1, 0]), Math.PI / 2)); { const t = ell(0.025, 1, 2.2, 0.6, hc, [0.02, 0.06, -0.16]); t.rotation.z = 0.4; head.add(t); } break;
+    case "tricorn": { const tc = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 3), mat("#1a1414", 0.8), [0, 0.13, 0]); tc.rotation.y = Math.PI / 6; head.add(tc); head.add(mesh(new THREE.SphereGeometry(0.17, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat("#1a1414", 0.8), [0, 0.13, 0])); const rim = mesh(new THREE.TorusGeometry(0.2, 0.015, 4, 3), mat(GOLD, 0.4, 0.6), [0, 0.17, 0]); rim.rotation.x = Math.PI / 2; rim.rotation.z = Math.PI / 6; head.add(rim); head.add(mesh(sph(0.035, 8, 6), mat("#f4f0e6"), [0, 0.2, 0.17])); break; }
     case "hood": { const h = mesh(new THREE.SphereGeometry(0.185, 16, 10, Math.PI * 0.75, Math.PI * 1.5, 0, Math.PI * 0.65), hc, [0, 0.03, -0.012]); (h.material as THREE.Material).side = THREE.DoubleSide; head.add(h); torso.add(ell(0.2, 1.1, 0.35, 0.9, hc, [0, 0.62, -0.02])); break; }
   }
   fig.userData.parts = { hip, legL: L[0].g, legR: L[1].g, kneeL: L[0].knee, kneeR: L[1].knee, footL: L[0].foot, footR: L[1].foot, torso, armL: A[0].g, armR: A[1].g, elbL: A[0].elb, elbR: A[1].elb, head, hand: A[1].hand, mouths, brows, eyes, held: {}, skirt } as Parts;

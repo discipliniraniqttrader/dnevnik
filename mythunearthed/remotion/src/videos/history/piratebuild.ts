@@ -7,7 +7,8 @@ import * as THREE from "three";
 import words from "../../../data/hr_pirate_beach_words.json";
 import { M, box, cyl, sents, mixO, O, E, cl, lerp, mesh, hash, V3, Cam, Word, MAN } from "./buildkit";
 import { HRStage, PersonOpts } from "./hrkit";
-import { texPair, vn, barkFn } from "./bearbuild";
+import { texPair, vn } from "./bearbuild";
+import { Toon, hatch, causticTex, cloudTex, canvasTex } from "./toonkit";
 
 export const PBW = words.words as Word[];
 export const PB_FRAMES = Math.ceil(words.duration * 30);
@@ -46,12 +47,12 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.stakes, [-5.4, 1.3, 3.0], [1.6, 0.2, -1.2], 0.07, 46),        // 4. stakes; a longboat lands beside them
   sh(T.net, [11.4, 1.3, 0.4], [5.0, -0.1, -3.8], 0.07, 46),          // 5. the net under the water
   sh(T.tangled, [9.0, 1.3, -0.8], [5.0, 0.5, -4.4], 0.06, 46),       // 6. the oars tangle; a pirate cuts it
-  sh(T.fire, [2.4, 1.6, 4.8], [-2.6, 0.4, 0.0], 0.07, 46),          // 7. the old boat, palm leaves and tar; pushed out at night
+  sh(T.fire, [0.6, 1.4, 3.6], [-2.6, 0.35, 0.3], 0.3, 42),          // 7. the old boat, palm leaves and tar; pushed out at night
   sh(T.dawn, [0.6, 1.5, 4.6], [1.6, 0.4, -12], 0.06, 50),             // 8. dawn: the longboats row in
   sh(T.tangle2, [9.0, 1.1, -0.8], [5.0, 0.5, -4.6], 0.06, 46),       // 9. the net tangles them
   sh(T.stop, [-5.2, 0.9, 1.6], [-1.2, 0.4, -2.0], 0.06, 46),          // 10. the stakes stop them
   sh(T.hits, [-9.0, 1.4, -45], [0.0, 3.0, -58], 0.06, 48),            // 11. the fire ship hits the anchor line
-  sh(T.away, [1.4, 2.3, 7.0], [2.6, 0.6, -30], 0.06, 46),             // 12. the pirates sail away
+  sh(T.away, [1.2, 3.4, 10.5], [2.4, 0.0, -30], 0.06, 46),             // 12. the pirates sail away
 ]);
 export const PB_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;
@@ -78,7 +79,7 @@ const flagTex = () => { const c = document.createElement("canvas"); c.width = 25
 const VILL = MAN(3, { tunic: "#e8b048", legs: "#6a4a2a" });
 const FOLK: PersonOpts[] = [MAN(0, { tunic: "#3a9ac8" }), MAN(1, { tunic: "#d8583a" }), MAN(2, { tunic: "#6ab04a" }), MAN(5, { tunic: "#c84a8a" })];
 const PIR: PersonOpts[] = [
-  MAN(1, { tunic: "#f0e8d8", legs: "#2a2a34", hat: "headband", hatCol: "#d01e1e", beard: "#2a1a10" }),
+  MAN(1, { tunic: "#c81e2a", legs: "#1a1a24", hat: "tricorn", beard: "#1a1008" }),
   MAN(2, { tunic: "#8a1a1a", legs: "#2a2a34", hat: "headband", hatCol: "#1e1e1e", beard: "#1a1410" }),
   MAN(0, { tunic: "#1e2e5a", legs: "#4a3a2a", hat: "headband", hatCol: "#d01e1e" }),
   MAN(3, { tunic: "#d8c8a0", legs: "#2a2a34", hat: "headband", hatCol: "#2a6ad0", beard: "#3a2414" }),
@@ -92,6 +93,7 @@ export class PirateStage extends HRStage {
   boats: Boat[] = []; fireBoat!: Boat; ship!: THREE.Group; sails: THREE.Mesh[] = []; anchorLine!: THREE.Mesh; anchorLine2!: THREE.Mesh;
   netWater!: THREE.Mesh; netDrape!: THREE.Group; netHalves: THREE.Mesh[] = []; floats!: THREE.Group;
   moon = new THREE.DirectionalLight("#a8bcff", 0); fireL = new THREE.PointLight("#ff7a2a", 0, 18, 1.2); torchL = new THREE.PointLight("#ffa040", 0, 8, 1.3); burstL = new THREE.PointLight("#ff8a30", 0, 60, 1.0);
+  toon = new Toon(0.03); xcut = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e6); bubbles!: THREE.InstancedMesh; section!: THREE.Mesh; tarM!: THREE.MeshStandardMaterial;
   rt?: THREE.WebGLRenderTarget; post?: THREE.ShaderMaterial; pScene = new THREE.Scene(); pCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   constructor() {
@@ -100,17 +102,18 @@ export class PirateStage extends HRStage {
     this.scene.add(this.moon, this.moon.target, this.fireL, this.torchL, this.burstL);
     const R = this.root;
     // ---- sand: one sloping sheet running from the palms down under the water ----
-    const sd = texPair("sand", 512, sandFn, [14, 14], 3);
+    const sd = texPair("sand", 512, sandFn, [14, 14], 3); { const c = sd.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 512, 512, 3, 1.4, "rgba(120,70,20,0.7)"); } sd.map.needsUpdate = true; }
     { const g = new THREE.PlaneGeometry(220, 120, 110, 120); g.rotateX(-Math.PI / 2); const p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(44);
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i), x = p.getX(i); p.setY(i, Math.max(-6, sandY(z)) + 0.06 * (b(x * 0.4, z * 0.4) - 0.5) * (z > 0 ? 1 : 0.3)); }
       g.translate(0, 0, 30); g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: sd.map, normalMap: sd.normal, roughness: 0.95 }), [0, 0, 0], false); m.receiveShadow = true; R.add(m); }
     // ---- water: turquoise in the shallows, deep blue out, transparent so the sand and the net show through ----
     const wt = texPair("water", 512, waterFn, [30, 30], 2.5);
     { const g = new THREE.PlaneGeometry(400, 260, 80, 80); g.rotateX(-Math.PI / 2); g.translate(0, 0, -130 + 0.2); const p = g.getAttribute("position") as THREE.BufferAttribute; const cols: number[] = [];
-      const sh = new THREE.Color("#6ae8d8"), mid = new THREE.Color("#18b4c4"), deep = new THREE.Color("#0a5a9a");
+      const sh = new THREE.Color("#7af8ff"), mid = new THREE.Color("#18d0f0"), deep = new THREE.Color("#0a78e0");
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i), u = cl(-z / 8), v = cl((-z - 8) / 40), c = sh.clone().lerp(mid, u).lerp(deep, v); cols.push(c.r, c.g, c.b); }
       g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-      this.waterM = new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: wt.normal, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.78, depthWrite: false });
+      const ca = causticTex("#8acfe0", "#ffffff", 2); ca.repeat.set(60, 40);
+      this.waterM = new THREE.MeshStandardMaterial({ vertexColors: true, map: ca, emissive: "#0a3a40", emissiveIntensity: 0.5, normalMap: wt.normal, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.78, depthWrite: false });
       const w = mesh(g, this.waterM, [0, WATER_Y, 0], false); w.receiveShadow = true; w.renderOrder = 1; R.add(w); }
     // shore foam: a lacy band that runs up and back
     this.foamM = new THREE.MeshBasicMaterial({ map: foamTex(), transparent: true, depthWrite: false, opacity: 0.95 }); (this.foamM.map as THREE.Texture).repeat.set(10, 1);
@@ -121,7 +124,8 @@ export class PirateStage extends HRStage {
       const rg = new THREE.CylinderGeometry(0.5, 0.5, 16, 24, 1, false, 0, Math.PI); rg.rotateZ(Math.PI / 2); const roll = mesh(rg, new THREE.MeshStandardMaterial({ color: "#5ad8e0", emissive: "#2a8a90", emissiveIntensity: 0.3, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.92 }), [0, 0, 0], false); roll.scale.set(1, 1.0, 1.5); this.wave.add(roll);
       const top = mesh(new THREE.PlaneGeometry(16, 1.4).rotateX(-Math.PI / 2), this.foamM.clone(), [0, 0.52, 0.2], false); this.wave.add(top); }
     // ---- palms, bushes, rocks, shells ----
-    const bark = texPair("palmbark", 256, (x, y) => { const r = Math.abs(Math.sin(y * 18 * Math.PI)), d = n1(x * 20, y * 20), h = 0.7 * Math.pow(r, 0.5) + 0.3 * d, k = 0.55 + 0.45 * h; return [140 * k, 110 * k, 78 * k, h]; }, [1, 6], 5);
+    const bark = texPair("palmbark2", 256, (x, y) => { const r = Math.abs(Math.sin(y * 18 * Math.PI)), d = n1(x * 20, y * 20), h = 0.7 * Math.pow(r, 0.5) + 0.3 * d, k = 0.55 + 0.45 * h; return [140 * k, 110 * k, 78 * k, h]; }, [1, 6], 5);
+    { const c = bark.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 256, 256, 7, 0.8); } bark.map.needsUpdate = true; }
     const barkM = new THREE.MeshStandardMaterial({ map: bark.map, normalMap: bark.normal, roughness: 1 });
     const frondMs = ["#3a8a2a", "#4aa032", "#2e7a2a"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide, flatShading: true }));
     const frondG = (() => { const g = new THREE.PlaneGeometry(0.7, 3.2, 6, 10); const p = g.getAttribute("position") as THREE.BufferAttribute;
@@ -149,7 +153,7 @@ export class PirateStage extends HRStage {
       for (let i = 0; i < p.count; i++) { const k = 1 + 0.15 * (b(p.getX(i) * 4 + 3, p.getZ(i) * 4) - 0.5); p.setXYZ(i, p.getX(i) * 4.2, p.getY(i) * 0.6 * k, p.getZ(i) * 0.55); } g.computeVertexNormals();
       this.wall = mesh(g, new THREE.MeshStandardMaterial({ map: sd.map, normalMap: sd.normal, color: "#d8c08a", roughness: 1 }), [-0.6, sandY(WALL_Z) - 0.02, WALL_Z]); R.add(this.wall); }
     // ---- stakes: sharpened poles leaning out to sea ----
-    const woodT = texPair("pwood", 256, woodFn, [1, 1], 3), woodM = new THREE.MeshStandardMaterial({ map: woodT.map, normalMap: woodT.normal, roughness: 0.9 });
+    const woodT = texPair("pwood", 256, woodFn, [1, 1], 3); { const c = woodT.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; const g = c.getContext("2d")!; hatch(g, 256, 256, 5, 0.5); g.fillStyle = "#1a0e06"; for (let i = 0; i < 16; i++) { g.beginPath(); g.arc(8 + (i % 8) * 32, (Math.floor(i / 8) * 128 + 6), 2.5, 0, 7); g.fill(); } } woodT.map.needsUpdate = true; } const _w = 0, woodM = new THREE.MeshStandardMaterial({ map: woodT.map, normalMap: woodT.normal, roughness: 0.9 });
     for (let i = 0; i < 12; i++) { const x = -4.2 + 0.52 * i + 0.1 * (hash(i) - 0.5), g = new THREE.CylinderGeometry(0.0, 0.08, 1.5, 7, 3); g.translate(0, 0.75, 0); const p = g.getAttribute("position") as THREE.BufferAttribute;
       for (let k = 0; k < p.count; k++) if (p.getY(k) < 1.2) { const r = Math.hypot(p.getX(k), p.getZ(k)); if (r > 0.01) { p.setX(k, p.getX(k) / r * 0.08); p.setZ(k, p.getZ(k) / r * 0.08); } } g.computeVertexNormals();
       const st = mesh(g, woodM, [x, sandY(STAKE_Z) - 0.35, STAKE_Z + 0.2 * (i % 2)]); st.rotation.x = -0.55 - 0.1 * hash(i * 3); st.rotation.z = 0.08 * (hash(i * 5) - 0.5); st.userData.i = i; R.add(st); this.stakes.push(st); }
@@ -166,7 +170,7 @@ export class PirateStage extends HRStage {
       return { g, oars: os }; };
     for (let i = 0; i < 3; i++) this.boats.push(mkBoat(hullM, true));
     this.fireBoat = mkBoat(new THREE.MeshStandardMaterial({ map: woodT.map, normalMap: woodT.normal, color: "#6a5040", roughness: 1, side: THREE.DoubleSide }), false);
-    { const fb = this.fireBoat.g; for (let j = 0; j < 22; j++) { const fr = mesh(frondG, frondMs[j % 3], [-1.6 + 3.2 * hash(j * 2.1), 0.3, -0.3 + 0.6 * hash(j * 3.7)]); fr.scale.setScalar(0.5); fr.rotation.set(1.3 + 0.4 * hash(j), hash(j * 5) * 6.28, 0); fb.add(fr); }
+    { const fb = this.fireBoat.g; for (let j = 0; j < 22; j++) { const fr = mesh(frondG, frondMs[j % 3], [-1.6 + 3.2 * hash(j * 2.1), 0.3, -0.3 + 0.6 * hash(j * 3.7)]); fr.scale.setScalar(0.3); fr.userData.noInk = true; fr.rotation.set(1.5, hash(j * 5) * 6.28, 0); fb.add(fr); }
       fb.add(mesh(cyl(0.22, 0.22, 0.5, 12), M("#3a2414", 0.6), [0.6, 0.6, 0])); fb.add(mesh(cyl(0.21, 0.21, 0.02, 12), M("#0a0806", 0.2), [0.6, 0.86, 0])); }
     // ---- the pirate ship: tapered hull, three masts, black sails, a skull flag, an anchor line from the bow ----
     { const s2 = new THREE.Group(); s2.position.set(...SHIP); R.add(s2); this.ship = s2;
@@ -192,10 +196,37 @@ export class PirateStage extends HRStage {
       this.netDrape = new THREE.Group(); R.add(this.netDrape);
       for (const s3 of [-1, 1]) { const dg = new THREE.PlaneGeometry(2.2, 1.6, 12, 8), dp = dg.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < dp.count; i++) dp.setZ(i, -0.35 * Math.pow(dp.getY(i) / 0.8, 2) + 0.1 * Math.sin(dp.getX(i) * 5));
         const h = mesh(dg, netM, [s3 * 1.1, 0, 0], false); h.rotation.x = -Math.PI / 2 + 0.3; this.netDrape.add(h); this.netHalves.push(h); } }
+    this.extras();
+  }
+
+  extras() {
+    const R = this.root;
+    for (let i = 0; i < 9; i++) { const m = new THREE.MeshBasicMaterial({ map: cloudTex(i + 1), transparent: true, depthWrite: false, fog: false }); const c = mesh(new THREE.PlaneGeometry(90, 45), m, [-180 + 45 * i + 20 * hash(i), 40 + 30 * hash(i * 3), -260 - 40 * hash(i * 5)], false); c.renderOrder = -1; c.userData.toon = true; R.add(c); }
+    // clean stylized bubbles rising through the shallows
+    { const N = 160, im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshToonMaterial({ color: "#e8fcff", transparent: true, opacity: 0.55, emissive: "#a0f0ff", emissiveIntensity: 0.3 }), N); im.userData.toon = true; im.renderOrder = 3; this.bubbles = im; R.add(im); }
+    // x-ray: the fire boat's layers (dry wood, tar, palm leaves), seen in the cut
+    const fb = this.fireBoat.g; this.tarM = new THREE.MeshStandardMaterial({ color: "#141010", roughness: 0.2, emissive: "#ff5a10", emissiveIntensity: 0.0 });
+    const lay = (y: number, h: number, w: number, c: THREE.Material) => { const g = new THREE.CylinderGeometry(1, 1, h, 28, 1); const m = mesh(g, c, [0, y, 0]); m.scale.set(w * 2.2, 1, w * 0.68); fb.add(m); return m; };
+    lay(0.06, 0.12, 0.62, new THREE.MeshStandardMaterial({ color: "#c89050", roughness: 1 })); lay(0.19, 0.14, 0.8, this.tarM); lay(0.34, 0.16, 0.92, new THREE.MeshStandardMaterial({ color: "#6ab030", roughness: 1 }));
+    { const W = 1024, H = 200, X = (x: number) => (x + 2.5) / 5 * W, Y = (y: number) => H - (y + 0.1) / 0.8 * H, yb = (x: number) => { const u = Math.min(1, Math.abs(x) / 2.4); return 0.42 - 0.5 * Math.sqrt(1 - u * u) + 0.08 * u * u; };
+      const tex = canvasTex(W, H, (g) => { const hull = () => { g.beginPath(); g.moveTo(X(-2.4), Y(0.5)); for (let x = -2.4; x <= 2.4; x += 0.05) g.lineTo(X(x), Y(yb(x))); g.lineTo(X(2.4), Y(0.5)); g.closePath(); };
+        const band = (y0: number, y1: number, c: string) => { g.save(); hull(); g.clip(); g.fillStyle = c; g.fillRect(0, Y(y1), W, Y(y0) - Y(y1)); g.restore(); };
+        g.save(); hull(); g.fillStyle = "#6a3a1a"; g.fill(); g.restore();
+        g.save(); g.beginPath(); g.moveTo(X(-2.3), Y(0.5)); for (let x = -2.3; x <= 2.3; x += 0.05) g.lineTo(X(x), Y(yb(x) + 0.05)); g.lineTo(X(2.3), Y(0.5)); g.closePath(); g.clip();
+        g.fillStyle = "#d8a060"; g.fillRect(0, Y(0.12), W, H); hatch(g, W, H, 11, 1.2, "rgba(90,50,20,0.7)");
+        g.fillStyle = "#151010"; g.fillRect(0, Y(0.27), W, Y(0.12) - Y(0.27)); g.strokeStyle = "#ff6a1a"; g.lineWidth = 5; g.shadowColor = "#ff8a30"; g.shadowBlur = 18; g.beginPath(); g.moveTo(0, Y(0.27)); g.lineTo(W, Y(0.27)); g.stroke(); g.shadowBlur = 0;
+        g.fillStyle = "#5ab028"; g.fillRect(0, Y(0.6), W, Y(0.27) - Y(0.6)); g.strokeStyle = "#2a6a10"; g.lineWidth = 3; for (let i = 0; i < 60; i++) { const x = (i * 97) % W, y = Y(0.3 + 0.17 * ((i * 37) % 10) / 10); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 20, y - 14, x + 46, y - 4); g.stroke(); }
+        g.restore(); g.save(); hull(); g.strokeStyle = "#0a0606"; g.lineWidth = 6; g.stroke(); g.restore(); void band;
+        g.font = "bold 30px Arial Black, sans-serif"; g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = "#0a0606"; g.fillStyle = "#ffffff";
+        for (const [t, y] of [["PALM LEAVES", 0.4], ["TAR", 0.19], ["DRY WOOD", 0.07]] as [string, number][]) { g.strokeText(t, W / 2, Y(y) + 10); g.fillText(t, W / 2, Y(y) + 10); } });
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.repeat.set(1, 1);
+      const sec = mesh(new THREE.PlaneGeometry(5, 0.8), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }), [0, 0.3, 0.0], false); sec.userData.toon = true; sec.userData.section = true; fb.add(sec); this.section = sec; }
+    fb.traverse((o) => { const me = o as THREE.Mesh; if (me.userData.section) return; if (!me.isMesh) return; me.userData.noInk = true; const m = (me.material as THREE.Material).clone(); m.clippingPlanes = [this.xcut]; m.side = THREE.DoubleSide; me.material = m; });
+    this.toon.apply(this.scene);
   }
 
   person(key: string, o: PersonOpts, p: V3, ry: number, pose: string, ph: number, a: { armR?: number; armL?: number; face?: string; held?: string } = {}) {
-    const fig = this.act(key, o, p, ry, pose, ph, a); fig.rotation.z = 0; fig.updateMatrixWorld(true); return fig; }
+    const fig = this.act(key, o, p, ry, pose, ph, a); fig.rotation.z = 0; (fig.userData.parts as { head: THREE.Object3D }).head.scale.set(1.5, 1.75, 1.45); fig.updateMatrixWorld(true); return fig; }
 
   /** place a longboat at (x, z) heading ry, rowing with phase ph (stroke) at strength k; 4 pirates aboard */
   boat(i: number, f: number, x: number, z: number, ry: number, row: number, crew = 4, cheer = false, tangled = 0) {
@@ -215,12 +246,12 @@ export class PirateStage extends HRStage {
     const cam = this.cam(camAt(f));
     const nk = nightK(f), dk = dawnK(f);
     const col = (a: string, b: string, c: string) => new THREE.Color(a).lerp(new THREE.Color(b), nk).lerp(new THREE.Color(c), dk);
-    this.skyMat.uniforms.top.value.copy(col("#3a8ae0", "#0c1430", "#5a6ab0")); this.skyMat.uniforms.hor.value.copy(col("#bfe6f4", "#2a3a6a", "#ffb07a"));
+    this.skyMat.uniforms.top.value.copy(col("#1a78e8", "#0c1430", "#5a6ab0")); this.skyMat.uniforms.hor.value.copy(col("#7ad0ff", "#2a3a6a", "#ffb07a"));
     this.sun.intensity = lerp(lerp(2.8, 0.0, nk), 2.0, dk); this.sun.color.set(dk > 0.3 ? "#ffc890" : "#fff4dc"); this.hemi.intensity = lerp(lerp(1.25, 0.9, nk), 1.1, dk); this.hemi.color.set(nk > 0.5 ? "#7a8ac8" : dk > 0.3 ? "#ffd8c0" : "#dff0ff");
     this.moon.intensity = 2.0 * nk;
-    if (this.scene.fog) (this.scene.fog as THREE.Fog).color.copy(col("#cfe8f0", "#1a2440", "#f0c0a0"));
+    if (this.scene.fog) (this.scene.fog as THREE.Fog).color.copy(col("#8ad4f4", "#1a2440", "#f0c0a0"));
     // ---- water ----
-    this.waterM.normalMap!.offset.set(f * 0.0007, f * 0.0011); this.waterM.color.setScalar(lerp(1, 0.55, nk));
+    this.waterM.normalMap!.offset.set(f * 0.0007, f * 0.0011); this.waterM.map!.offset.set(f * 0.0004 + 0.02 * Math.sin(f * 0.03), f * 0.0006); this.waterM.color.setScalar(lerp(1, 0.55, nk));
     const wash = Math.sin(f * 0.045); this.foam.position.z = -0.2 + 0.55 * wash; this.foam.position.y = 0.03 + 0.03 * wash; this.foamM.opacity = 0.75 + 0.2 * Math.cos(f * 0.045); (this.foamM.map as THREE.Texture).offset.x = f * 0.0005;
     for (let j = 0; j < 4; j++) { const sw2 = this.P["swell" + j]; sw2.position.z = -6 - 7 * j + ((f * 0.03 + j * 1.7) % 7); }
     // the big wave: rolls in from the sea over the wall
@@ -255,7 +286,7 @@ export class PirateStage extends HRStage {
     const FB0: V3 = [-2.6, 0, 0.2];
     if (f >= T.fire && f < T.hits + 120) {
       const push = E(f, T.night + 6, T.dawn - 20), drift = E(f, T.dawn, T.hits);
-      let x = FB0[0], z = lerp(FB0[2], -5, push), y = lerp(sandY(FB0[2]) - 0.32, -0.2, cl(push * 3));
+      let x = FB0[0], z = lerp(FB0[2], -5, push), y = lerp(sandY(FB0[2]) + 0.06, -0.2, cl(push * 3));
       if (f >= T.dawn) { x = lerp(-2.6, ANCHOR[0] - 1.2, drift); z = lerp(-5, ANCHOR[2] + 1.0, drift); y = -0.2; }
       const fb = this.fireBoat.g; fb.visible = true; fb.position.set(x, y + 0.04 * Math.sin(f * 0.1), z); fb.rotation.set(0, PI / 2 + 0.2 * drift, 0.03 * Math.sin(f * 0.08));
       const lit = f >= T.night + 30; if (lit) { const k = f >= T.hits ? 2.2 : f >= T.dawn ? 1.2 : 0.7; this.glowP.column(f, { at: [x, y + 1.0, z], t0: T.night + 30, k: Math.round(18 * k), life: 18, rise: 1.6 * k, spread: 1.6, size: [0.5 * k, 0.15], col: "#ffa030", op: 1, seed: 61 });
@@ -290,7 +321,14 @@ export class PirateStage extends HRStage {
     if (away > 0.02) this.puffs.column(f, { at: [this.ship.position.x - 7, 0.2, this.ship.position.z], t0: T.away - 20, k: 14, life: 30, rise: 0.4, spread: 2.0, size: [0.4, 1.2], col: "#f4ffff", op: 0.6, seed: 75 });
     // torch light on the beach at night
     this.torchL.intensity = 8 * nk; this.torchL.position.set(-1.0, 1.6, 1.4);
+    // x-ray: the camera glides in and the near half of the fire boat is cut away (fire beat, before night)
+    const xr = f >= T.fire && f < T.night - 4; this.xcut.constant = xr ? -2.6 : 1e6; this.section.visible = xr; this.tarM.emissiveIntensity = xr ? 0.8 + 0.4 * Math.sin(f * 0.3) : f >= T.night ? 1.2 : 0;
+    { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let n = 0; const cx = this.camPos[0], cz = this.camPos[2];
+      for (let i = 0; i < 160; i++) { const life = 90, ph = (f + i * 37) % life, x = cx - 6 + 12 * hash(i * 3.1), z = Math.min(-0.8, cz - 4 - 10 * hash(i * 5.3)), y = -0.6 + 0.62 * (ph / life), r = 0.03 + 0.05 * hash(i * 7.7);
+        if (y > -0.02) continue; m4.compose(new THREE.Vector3(x + 0.05 * Math.sin(f * 0.1 + i), y, z), q, new THREE.Vector3(r, r, r)); this.bubbles.setMatrixAt(n++, m4); }
+      this.bubbles.count = n; this.bubbles.instanceMatrix.needsUpdate = true; this.bubbles.visible = nk < 0.5; }
     this.people(f);
+    this.toon.apply(this.root);
     this.finish();
     return cam;
   }
@@ -299,7 +337,7 @@ export class PirateStage extends HRStage {
   people(f: number) {
     const PI = Math.PI;
     if (f < T.beach) { this.person("v", VILL, [2.3, sandY(1.2), 1.2], PI - 0.15, "stand", f * 0.2, { face: "o" }); return; }
-    if (f < T.wall) { this.person("v", VILL, [-3.0, sandY(-0.4) + 0.05, -0.4], PI + 0.1, "shock", f * 0.2, { face: "o" }); return; }
+    if (f < T.wall) { this.person("v", VILL, [-2.2, sandY(-1.0) + 0.05, -1.0], PI + 0.1, "shock", f * 0.2, { face: "o" }); return; }
     if (f < T.stakes) { const flat = f >= FAIL1() - 8; this.person("v", VILL, [lerp(-1.6, 0.8, cl((f - T.wall) / (T.wash - T.wall))), sandY(WALL_Z + 0.9), WALL_Z + 0.9 + (flat ? 0.6 : 0)], PI, flat ? "shock" : "dig", f * 0.4, { held: flat ? undefined : "shovel", face: flat ? "o" : "frown" });
       return; }
     if (f < T.net) { const ham = f < T.beside - 10, x = ham ? lerp(-4.2, 1.6, cl((f - T.stakes - 8) / 72)) : -0.4; this.person("v", VILL, [x, sandY(0.2), 0.2], PI, ham ? "dig" : f > FAIL2() - 4 ? "shock" : "stand", f * 0.5, { held: ham ? "axe" : undefined, face: f > FAIL2() - 4 ? "o" : "frown" });
@@ -309,7 +347,7 @@ export class PirateStage extends HRStage {
       return; }
     if (f < T.dawn) { // load the old boat with palm leaves and tar, then push it out at night
       const push = E(f, T.night + 6, T.dawn - 20), bz = lerp(0.2, -5, push);
-      [[-3.8, 0.4], [-1.4, 0.4], [-2.6, 1.6]].forEach(([dx, dz], i) => { const o = i === 0 ? VILL : FOLK[i - 1], key = i === 0 ? "v" : "f" + (i - 1); const z = Math.min(bz + dz, 2.0), x = dx;
+      [[-4.4, 0.8], [-4.5, -0.6], [-2.6, 2.9]].forEach(([dx, dz], i) => { const o = i === 0 ? VILL : FOLK[i - 1], key = i === 0 ? "v" : "f" + (i - 1); const z = Math.min(bz + dz, 2.0), x = dx;
         this.person(key, o, [x, Math.max(-0.5, sandY(z)), z], PI, f < T.night ? "carry" : "walk", f * 0.35 + i, { held: f < T.night && i === 2 ? "torch" : f >= T.night && i === 2 ? "torch" : undefined, face: "frown" }); });
       if (f < T.night) for (let t = T.fire + 6; t <= f; t += 18) this.sandPuff(f, t, [-2.6, 0.3, 0.6], 0.5);
       if (push > 0 && push < 1) for (let t = T.night + 6; t <= f; t += 10) this.splash(f, t, [-2.6, 0.1, bz + 1.4], 0.8);
@@ -317,7 +355,7 @@ export class PirateStage extends HRStage {
     if (f < T.away) { // the islanders watch from the beach
       [[-3.2, 2.2], [-2.2, 2.6], [3.4, 2.4]].forEach(([x, z], i) => this.person(i ? "f" + (i - 1) : "v", i ? FOLK[i - 1] : VILL, [x, sandY(z), z], PI, f >= T.hits + 10 ? "cheer" : "stand", f * 0.3 + i, { face: f >= T.hits + 10 ? "grin" : "frown" }));
       return; }
-    [[1.3, 2.4], [2.2, 2.0], [0.4, 2.8], [3.0, 2.9], [-0.2, 2.2]].forEach(([x, z], i) => this.person(i ? "f" + (i - 1) : "v", i ? FOLK[(i - 1) % 4] : VILL, [x, sandY(z), z], PI + 0.3 * (i % 2 ? 1 : -1), "cheer", f * 0.35 + i, { face: "grin" }));
+    [[0.9, 2.6], [1.9, 2.6], [1.4, 3.3], [2.8, 3.2], [0.1, 3.2]].forEach(([x, z], i) => this.person(i ? "f" + (i - 1) : "v", i ? FOLK[(i - 1) % 4] : VILL, [x, sandY(z), z], PI + 0.3 * (i % 2 ? 1 : -1), "cheer", f * 0.35 + i, { face: "grin" }));
   }
 
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
@@ -328,6 +366,7 @@ export class PirateStage extends HRStage {
 
   /** DoF + a soft glow from the bright parts (fire, sun glints), then tone mapping */
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {
+    r.localClippingEnabled = true;
     const sz = r.getDrawingBufferSize(new THREE.Vector2());
     if (!this.rt || this.rt.width !== sz.x || this.rt.height !== sz.y) {
       this.rt?.dispose(); const dt = new THREE.DepthTexture(sz.x, sz.y); dt.type = THREE.UnsignedIntType;
