@@ -10,7 +10,7 @@ import { RbxStage, avatar, pose, setFace, P, box, mk, studTex, studMat, lavaTex,
 export const LFW = words.words as Word[];
 export const LF_FRAMES = Math.ceil(words.duration * 30);
 const { s, sw } = sents(LFW, LF_FRAMES);
-export const LF_KEYS = ["noon", "floor", "lava", "dies", "except", "one", "chairs", "laughed", "tower", "really", "twelve", "o'clock", "glowing", "jump", "tables", "lamps", "fall", "melt", "forty", "wobbly", "drink", "goodbye", "waves"];
+export const LF_KEYS = ["town", "everyone", "noon", "floor", "lava", "dies", "except", "one", "chairs", "laughed", "tower", "really", "twelve", "o'clock", "glowing", "jump", "tables", "lamps", "fall", "melt", "forty", "wobbly", "drink", "goodbye", "waves"];
 const mkT = () => ({ lava2: sw(0, "lava"), s1: s(1), stack: sw(1, "stacking"), s2: s(2), tower: s(3), really: s(4), clock: s(5), glow: s(6), jump: s(7), lamps: sw(7, "lamps"), other: sw(7, "each"),
   fall: s(8), tmelt: s(9), lmelt: s(10), fin: s(11), guy: sw(11, "guy"), drink: sw(11, "opens"), wave: sw(11, "waves"), end: LF_FRAMES });
 

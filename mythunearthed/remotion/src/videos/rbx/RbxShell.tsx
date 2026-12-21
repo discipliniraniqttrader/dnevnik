@@ -51,10 +51,22 @@ export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, childr
   const isKey = (w: string) => keys.includes(w.replace(/[.,!?:;'"]+$/, "").replace(/'s$/, "").toLowerCase());
   const pop = cap ? 0.72 + 0.28 * E(t, cap.s - 0.04, cap.s + 0.08) + 0.06 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - cap.s) / 0.2))) : 1;
   const size = cap ? Math.min(135, 1500 / Math.max(6, cap.w.join(" ").length)) : 150;
+  // "In this town..." trend styling: a hook banner over the rule sentence, and a quick white pop on every sentence cut
+  const s0e = words.filter((w) => w.sent === 0).slice(-1)[0]?.e ?? 3;
+  const bannerK = E(t, 0, 0.12) * (1 - E(t, s0e + 0.1, s0e + 0.35));
+  const cutT = words.filter((w, i) => i > 0 && w.sent !== words[i - 1].sent).map((w) => w.s - 0.05);
+  const since = Math.min(...cutT.map((c) => (t >= c ? t - c : 99)));
+  const flash = since < 0.12 ? 0.35 * (1 - since / 0.12) : 0;
   return (
     <AbsoluteFill style={{ backgroundColor: "#bfe8ff" }}>
       <canvas ref={ref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       {children}
+      {flash > 0 ? <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash }} /> : null}
+      {bannerK > 0.01 ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: height * 0.1, display: "flex", justifyContent: "center", opacity: bannerK, transform: `scale(${0.85 + 0.15 * bannerK})` }}>
+          <div style={{ ...textStyle(92), fontFamily: `${FONT}, Arial Black, sans-serif`, color: "#111", background: "#ffe01e", padding: "10px 34px", borderRadius: 18, border: "6px solid #111", boxShadow: "0 10px 0 #111", textTransform: "uppercase", textShadow: "none", transform: "rotate(-2deg)" }}>In this town...</div>
+        </div>
+      ) : null}
       {cap ? (
         <div style={{ position: "absolute", left: 60, right: 60, top: height * capTop, display: "flex", justifyContent: "center" }}>
           <div style={{ ...textStyle(size), fontFamily: `${FONT}, Arial Black, sans-serif`, textShadow: `${outline(size * 0.075)}, 0 ${size * 0.08}px 0 #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.45)`, transform: `scale(${pop}) rotate(${(cap.s * 7) % 2 > 1 ? -2 : 2}deg)`, textTransform: "uppercase", letterSpacing: 2 }}>

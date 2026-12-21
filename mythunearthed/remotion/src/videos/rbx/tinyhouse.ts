@@ -9,7 +9,7 @@ import { RbxStage, avatar, pose, setFace, P, GOLD, box, mk, studTex, shot, NOOB,
 export const THW = words.words as Word[];
 export const TH_FRAMES = Math.ceil(words.duration * 30);
 const { s, sw } = sents(THW, TH_FRAMES);
-export const TH_KEYS = ["noob", "noob's", "house", "toilet", "mansion", "pool", "gold", "door", "window", "chimney", "tornado", "flew", "rich", "kid", "move", "ground", "basement", "laughed", "tiny", "everybody"];
+export const TH_KEYS = ["town", "everyone", "noob", "noob's", "house", "toilet", "mansion", "pool", "gold", "door", "window", "chimney", "tornado", "flew", "rich", "kid", "move", "ground", "basement", "laughed", "tiny", "everybody"];
 
 const mkT = () => ({ s0: 0, toilet: sw(0, "toilet"), s1: s(1), pool: sw(1, "pool"), s2: s(2), door: s(3), window: s(4), chim: s(5), torn: s(6), fly: s(7), piece: sw(7, "piece"),
   pool2: s(8), gdoor: s(9), kid: s(10), tiny: s(11), still: s(12), ground: s(13), base: s(14), end: TH_FRAMES });
@@ -93,7 +93,7 @@ export class TinyHouseStage extends RbxStage {
       shot(T.toilet, [-0.5, 2.5, 1], 20, 32, 72, 40, 0.85),               // the toilet-sized house, laughing faces in front
       shot(T.s1, [21, 7, 2], 30, -4, 100, 44, 0.86),                 // the rich kid, low angle, mansion behind
       shot(T.pool, [26, 1.5, 9], 18, 22, 60, 42, 0.85),              // pool + gold door
-      shot(T.s2, [-1.5, 3, 1], 14, 8, 40, 42, 0.86),                 // Noob building
+      shot(T.s2, [-1.5, 3, 1], 24, 10, 60, 42, 0.9),                 // Noob building
       shot(T.door, [-0.3, 2.2, 2], 11, 6, 75, 42, 0.85),             // a door
       shot(T.window, [0.6, 2.9, 2], 10, 6, 60, 42, 0.85),            // a window
       shot(T.chim, [0.8, 5, -0.5], 9, 30, 110, 42, 0.8),             // a little chimney
