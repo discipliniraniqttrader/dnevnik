@@ -102,3 +102,6 @@ What makes their frame 1 attractive and ours not:
 5. CAMERA: one low, close camera at the work surface, a slow push, and the background house/animal/person always visible. -> Fewer cuts (8-12 per clip), each a long continuous shot with the action in frame 1 of the shot.
 6. DEPTH OF FIELD: a soft background. -> Bokeh/DoF pass.
 Frame 1 = an object already in motion close to the camera (a log rolling over canes), not a person standing.
+
+## 21.12 NEW STYLE CHOSEN BY PETAR (ref DhKpN1RoeMB, "Segment Zero" naval-mine reel)
+Toon/cel shading + black ink outlines + hand-drawn hatching textures; very saturated palette (turquoise, red, neon yellow); painted backgrounds with caustics/bubbles; X-RAY cutaways that glide inside the object to show how it works; cartoon characters with big heads. Keep our story format (threat → fails → build → payoff).
