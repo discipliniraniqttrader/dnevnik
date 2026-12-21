@@ -4,25 +4,31 @@
 import * as THREE from "three";
 
 let RAMP: THREE.DataTexture | null = null;
-export const ramp = () => { if (RAMP) return RAMP; const d = new Uint8Array([70, 70, 70, 255, 170, 170, 170, 255, 255, 255, 255, 255]);
+export const ramp = () => { if (RAMP) return RAMP; const d = new Uint8Array([60, 60, 60, 255, 150, 150, 150, 255, 255, 255, 255, 255]);
   RAMP = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true; return RAMP; };
 
 const inkMats = new Map<number, THREE.MeshBasicMaterial>();
 const inkMat = (w: number) => { const k = Math.round(w * 1000); let m = inkMats.get(k); if (m) return m;
   m = new THREE.MeshBasicMaterial({ color: "#0a0606", side: THREE.BackSide });
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = vec3(position) + normalize(normal) * ${w.toFixed(4)};`); };
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <fog_vertex>", `#include <fog_vertex>
+      { vec3 nv = normalize(normalMatrix * normal); vec4 nc = projectionMatrix * vec4(nv, 0.0); vec2 d = nc.xy; float l = length(d); if (l > 1e-5) d /= l;
+        gl_Position.xy += d * vec2(${(2 * w / 1080).toFixed(6)}, ${(2 * w / 1920).toFixed(6)}) * gl_Position.w; gl_Position.z += 0.0004 * gl_Position.w; }`); };
   m.customProgramCacheKey = () => "ink" + k; inkMats.set(k, m); return m; };
 
 type Pair = { src: THREE.Material; dst: THREE.Material };
 export class Toon {
   pairs: Pair[] = []; byMat = new Map<THREE.Material, THREE.Material>();
-  constructor(public width = 0.018) {}
+  constructor(public width = 3.5) {}
   conv(m: THREE.Material): THREE.Material {
     const hit = this.byMat.get(m); if (hit) return hit;
     if (!(m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshLambertMaterial || m instanceof THREE.MeshPhongMaterial)) { this.byMat.set(m, m); return m; }
     const s = m as THREE.MeshStandardMaterial;
     const t = new THREE.MeshToonMaterial({ color: s.color, map: s.map, emissive: s.emissive, emissiveMap: s.emissiveMap, emissiveIntensity: s.emissiveIntensity, transparent: s.transparent, opacity: s.opacity,
       side: s.side, vertexColors: s.vertexColors, gradientMap: ramp(), clippingPlanes: s.clippingPlanes ?? undefined, depthWrite: s.depthWrite, alphaMap: s.alphaMap });
+    t.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `
+      { float lo = dot(outgoingLight, vec3(0.299, 0.587, 0.114)), ba = max(1e-3, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))); float sh2 = 1.0 - smoothstep(0.32, 0.42, lo / ba);
+        float h = step(0.62, fract((gl_FragCoord.x - gl_FragCoord.y) / 9.0)); outgoingLight *= mix(vec3(1.0), vec3(0.30, 0.26, 0.38), sh2 * h); }
+      #include <opaque_fragment>`); };
     t.color = s.color; t.emissive = s.emissive; // shared colour objects: animating the source animates the toon
     this.pairs.push({ src: m, dst: t }); this.byMat.set(m, t); return t;
   }
@@ -34,8 +40,7 @@ export class Toon {
       const mats = Array.isArray(me.material) ? me.material : [me.material]; const out = mats.map((x) => this.conv(x)); me.material = Array.isArray(me.material) ? out : out[0];
       const m0 = mats[0] as THREE.MeshStandardMaterial; if (me.userData.noInk || m0.transparent || (m0 as unknown as { wireframe?: boolean }).wireframe || !me.geometry.getAttribute("normal")) return;
       me.geometry.computeBoundingSphere(); const r = me.geometry.boundingSphere?.radius ?? 1; if (r > 60) return;
-      const sc = me.getWorldScale(new THREE.Vector3()), s = Math.max(1e-3, (sc.x + sc.y + sc.z) / 3);
-      const w = Math.min(this.width * (me.userData.inkW ?? 1) / s, r * 0.25);
+      const w = this.width * (me.userData.inkW ?? 1);
       const ink = (me as THREE.InstancedMesh).isInstancedMesh ? new THREE.InstancedMesh(me.geometry, inkMat(w), (me as THREE.InstancedMesh).count) : new THREE.Mesh(me.geometry, inkMat(w));
       if ((ink as THREE.InstancedMesh).isInstancedMesh) { (ink as THREE.InstancedMesh).instanceMatrix = (me as THREE.InstancedMesh).instanceMatrix; (ink as THREE.InstancedMesh).count = (me as THREE.InstancedMesh).count; }
       ink.userData.ink = true; ink.userData.toon = true; ink.castShadow = false; ink.receiveShadow = false; ink.frustumCulled = me.frustumCulled; me.add(ink);
@@ -46,12 +51,12 @@ export class Toon {
 
 // ---------------- canvas helpers ----------------
 /** draw short ink hatch strokes + scratches over a canvas (used on top of a base fill) */
-export const hatch = (g: CanvasRenderingContext2D, W: number, H: number, seed: number, dens = 1, col = "rgba(20,12,8,0.55)") => {
+export const hatch = (g: CanvasRenderingContext2D, W: number, H: number, seed: number, dens = 1, col = "rgba(16,8,4,0.85)") => {
   let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   g.strokeStyle = col; g.lineCap = "round";
-  for (let i = 0; i < 220 * dens; i++) { const x = r() * W, y = r() * H, a = -0.7 + 0.25 * (r() - 0.5), n = 2 + Math.floor(r() * 4), L = 6 + 14 * r(); g.lineWidth = 0.8 + 1.2 * r();
+  for (let i = 0; i < 220 * dens; i++) { const x = r() * W, y = r() * H, a = -0.7 + 0.25 * (r() - 0.5), n = 2 + Math.floor(r() * 4), L = 8 + 18 * r(); g.lineWidth = 1.8 + 1.8 * r();
     for (let j = 0; j < n; j++) { const ox = x + j * 4 * Math.cos(a + 1.57), oy = y + j * 4 * Math.sin(a + 1.57); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + L * Math.cos(a), oy + L * Math.sin(a)); g.stroke(); } }
-  for (let i = 0; i < 40 * dens; i++) { const x = r() * W, y = r() * H; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 20 * (r() - 0.5), y + 20 * (r() - 0.5), x + 40 * (r() - 0.5), y + 30 * (r() - 0.5)); g.stroke(); }
+  for (let i = 0; i < 40 * dens; i++) { const x = r() * W, y = r() * H; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 20 * (r() - 0.5), y + 20 * (r() - 0.5), x + 40 * (r() - 0.5), y + 30 * (r() - 0.5)); g.stroke(); }
 };
 export const canvasTex = (W: number, H: number, draw: (g: CanvasRenderingContext2D) => void, rep: [number, number] = [1, 1]) => {
   const c = document.createElement("canvas"); c.width = W; c.height = H; draw(c.getContext("2d")!); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t; };
