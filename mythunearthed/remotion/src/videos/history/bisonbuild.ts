@@ -24,8 +24,8 @@ export const BJ_KEYS = ["Winter", "meat", "spears", "chase", "bison", "faster", 
 export const bjTags = (): { a: number; b: number; text: string; col: string; size: number; stamp: boolean }[] => [];
 
 // ---------------- layout: the cliff edge is z = EDGE; the lanes open wide at z = MOUTH; the herd grazes at G ----------------
-const EDGE = -50, MOUTH = 30, DROP = -18, G: V3 = [0, 0, 50], CAMP: V3 = [-90, 0, 70];
-const halfW = (z: number) => lerp(4, 34, cl((z - EDGE) / (MOUTH - EDGE)));
+const EDGE = -50, MOUTH = 30, DROP = -18, G: V3 = [0, 0, 50], CAMP: V3 = [-60, 0, 75];
+const halfW = (z: number) => lerp(4, 18, cl((z - EDGE) / (MOUTH - EDGE)));
 const N = 36;
 
 // ---------------- camera ----------------
@@ -36,18 +36,18 @@ const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44): Shot => { const p
 const sh2 = (t: number, pos: V3, look: V3, pos2: V3, look2: V3, fov = 44, fov2 = fov): Shot => ({ t, a: PL(pos, look, fov), b: PL(pos2, look2, fov2) });
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
-  sh(0, [1.6, 0.7, 28], [0.2, 1.4, 60], 0.08, 44),                     // 1. the herd thunders at the lens, a hunter with a spear in front
+  sh(0, [1.8, 1.2, 27.5], [0.2, 1.5, 60], 0.08, 44),                     // 1. the herd thunders at the lens, a hunter with a spear in front
   sh(T.chase, [8, 1.4, 36], [10, 0.8, 18], 0.06, 50),                   // 2. the chase on foot: the bison runs away from him
-  sh(T.sneak, [10, 0.8, 30], [1.5, 1.0, 46], 0.07, 44),                 // 3. sneaking up; they smell him and stampede
-  sh(T.wolf, [6.5, 0.6, 34], [1.0, 0.6, 44], 0.08, 44),                 // 4. the wolf skin: crawling in close
+  sh(T.sneak, [11, 1.3, 29], [1.5, 1.0, 46], 0.07, 44),                 // 3. sneaking up; they smell him and stampede
+  sh(T.wolf, [9.5, 1.2, 33], [2.0, 0.6, 42], 0.08, 44),                 // 4. the wolf skin: crawling in close
   sh(T.one, [-3.6, 1.5, 29.5], [0.4, 0.7, 37], 0.07, 46),               // 5. one bison: not enough for the whole tribe
-  sh2(T.stones, [0, 4, 44], [0, 1, 10], [0.01, 120, -6], [0, 0, -8], 50, 56),   // 6. the lanes of stones, gliding up into the map view
-  sh(T.hide, [-40, 1.1, 26], [-22, 0.5, -6], 0.07, 44),                  // 7. the tribe hides behind the stones
-  sh(T.runner, [7, 0.9, 24], [0, 1.0, 42], 0.07, 46),                    // 8. the calf-skin runner, the herd follows
-  sh(T.jump, [-8, 1.0, -4], [-5, 1.3, 28], 0.06, 48),                    // 9. everyone jumps up and screams
-  sh(T.stampede, [3, 0.7, -40], [0, 1.4, 0], 0.08, 46),                  // 10. the stampede down the lanes, at herd level
-  sh(T.cliff, [30, -9, -72], [0, -2, -50], 0.06, 50),                    // 11. over the cliff
-  sh(T.winter, [-82, 1.7, 80], [-90, 1.0, 68], 0.08, 46),                // 12. the tribe survives the winter
+  sh2(T.stones, [0, 9, 52], [0, 0, 12], [0.01, 120, -6], [0, 0, -8], 50, 56),   // 6. the lanes of stones, gliding up into the map view
+  sh(T.hide, [-24, 1.6, 30], [-12, 0.6, -6], 0.07, 44),                  // 7. the tribe hides behind the stones
+  sh(T.runner, [7, 1.4, 24], [0, 1.0, 42], 0.07, 46),                    // 8. the calf-skin runner, the herd follows
+  sh(T.jump, [-18, 1.5, -6], [-6, 1.6, 30], 0.06, 48),                    // 9. everyone jumps up and screams
+  sh(T.stampede, [6.5, 3.0, -47], [0, 1.0, -8], 0.08, 46),                  // 10. the stampede down the lanes, at herd level
+  sh(T.cliff, [18, -7, -66], [0, -2, -50], 0.06, 52),                    // 11. over the cliff
+  sh(T.winter, [-52, 2.2, 86], [-60, 1.0, 74], 0.08, 46),                // 12. the tribe survives the winter
 ]);
 export const BJ_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;
@@ -88,7 +88,7 @@ export class BisonStage extends HRStage {
     { const g = new THREE.PlaneGeometry(400, 200); g.rotateX(-Math.PI / 2); const m = mesh(g, new THREE.MeshStandardMaterial({ map: pr.map, color: "#c8a070", roughness: 1 }), [0, DROP, EDGE - 100], false); m.receiveShadow = true; m.userData.noInk = true; R.add(m); }
     { const g = new THREE.PlaneGeometry(400, -DROP, 160, 12), p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(55);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 1.6 * (b(x * 0.15, y * 0.3) - 0.5) - 0.8 * (y / DROP + 0.5)); }
-      g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: rk.map, normalMap: rk.normal, roughness: 1, flatShading: true }), [0, DROP / 2, EDGE - 0.4], false); m.userData.noInk = true; R.add(m);
+      g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: rk.map, normalMap: rk.normal, roughness: 1, flatShading: true }), [0, DROP / 2, EDGE - 0.4], false); m.rotation.y = Math.PI; m.userData.noInk = true; R.add(m);
       for (let i = 0; i < 40; i++) { const bd = mesh(new THREE.DodecahedronGeometry(1 + 2 * hash(i), 0), new THREE.MeshStandardMaterial({ map: rk.map, color: "#c09070", roughness: 1, flatShading: true }), [-60 + 120 * hash(i * 3.3), DROP + 0.6 * hash(i * 2), EDGE - 2 - 6 * hash(i * 5.1)]); R.add(bd); } }
     // ---- dense tall grass that sways in the wind ----
     { const bg = new THREE.PlaneGeometry(0.09, 0.95, 1, 4); const p = bg.getAttribute("position") as THREE.BufferAttribute;
@@ -97,8 +97,8 @@ export class BisonStage extends HRStage {
       const gt = this.grassT; gm.onBeforeCompile = (shd) => { shd.uniforms.uT = gt; shd.vertexShader = shd.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>",
         `vec3 transformed = vec3(position); { vec3 ip = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]); float w = sin(uT * 0.09 + ip.x * 0.35 + ip.z * 0.21) + 0.4 * sin(uT * 0.21 + ip.x * 1.3); transformed.x += 0.22 * w * position.y * position.y; transformed.z += 0.08 * w * position.y; }`); };
       const NG = 26000, im = new THREE.InstancedMesh(bg, gm, NG), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(); let n = 0;
-      for (let i = 0; n < NG && i < NG * 3; i++) { const x = -70 + 140 * hash(i * 1.37), z = EDGE + 1 + 130 * Math.pow(hash(i * 2.91), 1.3); const sc = 0.6 + 0.9 * hash(i * 9.1);
-        q.setFromEuler(new THREE.Euler(0, hash(i * 7.7) * 6.28, 0)); m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(sc, sc * (0.7 + 0.8 * hash(i * 2.2)), sc)); im.setMatrixAt(n, m4);
+      for (let i = 0; n < NG && i < NG * 3; i++) { const x = -70 + 140 * hash(i * 1.37), z = EDGE + 1 + 130 * Math.pow(hash(i * 2.91), 1.3); const sc = 0.35 + 0.4 * hash(i * 9.1);
+        q.setFromEuler(new THREE.Euler(0, hash(i * 7.7) * 6.28, 0)); m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(sc, sc * (0.6 + 0.6 * hash(i * 2.2)), sc)); im.setMatrixAt(n, m4);
         col.setHSL(0.1 + 0.05 * hash(i * 3.3), 0.65, 0.42 + 0.2 * hash(i * 6.6)); im.setColorAt(n, col); n++; }
       im.count = n; im.userData.toon = true; im.receiveShadow = true; R.add(im); gm.gradientMap = null; }
     // ---- painted clouds ----
@@ -121,9 +121,9 @@ export class BisonStage extends HRStage {
         g.strokeStyle = "#ffd21e"; g.shadowColor = "#ffb000"; g.lineWidth = 7; g.setLineDash([16, 12]); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(X(sd * halfW(MOUTH)), Z(MOUTH)); g.lineTo(X(sd * halfW(EDGE + 2)), Z(EDGE + 2)); g.stroke(); } g.setLineDash([]);
         g.strokeStyle = "#ffffff"; g.shadowColor = "#a0f0ff"; g.lineWidth = 9; for (const z0 of [24, 2, -22]) { g.beginPath(); g.moveTo(X(0), Z(z0 + 12)); g.lineTo(X(0), Z(z0)); g.lineTo(X(-3), Z(z0 + 4)); g.moveTo(X(0), Z(z0)); g.lineTo(X(3), Z(z0 + 4)); g.stroke(); }
         g.shadowBlur = 0; g.font = "bold 46px Arial Black, sans-serif"; g.textAlign = "center"; g.lineWidth = 10; g.strokeStyle = "#0a0606";
-        for (const [t, x, z, c] of [["CLIFF", 0, EDGE - 8, "#ff6a6a"], ["STONE LANES", -30, 8, "#ffd21e"], ["HERD", 0, 52, "#ffffff"]] as [string, number, number, string][]) { g.fillStyle = c; g.strokeText(t, X(x), Z(z)); g.fillText(t, X(x), Z(z)); } });
+        for (const [t, x, z, c] of [["CLIFF", 0, EDGE - 8, "#ff6a6a"], ["STONE LANES", 0, 40, "#ffd21e"], ["HERD", 0, 60, "#ffffff"]] as [string, number, number, string][]) { g.fillStyle = c; g.strokeText(t, X(x), Z(z)); g.fillText(t, X(x), Z(z)); } });
       tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; this.mapM = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
-      const g = new THREE.PlaneGeometry(140, 140); g.rotateX(-Math.PI / 2); this.map = mesh(g, this.mapM, [0, 2.6, 0], false); this.map.rotation.y = Math.PI; this.map.renderOrder = 5; this.map.userData.toon = true; R.add(this.map); }
+      const g = new THREE.PlaneGeometry(140, 140); g.rotateX(-Math.PI / 2); this.map = mesh(g, this.mapM, [0, 2.6, 0], false); this.map.renderOrder = 5; this.map.userData.toon = true; R.add(this.map); }
     // ---- the winter camp: snow, tents, meat racks, a fire ----
     { const c = new THREE.Group(); c.position.set(...CAMP); R.add(c); this.camp = c;
       const sn = canvasTex(512, 512, (g) => { g.fillStyle = "#eef4ff"; g.fillRect(0, 0, 512, 512); hatch(g, 512, 512, 31, 0.8, "rgba(120,150,200,0.6)"); }, [6, 6]);
@@ -185,7 +185,7 @@ export class BisonStage extends HRStage {
     const graze = (i: number, cx = G[0], cz = G[2]) => this.bison(i, f, cx + ox(i), cz + oz(i), Math.cos(i * 2.1), Math.sin(i * 2.1), (i + Math.floor(f / 60)) % 5 === 0 ? 1 : 0);
     // ---- cairns: hidden until the stones beat; popped in from the mouth to the cliff ----
     { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); this.cairnPos.forEach((c, k) => { const t = T.stones + 10 + c.d * 110 + (c.x > 0 ? 4 : 0), sc = f >= T.winter ? 0 : E(f, t, t + 8);
-        this.cairns.forEach((im, lv) => { const y = [0.4, 0.95, 1.38][lv]; q.setFromEuler(new THREE.Euler(hash(k * 3 + lv), hash(k * 7 + lv) * 6, 0)); m4.compose(new THREE.Vector3(c.x + 0.08 * lv * (hash(k) - 0.5), y * sc, c.z), q, new THREE.Vector3(1, 1, 1).multiplyScalar(Math.max(1e-3, sc))); im.setMatrixAt(k, m4); }); });
+        this.cairns.forEach((im, lv) => { const y = [0.4, 0.95, 1.38][lv] * 1.15; q.setFromEuler(new THREE.Euler(hash(k * 3 + lv), hash(k * 7 + lv) * 6, 0)); m4.compose(new THREE.Vector3(c.x + 0.08 * lv * (hash(k) - 0.5), y * sc, c.z), q, new THREE.Vector3(1, 1, 1).multiplyScalar(Math.max(1e-3, sc * 1.15))); im.setMatrixAt(k, m4); }); });
       this.cairns.forEach((im) => (im.instanceMatrix.needsUpdate = true)); }
     // ---- herd by beat ----
     if (f < T.chase) { // 1. the herd thunders toward the lens, then slows to graze
@@ -226,22 +226,22 @@ export class BisonStage extends HRStage {
 
   people(f: number) {
     const PI = Math.PI;
-    if (f < T.chase) { this.person("h", HUNT, [-0.9, 0, 31.4], 0.1, f < T.spears ? "shock" : "stand", f * 0.2, { held: "spear", face: f < T.spears ? "o" : "frown", armR: f >= T.spears ? -2.5 : undefined }); return; }
+    if (f < T.chase) { this.person("h", HUNT, [1.0, 0, 30.4], 0.1, f < T.spears ? "shock" : "stand", f * 0.2, { held: "spear", face: f < T.spears ? "o" : "frown", armR: f >= T.spears ? -2.5 : undefined }); return; }
     if (f < T.sneak) { const u = E(f, T.chase + 4, FAIL1()), x = lerp(-3, 12, u); const tired = f >= FAIL1();
       this.person("h", HUNT, [x, 0, 21.4], tired ? -PI / 2 - 0.4 : -PI / 2 + PI, tired ? "shock" : "walk", f * 0.55, { held: "spear", face: tired ? "o" : "frown", pitch: tired ? 0.4 : 0.15 });
       if (tired && f < FAIL1() + 20) this.impact(f, "pant", FAIL1(), [x, 0.2, 21.4], "#e0b878", 0.8); return; }
     if (f < T.wolf) { const u = E(f, T.sneak + 4, FAIL2() - 6), run = f >= FAIL2(); this.person("h", HUNT, [lerp(8, 4.2, u), 0, lerp(32, 37.5, u)], PI * 0.75, run ? "shock" : "kneel", f * 0.4, { held: "spear", face: run ? "o" : "frown", pitch: run ? 0 : 0.5 });
       if (f >= FAIL2() - 12 && f < FAIL2()) this.puffs.column(f, { at: [lerp(8, 4.2, u) - 0.6, 1.0, lerp(32, 37.5, u) + 1.2], t0: FAIL2() - 12, k: 8, life: 14, rise: 0.6, spread: 0.6, size: [0.12, 0.35], col: "#b8d870", op: 0.7, seed: 9 }); return; }
-    if (f < T.one) { const u = E(f, T.wolf + 6, T.close + 10); this.person("h", WOLF, [lerp(5.5, 2.2, u), 0, lerp(34.5, 41.5, u)], PI * 0.8, "kneel", f * 0.4, { face: f >= T.close ? "grin" : "frown", pitch: 0.7, held: "spear" }); return; }
+    if (f < T.one) { const u = E(f, T.wolf + 6, T.close + 10); this.person("h", WOLF, [lerp(6.0, 2.2, u), 0, lerp(36.5, 41.5, u)], PI * 0.8, "kneel", f * 0.4, { face: f >= T.close ? "grin" : "frown", pitch: 0.7, held: "spear" }); return; }
     if (f < T.stones) { this.person("h", HUNT, [1.6, 0, 35.6], -0.6, "stand", f * 0.2, { held: "spear", face: f >= FAIL3() ? "frown" : "grin" });
-      for (let i = 0; i < 9; i++) this.person("t" + i, TRIBE[i], [-1.8 + 0.9 * (i % 5) - 1.0, 0, 32.4 - 0.9 * Math.floor(i / 5)], -0.2 + 0.1 * (i % 3), f >= FAIL3() ? "shock" : "stand", f * 0.2 + i, { face: f >= FAIL3() ? "o" : "calm" }); return; }
+      for (let i = 0; i < 9; i++) this.person("t" + i, TRIBE[i], [-1.6 + 1.0 * (i % 5), 0, 39.6 + 0.9 * Math.floor(i / 5)], Math.PI - 0.3 + 0.1 * (i % 3), f >= FAIL3() ? "shock" : "stand", f * 0.2 + i, { face: f >= FAIL3() ? "o" : "calm" }); return; }
     if (f < T.hide) { for (let i = 0; i < 6; i++) { const c = this.cairnPos[(i * 7) % this.cairnPos.length]; this.person("t" + i, TRIBE[i], [c.x + 1.2 * Math.sign(c.x), 0, c.z + 0.8], Math.sign(c.x) > 0 ? -PI / 2 : PI / 2, "carry", f * 0.3 + i, { face: "frown" }); } return; }
-    const hidePos = (i: number): V3 => { const z = 18 - 4.2 * i, sd = i % 2 ? 1 : -1; return [sd * (halfW(z) + 1.0), 0, z]; };
+    const hidePos = (i: number): V3 => { const z = 18 - 4.2 * i, sd = i % 2 ? 1 : -1; return [sd * (halfW(z) + 1.1), 0, z]; };
     if (f < T.runner) { for (let i = 0; i < 12; i++) { const p = hidePos(i); this.person("t" + i, TRIBE[i], p, p[0] > 0 ? -PI / 2 : PI / 2, "kneel", f * 0.2 + i, { held: i % 3 === 0 ? "spear" : undefined, face: "frown", pitch: 0.5 }); } return; }
     if (f < T.jump) { const u = E(f, T.runner + 4, T.jump), z = lerp(40.5, 31, u); this.person("r", CALF, [0.4, 0, z], PI, "kneel", f * 0.5, { face: "grin", pitch: 0.6 });
       if (f > T.runner + 20) for (let t = T.runner + 20; t <= f; t += 26) this.puffs.column(f, { at: [0.4, 1.2, z - 0.5], t0: t, t1: t + 3, k: 6, life: 16, rise: 0.8, spread: 0.3, size: [0.25, 0.5], col: "#ffffff", op: 0.6, seed: t });
       for (let i = 0; i < 12; i++) { const p = hidePos(i); this.person("t" + i, TRIBE[i], p, p[0] > 0 ? -PI / 2 : PI / 2, "kneel", f * 0.2 + i, { face: "frown", pitch: 0.5 }); } return; }
-    if (f < T.winter) { for (let i = 0; i < 12; i++) { const p = hidePos(i); this.person("t" + i, TRIBE[i], p, p[0] > 0 ? -PI / 2 + 0.6 : PI / 2 - 0.6, "cheer", f * 0.6 + i, { held: i % 3 === 0 ? "spear" : undefined, face: "o" }); if (f < T.jump + 16) this.impact(f, "j" + i, T.jump, [p[0], 0.3, p[2]], "#e0b878", 1); }
+    if (f < T.winter) { for (let i = 0; i < 12; i++) { const p0 = hidePos(i), p: V3 = [p0[0], 0.35 * Math.abs(Math.sin(f * 0.3 + i)), p0[2]]; this.person("t" + i, TRIBE[i], p, p[0] > 0 ? -PI / 2 + 0.6 : PI / 2 - 0.6, "cheer", f * 0.6 + i, { held: i % 3 === 0 ? "spear" : undefined, face: "o" }); if (f < T.jump + 16) this.impact(f, "j" + i, T.jump, [p[0], 0.3, p[2]], "#e0b878", 1); }
       const u = E(f, T.jump, T.jump + 30); this.person("r", CALF, [lerp(0.4, -halfW(31) + 2, u), 0, 31], -PI / 2, u < 1 ? "walk" : "cheer", f * 0.6, { face: "o" }); return; }
     // the winter camp
     const C = CAMP; [[-2.6, 3.4], [-1.4, 4.4], [1.8, 4.2], [2.8, 3.0], [0, 5.0], [-3.2, 1.8], [3.4, 1.4]].forEach(([x, z], i) => this.person("t" + i, TRIBE[i], [C[0] + x, 0.05, C[2] + z], Math.atan2(-x, -(z - 2.4)) + PI, i % 3 === 0 ? "cheer" : i % 3 === 1 ? "sit" : "stand", f * 0.3 + i, { face: "grin", held: i === 2 ? "spear" : undefined }));
