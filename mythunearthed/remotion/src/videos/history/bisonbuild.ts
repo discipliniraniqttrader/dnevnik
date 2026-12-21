@@ -17,7 +17,12 @@ export const T = {
   spears: s(1), chase: s(2), faster: s(3), sneak: s(4), smell: s(5), wolf: s(6), close: s(7), one: s(8), stones: s(9), hide: s(10), runner: s(11),
   follows: s(12), jump: s(13), stampede: s(14), cliff: s(15), winter: s(16), end: BJ_FRAMES,
 };
+const OPEN = 48, CLIFF0 = () => T.cliff - 24, GRAV = 0.011;
 const FAIL1 = () => T.faster + 16, FAIL2 = () => T.smell + 8, FAIL3 = () => T.one + 12;
+/** the chase: bison x, hunter x (runs right behind, falls back, stops at FAIL1) */
+const chaseV = (f: number) => cl((f - T.chase) / (T.sneak - T.chase));
+const bisonX = (f: number) => lerp(0, 34, chaseV(f));
+const huntX = (f: number) => { const g = Math.min(f, FAIL1()), v = chaseV(g); return bisonX(g) - 2.6 - 9 * Math.max(0, v - 0.25) ** 2; };
 export const BJ_FAILS = () => [FAIL1(), FAIL2(), FAIL3()];
 export const BJ_KEYS = ["Winter", "meat", "spears", "chase", "bison", "faster", "sneak", "herd", "smell", "stampede", "wolf", "skin", "crawl", "close", "one", "enough",
   "pile", "stones", "lines", "wider", "cliff", "hides", "runner", "calf", "bleats", "follows", "jumps", "screams", "stampedes", "over", "survives", "winter"];
@@ -39,17 +44,18 @@ const sh = (t: number, pos: V3, look: V3, k = 0.08, fov = 44, kb = PB): Shot => 
 const sh2 = (t: number, pos: V3, look: V3, pos2: V3, look2: V3, fov = 44, fov2 = fov): Shot => ({ t, a: PL(pos, look, fov), b: PL(pos2, look2, fov2) });
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
-  sh(0, [1.8, 1.2, 27.5], [0.2, 1.5, 60], 0.08, 44),                     // 1. the herd thunders at the lens, a hunter with a spear in front
+  sh(0, [1.9, 0.55, 24.9], [0.6, 1.2, 34], 0.02, 52, 1.0),               // 1a. scroll-stop: the herd thunders at a low lens, the lead bison huge, the hunter silhouette in front
+  sh(OPEN, [1.8, 1.2, 27.5], [0.2, 1.5, 60], 0.08, 44, 1.3),              // 1b. the herd slows to graze behind the hunter
   sh(T.chase, [5, 1.6, 36], [3.5, 0.8, 20], 0.06, 50, 1.9),                   // 2. the chase on foot: the bison runs away from him
-  sh(T.sneak, [11, 1.3, 29], [1.5, 1.0, 46], 0.07, 44),                 // 3. sneaking up; they smell him and stampede
-  sh(T.wolf, [9.5, 1.2, 33], [2.0, 0.6, 42], 0.08, 44),                 // 4. the wolf skin: crawling in close
-  sh(T.one, [-3.6, 1.5, 29.5], [0.4, 0.7, 37], 0.07, 46),               // 5. one bison: not enough for the whole tribe
+  sh(T.sneak, [11, 1.3, 29], [1.5, 1.0, 46], 0.07, 44, 1.25),                 // 3. sneaking up; they smell him and stampede
+  sh(T.wolf, [9.5, 1.2, 33], [2.0, 0.6, 42], 0.08, 44, 1.25),                 // 4. the wolf skin: crawling in close
+  sh(T.one, [-3.6, 1.5, 29.5], [0.4, 0.7, 37], 0.07, 46, 1.3),               // 5. one bison: not enough for the whole tribe
   sh2(T.stones, [0, 9, 52], [0, 0, 12], [0.01, 120, -6], [0, 0, -8], 50, 56),   // 6. the lanes of stones, gliding up into the map view
   sh(T.hide, [-24, 1.6, 30], [-12, 0.6, -6], 0.07, 44),                  // 7. the tribe hides behind the stones
-  sh(T.runner, [7, 1.4, 24], [0, 1.0, 42], 0.07, 46),                    // 8. the calf-skin runner, the herd follows
-  sh(T.jump, [-18, 1.5, -6], [-6, 1.6, 30], 0.06, 48),                    // 9. everyone jumps up and screams
-  sh(T.stampede, [6.5, 3.0, -47], [0, 1.0, -8], 0.08, 46),                  // 10. the stampede down the lanes, at herd level
-  sh(T.cliff, [0, -3, -124], [0, -6, -50], 0.04, 40, 1.0),                    // 11. over the cliff
+  sh(T.runner, [7, 1.4, 24], [0, 1.0, 42], 0.07, 46, 1.25),                    // 8. the calf-skin runner, the herd follows
+  sh(T.jump, [-18, 1.5, -6], [-6, 1.6, 30], 0.06, 48, 1.25),                    // 9. everyone jumps up and screams
+  sh(T.stampede, [6.5, 3.0, -47], [0, 1.0, -8], 0.08, 46, 1.25),                  // 10. the stampede down the lanes, at herd level
+  sh(CLIFF0(), [0, -3, -124], [0, -6, -50], 0.04, 40, 1.0),                    // 11. over the cliff
   sh(T.winter, [-52, 2.2, 86], [-60, 1.0, 74], 0.08, 46),                // 12. the tribe survives the winter
 ]);
 export const BJ_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
@@ -73,7 +79,7 @@ type Bison = { g: THREE.Group; body: THREE.Group; head: THREE.Group; legs: THREE
 
 export class BisonStage extends HRStage {
   P: Record<string, THREE.Object3D> = {}; focus = 8; camPos: V3 = [0, 1, 6]; frameF = 0;
-  toon = new Toon(3.5); herd: Bison[] = []; cairns: THREE.InstancedMesh[] = []; cairnPos: { x: number; z: number; d: number }[] = []; grassT = { value: 0 };
+  furHatch?: THREE.Texture; toon = new Toon(3.5); herd: Bison[] = []; cairns: THREE.InstancedMesh[] = []; cairnPos: { x: number; z: number; d: number }[] = []; grassT = { value: 0 };
   map!: THREE.Mesh; mapM!: THREE.MeshBasicMaterial; camp!: THREE.Group; snow!: THREE.Mesh; fireL = new THREE.PointLight("#ffa040", 0, 14, 1.2);
   rt?: THREE.WebGLRenderTarget; post?: THREE.ShaderMaterial; pScene = new THREE.Scene(); pCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -143,8 +149,9 @@ export class BisonStage extends HRStage {
 
   mkBison(i: number): Bison {
     const g = new THREE.Group(); this.root.add(g); const body = new THREE.Group(); g.add(body);
-    const fur = new THREE.MeshStandardMaterial({ color: new THREE.Color("#6a4226").multiplyScalar(0.85 + 0.25 * hash(i * 3.1)), roughness: 1, flatShading: true });
-    const mane = new THREE.MeshStandardMaterial({ color: new THREE.Color("#3a2212").multiplyScalar(0.85 + 0.3 * hash(i * 5.3)), roughness: 1, flatShading: true });
+    const ht = (this.furHatch ??= canvasTex(256, 256, (c) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, 256, 256); hatch(c, 256, 256, 61, 1.6, "rgba(20,10,4,0.9)"); }, [2, 2]));
+    const fur = new THREE.MeshStandardMaterial({ map: ht, color: new THREE.Color("#7a4a26").multiplyScalar(0.85 + 0.25 * hash(i * 3.1)), roughness: 1, flatShading: true });
+    const mane = new THREE.MeshStandardMaterial({ map: ht, color: new THREE.Color("#3a2212").multiplyScalar(0.85 + 0.3 * hash(i * 5.3)), roughness: 1, flatShading: true });
     const ell = (r: [number, number, number], p: V3, m: THREE.Material, det = 1) => { const e = mesh(new THREE.IcosahedronGeometry(1, det), m, p); e.scale.set(...r); body.add(e); return e; };
     ell([1.0, 0.6, 0.55], [-0.25, 1.05, 0], fur); ell([0.78, 0.8, 0.62], [0.45, 1.2, 0], mane); ell([0.55, 0.45, 0.45], [0.3, 1.75, 0], mane);
     const head = new THREE.Group(); head.position.set(1.05, 1.0, 0); body.add(head);
@@ -156,6 +163,7 @@ export class BisonStage extends HRStage {
     const legs: THREE.Group[] = []; [[0.6, 1], [0.6, -1], [-0.8, 1], [-0.8, -1]].forEach(([x, sd], k) => { const lg = new THREE.Group(); lg.position.set(x, 0.95, sd * 0.26); body.add(lg);
       lg.add(mesh(cyl(0.1, 0.075, 0.9, 7).translate(0, -0.45, 0), k < 2 ? mane : fur)); lg.add(mesh(cyl(0.085, 0.09, 0.1, 7), M("#14100c", 0.6), [0, -0.9, 0])); if (k < 2) { const s2 = mesh(new THREE.IcosahedronGeometry(0.2, 1), mane, [0, -0.2, 0]); s2.scale.y = 1.6; lg.add(s2); } legs.push(lg); });
     const tail = new THREE.Group(); tail.position.set(-1.2, 1.25, 0); body.add(tail); tail.add(mesh(cyl(0.03, 0.03, 0.5, 5).translate(0, -0.25, 0), fur)); tail.add(mesh(new THREE.SphereGeometry(0.08, 6, 5), mane, [0, -0.52, 0]));
+    g.traverse((o) => (o.userData.inkW = 1.8));
     return { g, body, head, legs, tail };
   }
 
@@ -177,10 +185,12 @@ export class BisonStage extends HRStage {
 
   pose(f: number): Cam {
     this.reset(); this.frameF = f; const PI = Math.PI;
-    const cam = this.cam(camAt(f));
+    let oc = camAt(f); if (f >= T.chase && f < T.sneak) { const tx = huntX(f) + 2.3; oc = PL([tx - 0.6, 1.05, 32.5], [tx, 0.95, 20.6], 40, 1); }
+    const cam = this.cam(oc);
+    if (f < OPEN) { const k = 0.06 * (0.6 + 0.4 * E(f, 0, OPEN)); cam.pos = [cam.pos[0] + k * Math.sin(f * 2.3), cam.pos[1] + k * Math.sin(f * 3.1 + 1), cam.pos[2]]; }
     const win = E(f, T.winter - 4, T.winter + 10);
     this.skyMat.uniforms.top.value.copy(new THREE.Color("#3a6ac8").lerp(new THREE.Color("#6a7a98"), win)); this.skyMat.uniforms.hor.value.copy(new THREE.Color("#ffb868").lerp(new THREE.Color("#d8dce8"), win));
-    this.sun.color.set(win > 0.5 ? "#e8f0ff" : "#ffcf80"); this.sun.intensity = lerp(2.6, 1.6, win); this.hemi.intensity = lerp(1.1, 1.4, win);
+    const gold = 1 - E(f, OPEN - 4, OPEN); this.sun.color.set(win > 0.5 ? "#e8f0ff" : gold > 0.5 ? "#ffaa30" : "#ffcf80"); this.sun.intensity = lerp(2.6, 1.6, win) + 0.9 * gold; this.hemi.intensity = lerp(1.1, 1.4, win);
     if (this.scene.fog) (this.scene.fog as THREE.Fog).color.set(win > 0.5 ? "#d8dce8" : "#f0c890");
     this.grassT.value = f;
     this.herd.forEach((b) => (b.g.visible = false));
@@ -192,11 +202,14 @@ export class BisonStage extends HRStage {
       this.cairns.forEach((im) => (im.instanceMatrix.needsUpdate = true)); }
     // ---- herd by beat ----
     if (f < T.chase) { // 1. the herd thunders toward the lens, then slows to graze
-      const u = E(f, 0, T.spears + 10); for (let i = 0; i < N; i++) { const run = 1 - E(f, T.spears - 30, T.spears + 20); this.bison(i, f, ox(i) * 0.8, lerp(78, 50, u) + oz(i), 0, -1, run > 0.5 ? 2 : run > 0.05 ? 1 : 0);
+      const u = E(f, 0, T.spears + 10); for (let i = 0; i < N; i++) { const run = 1 - E(f, T.spears - 30, T.spears + 20);
+        if (i === 0) { const lz = lerp(50, 31.4, E(f, 0, OPEN + 6)); this.bison(0, f, -0.5, lz, 0, -1, f < OPEN + 6 ? 2 : 0); if (f < OPEN + 10) this.dust(f, 0, [-0.5, 0.3, lz + 1.6], 1.3, 77, 30); continue; }
+        if (f < OPEN && i % 2 === 0) this.dust(f, 0, [ox(i) * 0.6, 0.3, lerp(62, 50, u) + oz(i) * 0.6 + 1.5], 2.2, i, 36);
+        this.bison(i, f, ox(i) * (f < OPEN ? 0.6 : 0.8), lerp(f < OPEN ? 62 : 78, 50, u) + oz(i) * (f < OPEN ? 0.6 : 1), 0, -1, run > 0.5 ? 2 : run > 0.05 ? 1 : 0);
         if (run > 0.3 && i % 4 === 0) this.dust(f, 0, [ox(i) * 0.8, 0.3, lerp(78, 50, u) + oz(i) + 1.5], 1.1, i, 40); } }
     else if (f < T.sneak) { // 2. one bison runs, the hunter can't keep up
       for (let i = 1; i < N; i++) graze(i, G[0] + 12, G[2] + 8);
-      const u = E(f, T.chase + 6, T.sneak), x = lerp(1, 22, u * u * 0.6 + u * 0.4); this.bison(0, f, x, 20 + 2 * Math.sin(u * 3), 1, 0, 2); this.dust(f, T.chase + 6, [x - 1.2, 0.3, 20], 0.8, 3, 30); }
+      const x = bisonX(f); this.bison(0, f, x, 20, 1, 0, 2); for (let t = T.chase; t <= f; t += 5) this.dust(f, t, [bisonX(t) - 1.3, 0.25, 20], 0.7, 3 + t, 24); }
     else if (f < T.wolf) { // 3. sneaking up; they smell him and stampede away
       const st = E(f, FAIL2(), FAIL2() + 70); for (let i = 0; i < N; i++) { const run = f >= FAIL2() - 4; const x = G[0] + ox(i) - 60 * st, z = G[2] + oz(i) + 14 * st;
         this.bison(i, f, x, z, run ? -1 : Math.cos(i * 2.1), run ? 0.25 : Math.sin(i * 2.1), run ? (f < FAIL2() + 2 ? 0 : 2) : 0, { head: f >= FAIL2() - 6 && f < FAIL2() + 2 ? 0.25 : undefined });
@@ -209,10 +222,13 @@ export class BisonStage extends HRStage {
       const u = E(f, T.follows - 20, T.jump + 4); for (let i = 0; i < N; i++) this.bison(i, f, G[0] + ox(i) * 0.7, G[2] + oz(i) - 16 * u, -0.1 * ox(i), -1, u > 0.02 && u < 0.99 ? 1 : 0, { head: f < T.follows ? 0.2 : undefined }); }
     else if (f < T.winter) { // 9-11. the stampede down the lanes and over the cliff
       for (let i = 0; i < N; i++) { const rank = Math.floor(hash(i * 5.9) * 12), t = Math.max(0, f - (T.jump + 12) - rank * 3), dist = 0.12 * t + 0.0034 * t * t;
-        const z0 = G[2] - 16 + oz(i), z = z0 - dist, lat = (hash(i * 3.7) - 0.5) * 1.7; const x = lat * Math.max(1.6, Math.min(halfW(Math.max(z, EDGE)) - 2.5, 16));
+        const z0 = G[2] - 16 + oz(i), z = z0 - dist, lat = (hash(i * 3.7) - 0.5) * 1.7; const x = lat * Math.max(3.2, Math.min(halfW(Math.max(z, EDGE)) - 2.5, 16));
         if (z > EDGE) { this.bison(i, f, x, z, 0, -1, t > 0 ? 2 : 1); if (i % 3 === 0 && t > 0) this.dust(f, T.jump + 12, [x, 0.3, z + 2], 1.6, i, 30); }
-        else { const v = 0.12 + 0.0068 * t, tf = (EDGE - z) / v, y = -0.0054 * tf * tf; if (y > DROP + 0.5) this.bison(i, f, x, z, 0, -1, 2, { y, pitch: -Math.min(1.4, tf * 0.03) });
-          else { const tl = Math.round(f - (tf - Math.sqrt(-DROP / 0.0054))); this.dust(f, tl, [x, DROP + 0.5, EDGE - 6 - ((-DROP / 0.0054) ** 0.5) * v * 0.5], 2.2, i, 70); } } }
+        else { const v = 0.12 + 0.0068 * t, tf = (EDGE - z) / v, y = -GRAV * tf * tf; const tc = Math.round(f - tf); this.dust(f, tc, [x, 0.3, EDGE + 1], 1.4, i + 50, 40);
+          if (y > DROP + 0.5) this.bison(i, f, x * (1 + 0.04 * Math.min(tf, 40)), EDGE - Math.min(tf, Math.sqrt(-DROP / GRAV)) * v * 0.5, 0, -1, 2, { y, pitch: -Math.min(1.4, tf * 0.04) });
+          else { const tl = Math.round(f - (tf - Math.sqrt(-DROP / GRAV))); this.dust(f, tl, [x * (1 + 0.04 * Math.min(Math.sqrt(-DROP / GRAV), 40)), DROP + 0.5, EDGE - 2 - Math.sqrt(-DROP / GRAV) * v * 0.5], 3.0, i, 90); } } }
+      // a big dust plume rising from the foot of the cliff
+      for (let k = 0; k < 5; k++) this.dust(f, CLIFF0() + 6 + 6 * k, [-6 + 3 * k, DROP + 1, EDGE - 5], 4.5, 300 + k, 110);
       // lingering dust along the lanes where the herd has passed
       for (let k = 0; k < 10; k++) { const z = MOUTH - 4 - 8 * k, tp = T.jump + 12 + Math.sqrt(Math.max(0, (G[2] - 16 - z) / 0.0034)) * 0.85; if (f >= tp && f < tp + 200) this.dust(f, Math.round(tp), [0, 0.4, z], 2.6, 100 + k, 90); } }
     // ---- the map overlay during the stones beat ----
@@ -230,8 +246,9 @@ export class BisonStage extends HRStage {
   people(f: number) {
     const PI = Math.PI;
     if (f < T.chase) { this.person("h", HUNT, [1.0, 0, 30.4], 0.1, f < T.spears ? "shock" : "stand", f * 0.2, { held: "spear", face: f < T.spears ? "o" : "frown", armR: f >= T.spears ? -2.5 : undefined }); return; }
-    if (f < T.sneak) { const u = E(f, T.chase + 4, FAIL1()), x = lerp(-3, 12, u); const tired = f >= FAIL1();
-      this.person("h", HUNT, [x, 0, 21.4], tired ? -PI / 2 - 0.4 : -PI / 2 + PI, tired ? "shock" : "walk", f * 0.55, { held: "spear", face: tired ? "o" : "frown", pitch: tired ? 0.4 : 0.15 });
+    if (f < T.sneak) { const x = huntX(f); const tired = f >= FAIL1();
+      this.person("h", HUNT, [x, 0, 20.6], tired ? PI / 2 + 0.5 : PI / 2, tired ? "shock" : "run", f * 0.62, { held: "spear", face: tired ? "o" : "frown", pitch: 0, armR: tired ? undefined : -2.6 });
+      if (!tired) for (let t = T.chase; t <= f; t += 7) this.puffs.column(f, { at: [huntX(t), 0.15, 20.6], t0: t, t1: t + 2, k: 4, life: 18, rise: 0.6, spread: 0.5, size: [0.3, 0.8], col: "#e0b878", op: 0.6, seed: t });
       if (tired && f < FAIL1() + 20) this.impact(f, "pant", FAIL1(), [x, 0.2, 21.4], "#e0b878", 0.8); return; }
     if (f < T.wolf) { const u = E(f, T.sneak + 4, FAIL2() - 6), run = f >= FAIL2(); this.person("h", HUNT, [lerp(8, 4.2, u), 0, lerp(32, 37.5, u)], PI * 0.75, run ? "shock" : "kneel", f * 0.4, { held: "spear", face: run ? "o" : "frown", pitch: run ? 0 : 0.5 });
       if (f >= FAIL2() - 12 && f < FAIL2()) this.puffs.column(f, { at: [lerp(8, 4.2, u) - 0.6, 1.0, lerp(32, 37.5, u) + 1.2], t0: FAIL2() - 12, k: 8, life: 14, rise: 0.6, spread: 0.6, size: [0.12, 0.35], col: "#b8d870", op: 0.7, seed: 9 }); return; }

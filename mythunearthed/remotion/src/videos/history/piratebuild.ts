@@ -270,7 +270,7 @@ export class PirateStage extends HRStage {
     const netOn = f >= T.net + 10, netK = E(f, T.net + 10, T.net + 50);
     this.netWater.visible = netOn && !(f >= T.tangled + 14 && f < T.fire) && !(f >= T.tangle2 + 10); this.netWater.position.y = lerp(0.04, -0.12, netK); this.floats.visible = netOn && this.netWater.visible;
     // ---- boats ----
-    this.boats.forEach((b) => (b.g.visible = false)); this.fireBoat.g.visible = false; this.netDrape.visible = false;
+    this.boats.forEach((b) => (b.g.visible = false)); this.fireBoat.g.visible = false; this.netDrape.visible = false; if (this.lw) [this.lw.bundle, this.lw.bucket, this.lw.stream, this.lw.pool, this.lw.pile].forEach((m) => (m.visible = false));
     if (f < T.wall) { const u = f / T.wall, z = lerp(-15, -4.5, u); this.boat(0, f, 0.4, z, PI / 2, 1); if (Math.floor(f / 28) !== Math.floor((f - 1) / 28)) void 0; for (let t = 4; t <= f; t += 28) this.splash(f, t, [0.4 + (t % 56 ? 0.9 : -0.9), 0.1, z + 0.6], 0.8); }
     if (f >= T.beside - 40 && f < T.net) { // a longboat lands right beside the stakes
       const u = E(f, T.beside - 40, FAIL2()), z = lerp(-14, 0.2, u), x = lerp(5.2, 3.6, u); this.boat(0, f, x, z, PI / 2 - 0.08, 1 - u, 4, u >= 1);
@@ -345,13 +345,14 @@ export class PirateStage extends HRStage {
       return; }
     if (f < T.net) { const ham = f < T.beside - 10, x = ham ? lerp(-4.2, 1.6, cl((f - T.stakes - 8) / 72)) : -0.4; this.person("v", VILL, [x, sandY(0.2), 0.2], PI, ham ? "dig" : f > FAIL2() - 4 ? "shock" : "stand", f * 0.5, { held: ham ? "axe" : undefined, face: f > FAIL2() - 4 ? "o" : "frown" });
       return; }
-    if (f < T.fire) { if (f < T.tangled - 20) { this.person("v", VILL, [NET[0] - 1.6, -0.35, NET[2] + 1.8], PI + 0.4, "carry", f * 0.3, { face: "frown" }); this.person("f0", FOLK[0], [NET[0] + 1.6, -0.35, NET[2] + 1.8], PI - 0.4, "carry", f * 0.3 + 1, { face: "frown" }); }
+    if (f < T.fire) { if (f < T.tangled - 20) { this.person("v", VILL, [NET[0] - 1.6, -0.35, NET[2] + 1.8], PI + 0.4, "stir", f * 0.3, { face: "frown" }); this.person("f0", FOLK[0], [NET[0] + 1.6, -0.35, NET[2] + 1.8], PI - 0.4, "stir", f * 0.3 + 1, { face: "frown" }); }
       else this.person("v", VILL, [NET[0] - 3.6, sandY(0.6), 0.6], PI + 0.5, f > FAIL3() - 4 ? "shock" : "point", f * 0.2, { face: f > FAIL3() - 4 ? "o" : "grin" });
       return; }
     if (f < T.dawn) { // load the old boat with palm leaves and tar, then push it out at night
       const push = E(f, T.night + 6, T.dawn - 20), bz = lerp(0.2, -5, push);
-      [[-8.0, 0.8], [-8.1, -0.6], [-6.2, 2.9]].forEach(([dx, dz], i) => { const o = i === 0 ? VILL : FOLK[i - 1], key = i === 0 ? "v" : "f" + (i - 1); const z = Math.min(bz + dz, 2.0), x = dx;
-        this.person(key, o, [x, Math.max(-0.5, sandY(z)), z], PI, f < T.night ? "carry" : "walk", f * 0.35 + i, { held: f < T.night && i === 2 ? "torch" : f >= T.night && i === 2 ? "torch" : undefined, face: "frown" }); });
+      if (f < T.night) this.loadBoat(f);
+      else [[-8.0, 0.8], [-8.1, -0.6], [-6.2, 2.9]].forEach(([dx, dz], i) => { const o = i === 0 ? VILL : FOLK[i - 1], key = i === 0 ? "v" : "f" + (i - 1); const z = Math.min(bz + dz, 2.0), x = dx, moving = push > 0.01 && push < 0.99 && bz + dz < 2.0;
+        this.person(key, o, [x, Math.max(-0.5, sandY(z)), z], PI, moving ? "walk" : "stand", f * 0.35 + i, { held: i === 2 ? "torch" : undefined, face: "frown", armL: moving && i < 2 ? -1.3 : undefined, armR: moving && i < 2 ? -1.3 : undefined }); });
       if (f < T.night) for (let t = T.fire + 6; t <= f; t += 18) this.sandPuff(f, t, [-6.2, 0.3, 0.6], 0.5);
       if (push > 0 && push < 1) for (let t = T.night + 6; t <= f; t += 10) this.splash(f, t, [-6.2, 0.1, bz + 1.4], 0.8);
       return; }
@@ -359,6 +360,43 @@ export class PirateStage extends HRStage {
       [[-3.2, 2.2], [-2.2, 2.6], [3.4, 2.4]].forEach(([x, z], i) => this.person(i ? "f" + (i - 1) : "v", i ? FOLK[i - 1] : VILL, [x, sandY(z), z], PI, f >= T.hits + 10 ? "cheer" : "stand", f * 0.3 + i, { face: f >= T.hits + 10 ? "grin" : "frown" }));
       return; }
     [[0.9, 2.6], [1.9, 2.6], [1.4, 3.3], [2.8, 3.2], [0.1, 3.2]].forEach(([x, z], i) => this.person(i ? "f" + (i - 1) : "v", i ? FOLK[(i - 1) % 4] : VILL, [x, sandY(z), z], PI + 0.3 * (i % 2 ? 1 : -1), "cheer", f * 0.35 + i, { face: "grin" }));
+  }
+
+  /** the fire beat: one villager carries armfuls of palm leaves and drops them in, one pours tar that spreads over the leaves */
+  lw?: { bundle: THREE.Group; bucket: THREE.Group; stream: THREE.Mesh; pool: THREE.Mesh; pile: THREE.Group };
+  loadBoat(f: number) {
+    const PI = Math.PI, tt = f - T.fire, boatY = sandY(0.2) + 0.06, topY = boatY + 0.62;
+    if (!this.lw) { const leaf = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide, flatShading: true });
+      const mkB = () => { const g = new THREE.Group(); for (let j = 0; j < 7; j++) { const l = mesh(new THREE.PlaneGeometry(0.22, 1.1, 1, 3), leaf(["#4aa032", "#3a8a2a", "#6ab030"][j % 3]), [0.08 * (j - 3), 0, 0.03 * j]); l.rotation.set(1.3, 0.25 * (j - 3), 0.2 * (j - 3)); g.add(l); } return g; };
+      const bundle = mkB(); this.root.add(bundle); const pile = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = mkB(); b.position.set(0.3 * k - 0.4, 0.1 + 0.08 * k, 0.2 * (k % 2)); b.rotation.y = k; pile.add(b); } this.root.add(pile);
+      const tar = new THREE.MeshStandardMaterial({ color: "#0c0806", roughness: 0.08, metalness: 0.35 });
+      const bucket = new THREE.Group(); { const w = new THREE.MeshStandardMaterial({ color: "#7a5030", roughness: 0.9 }); bucket.add(mesh(cyl(0.16, 0.12, 0.3, 14), w)); const t = mesh(cyl(0.14, 0.14, 0.02, 14), tar, [0, 0.13, 0]); bucket.add(t); } this.root.add(bucket);
+      const stream = mesh(cyl(0.07, 0.09, 1, 8).translate(0, -0.5, 0), tar); this.root.add(stream);
+      const pool = mesh(new THREE.SphereGeometry(1, 20, 8), tar); pool.userData.inkW = 0.5; this.root.add(pool);
+      this.lw = { bundle, bucket, stream, pool, pile }; }
+    const L = this.lw; L.pile.visible = true; L.pile.position.set(-9.9, sandY(2.6), 2.6);
+    // carrier: pile (A) -> boat side (B), drop, back; 60-frame loop, starting half-way
+    const A: V3 = [-9.6, 0, 2.3], B: V3 = [-7.25, 0, 0.9], P = 60, c = (tt + 8) % P;
+    let x: number, z: number, ry: number, pose: string, carry = false, drop = -1;
+    const dirAB = Math.atan2(B[0] - A[0], B[2] - A[2]);
+    if (c < 20) { const u = c / 20; x = lerp(A[0], B[0], u); z = lerp(A[2], B[2], u); ry = dirAB; pose = "walk"; carry = true; }
+    else if (c < 32) { x = B[0]; z = B[2]; ry = dirAB + 0.5; pose = "stand"; drop = (c - 20) / 12; }
+    else if (c < 52) { const u = (c - 32) / 20; x = lerp(B[0], A[0], u); z = lerp(B[2], A[2], u); ry = dirAB + PI; pose = "walk"; }
+    else { x = A[0]; z = A[2]; ry = dirAB + PI; pose = "dig"; }
+    this.person("v", VILL, [x, sandY(z), z], ry, pose, f * 0.45, { face: "frown", armL: carry ? -1.25 : drop >= 0 ? -1.4 + 0.6 * drop : undefined, armR: carry ? -1.25 : drop >= 0 ? -1.4 + 0.6 * drop : undefined });
+    L.bundle.visible = carry || (drop >= 0 && drop < 0.8);
+    if (carry) L.bundle.position.set(x + 0.45 * Math.sin(ry), sandY(z) + 1.05, z + 0.45 * Math.cos(ry));
+    else if (drop >= 0) { const d = Math.min(1, drop / 0.7), sx = B[0] + 0.45 * Math.sin(ry), sz = B[2] + 0.45 * Math.cos(ry); L.bundle.position.set(lerp(sx, -6.6, d), lerp(sandY(B[2]) + 1.05, topY, d) + 0.5 * Math.sin(d * PI), lerp(sz, 0.6, d)); }
+    L.bundle.rotation.set(0, ry, 0);
+    // pourer: stands at the far side, tilts a bucket, a glossy stream of tar spreads over the leaves
+    const pz = -0.9, pu = E(f, T.fire + 4, T.fire + 14), flow = f >= T.fire + 12;
+    this.person("f0", FOLK[0], [-7.45, sandY(pz), pz], PI / 2, "stand", f * 0.3, { face: "frown", armL: -1.35 - 0.3 * pu, armR: -1.35 - 0.3 * pu });
+    const bx = -6.85, by = sandY(pz) + 1.3; L.bucket.visible = true; L.bucket.position.set(bx, by, pz); L.bucket.rotation.set(0, 0, -0.2 - 1.35 * pu);
+    const lip: V3 = [bx + 0.18 * pu, by + 0.08, pz], tgt: V3 = [-6.45, topY, pz + 0.05]; const sl = Math.hypot(lip[0] - tgt[0], lip[1] - tgt[1]);
+    L.stream.visible = flow; L.stream.position.set(...lip); L.stream.scale.set(1 + 0.15 * Math.sin(f * 0.9), sl, 1); L.stream.rotation.set(0, 0, Math.atan2(tgt[0] - lip[0], lip[1] - tgt[1]));
+    const sp = E(f, T.fire + 12, T.night); L.pool.visible = flow; L.pool.position.set(-6.5, topY - 0.02, pz + 0.3 * sp); L.pool.scale.set(0.15 + 0.5 * sp, 0.07, 0.2 + 1.5 * sp);
+    // the torch bearer waits at the bow
+    this.person("f1", FOLK[1], [-8.4, sandY(-2.0), -2.0], PI / 2, "stand", f * 0.3, { held: "torch", face: "frown" });
   }
 
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;

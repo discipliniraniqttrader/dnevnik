@@ -225,6 +225,7 @@ export const posePerson = (fig: Figure, pose: string, ph: number, o: ActO = {}) 
   const P = fig.userData.parts as Parts; const s = Math.sin(ph), c = Math.cos(ph);
   let lL = 0, lR = 0, kL = 0, kR = 0, aL = 0, aR = 0, aLz = 0, aRz = 0, eL = -0.15, eR = -0.15, hipY = LEG, lean = 0, bob = 0, headX = 0, headY = 0;
   switch (pose) {
+    case "run": lL = 0.95 * s; lR = -0.95 * s; kL = 1.3 * Math.max(0, -c); kR = 1.3 * Math.max(0, c); aL = -0.9 * s; aR = 0.9 * s; eL = eR = -1.2; bob = 0.08 * Math.abs(c); lean = 0.32; break;
     case "walk": lL = 0.5 * s; lR = -0.5 * s; kL = 0.7 * Math.max(0, -c); kR = 0.7 * Math.max(0, c); aL = -0.4 * s; aR = 0.4 * s; eL = eR = -0.35; bob = 0.025 * Math.abs(c); lean = 0.05; break;
     case "carry": lL = 0.4 * s; lR = -0.4 * s; kL = 0.6 * Math.max(0, -c); kR = 0.6 * Math.max(0, c); aL = -0.55; aR = -0.55; eL = eR = -1.05; bob = 0.02 * Math.abs(c); lean = -0.04; break;
     case "stand": aL = 0.05 * Math.sin(ph * 0.3); aR = -0.05 * Math.sin(ph * 0.3); aLz = 0.06; aRz = -0.06; headY = 0.12 * Math.sin(ph * 0.11); break;
