@@ -19,6 +19,7 @@ import { HistoryBisonShort, HR_BISON_TOTAL } from "./videos/history/HistoryBison
 import { HistoryMulberryShort, HR_MULBERRY_TOTAL } from "./videos/history/HistoryMulberryShort";
 import { HistorySubmarineShort, HR_SUBMARINE_TOTAL } from "./videos/history/HistorySubmarineShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
+import { RbxTinyHouse, RbxLavaFloor, RBX_TINY_TOTAL, RBX_LAVA_TOTAL } from "./videos/rbx/RbxShorts";
 
 const V = { width: 1080, height: 1920, fps: 30 } as const;
 export const RemotionRoot: React.FC = () => (
@@ -42,5 +43,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HistorySubmarineShort" component={HistorySubmarineShort} durationInFrames={HR_SUBMARINE_TOTAL} {...V} />
     <Composition id="HRElephantTest" component={HRElephantTest} durationInFrames={10} {...V} />
     <Composition id="HRCharTest" component={HRCharTest} durationInFrames={40} {...V} />
+    <Composition id="RbxTinyHouse" component={RbxTinyHouse} durationInFrames={RBX_TINY_TOTAL} {...V} />
+    <Composition id="RbxLavaFloor" component={RbxLavaFloor} durationInFrames={RBX_LAVA_TOTAL} {...V} />
   </>
 );
