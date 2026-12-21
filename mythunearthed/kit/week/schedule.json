@@ -440,5 +440,23 @@
   "pinned_comment": "Would you have stayed and poured?",
   "ready": true,
   "note": "Public 2026-12-21 21:00 Europe/Sofia. Not made for kids."
+ },
+ {
+  "slot": "2026-12-22 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_pirate_beach.mp4",
+  "parts": [
+   "hr_pirate_beach.mp4.part00",
+   "hr_pirate_beach.mp4.part01",
+   "hr_pirate_beach.mp4.part02"
+  ],
+  "thumbnail": "thumbs/thumb_hr_pirate_beach.jpg",
+  "title": "Pirates Land at Dawn. You Only Have a Beach #shorts",
+  "description": "A pirate ship anchors off your island and at dawn they come ashore. Sand walls, sharp stakes, a hidden net, and a fire ship on the tide. One failure at a time, a beach becomes a fortress.\n#history #pirates #survival #shorts",
+  "pinned_comment": "Would you have held the beach?",
+  "ready": true,
+  "note": "Public 2026-12-22 18:00 Europe/Sofia. Not made for kids. NEW TOON STYLE."
  }
 ]
