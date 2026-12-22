@@ -6,7 +6,7 @@ import * as THREE from "three";
 import words from "../../../data/rbx_ball_pit_words.json";
 import { sents } from "../history/buildkit";
 import { Word } from "../history/hrkit";
-import { avatar2, PLAYER2, SKIN, grassMat, softClouds, RbxStage, pose, setFace, P, GOLD, box, mk, shot, Av, Pose, Expr, E, cl, lerp, hash, mixO, camOf, V3, Cam } from "./rbxkit";
+import { FACE_STYLE, avatar2, PLAYER2, SKIN, grassMat, softClouds, RbxStage, pose, setFace, P, GOLD, box, mk, shot, Av, Pose, Expr, E, cl, lerp, hash, mixO, camOf, V3, Cam } from "./rbxkit";
 
 export const BPW = words.words as Word[];
 export const BP_FRAMES = Math.ceil(words.duration * 30);
@@ -34,7 +34,7 @@ export class BallPitStage extends RbxStage {
   theo: Av; ivy: Av; old: Av; gran: Av; mayor: Av; gary: Av; feeder: Av; crowd: Av[] = []; sheep: THREE.Group; ring: THREE.Mesh; gem!: THREE.Mesh; lolli = new THREE.Group();
   lastBall!: THREE.Mesh; rim: THREE.Object3D[] = []; dozer = new THREE.Group(); strainer = new THREE.Group(); sock!: THREE.Mesh; crown = new THREE.Group(); houses4 = new THREE.Group();
   constructor() {
-    super(); const T = this.T; this.end = BP_FRAMES; const R = this.root;
+    super(); FACE_STYLE.v3 = true; const T = this.T; this.end = BP_FRAMES; const R = this.root;
     this.ground = mk(box(500, 1, 500), grassMat(160), [0, -0.5, 0], R); this.ground.receiveShadow = true;
     this.blockClouds.forEach((c) => (c.visible = false)); softClouds(this.scene);
     this.skyMat.uniforms.top.value.set("#1f6fe0"); this.sky0.top.set("#1f6fe0"); this.sky0.hor.set("#cfe8ff"); this.sun.intensity = this.base.sun = 3.2;
@@ -102,13 +102,13 @@ export class BallPitStage extends RbxStage {
       // opening, rebuilt after the in-this-town skill rules: big readable face at frame 0, then pull back; a cut on every named thing
       sh(0, [HOME[0], 4.5, HOME[2]], 5.5, 8, 90, 45, 2.3, -14),         // Theo's face fills the frame, pulls back to show Ivy + the ocean
       sh(T.ocean, [0, 6, -30], 64, 26, 88, 58, 0.72, 12),               // drone in over the whole ocean of balls
-      sh(T.nine, [0, 10.5, -16.5], 13, 20, 92, 60, 0.8, 12),               // player camera among the diggers ("9,000,000" sticker)
-      sh(T.somewhere, [0, 12, -21], 10, 40, 96, 55, 0.65),             // down at the edge of the ocean: "at the bottom"
-      sh(T.diamond, [0.3, 12.2, -21], 3.8, 22, 84, 40, 0.8),              // insert: a pink glint between the balls
+      sh(T.nine, [0, 10.5, -16.5], 16, 26, 92, 60, 0.8, 12),               // player camera among the diggers ("9,000,000" sticker)
+      sh(T.somewhere, [0, 12.5, -21], 22, 50, 96, 55, 0.65),             // down at the edge of the ocean: "at the bottom"
+      sh(T.diamond, [0.3, 13.2, -21], 7.5, 45, 84, 42, 0.8),              // insert: a pink glint between the balls
       sh(T.fist, [HOME[0], 4.6, HOME[2]], 7, 10, 58, 42, 0.82),          // Theo holds up his fist: "THIS BIG"
       sh(T.worth, [0, 8, -20], 70, 14, 70, 56, 0.92, 30),              // the whole town around the pit (travel)
-      sh(T.bottom, [0, 10.5, -16.5], 11, 14, 102, 58, 0.72, -8),           // the diggers, shocked: nobody touched the bottom ("???")
-      sh(T.bottomW, [0, 10.8, -16.5], 6.5, 10, 96, 45, 0.85),               // punch-in on "bottom"
+      sh(T.bottom, [0, 11, -17], 12, 26, 102, 58, 0.75, -8),           // the diggers, shocked: nobody touched the bottom ("???")
+      sh(T.bottomW, [0, 12.6, -17.5], 9.5, 16, 96, 45, 0.85),               // punch-in on "bottom"
       sh(T.guy, [-9, 3, -8], 22, 14, 110, 56, 0.9, -12),               // see that guy?
       sh(T.hobbs, [OLD[0], 4.4, OLD[2]], 6.5, 8, 70, 40, 0.85),        // Mr. Hobbs, face close-up
       sh(T.dive, [-9, 3, -8], 15, 16, 60, 56, 0.88),                   // diving: balls fly
@@ -153,6 +153,7 @@ export class BallPitStage extends RbxStage {
       sh(T.owns, [1.5, 3, -16], 16, 22, 90, 58, 0.9, 15),              // Ivy owns the town (crown)
       sh(T.see, [2.6, 3, -14.8], 14, 12, 92, 54, 0.86),                // did you see it?
     ];
+    for (const a of [this.theo, this.ivy, this.old, this.gran, this.mayor, this.gary, this.feeder, ...this.crowd]) { (a.u as any).expr = ""; setFace(a, "smile"); }
     // ---- HUSS-style flat matte look: no clearcoat, no gloss, tiled green ground ----
     const seen = new Set<THREE.Material>();
     this.scene.traverse((o) => { const mm = (o as THREE.Mesh).material as any; if (!mm || (o as any).isSprite) return; for (const m of Array.isArray(mm) ? mm : [mm]) { if (seen.has(m)) continue; seen.add(m);
@@ -203,14 +204,14 @@ export class BallPitStage extends RbxStage {
     else this.av(m, THEO_END, f >= T.walk ? -0.4 : Math.atan2(CENTER[0] - THEO_END[0], CENTER[2] - THEO_END[2]), f >= T.see ? "point" : "idle", t, f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile");
     if (f >= T.owns) setFace(m, "grin");
     // talking mouth + a raised fist in the opening
-    if (f < T.ocean + 4 || (f >= T.fist && f < T.worth)) { const sp = this.speaking(f); setFace(m, sp ? (["grin", "laugh", "smile"] as Expr[])[Math.floor(f / 4) % 3] : "smile"); }
+    if (f < T.ocean + 4 || (f >= T.fist && f < T.worth)) { const sp = this.speaking(f); setFace(m, sp ? (["talkA", "talkB", "grin", "talkB"] as Expr[])[Math.floor(f / 4) % 4] : f < T.ocean ? "happy" : "grin"); }
     if (f >= T.fist + 4 && f < T.worth) { const k = E(f, T.fist + 4, T.fist + 10); m.u.rA.rotation.set(-2.2 * k - 0.4 * k * (1 - E(f, T.fist + 10, T.fist + 16)), 0, 0.2); }
     // ---- stickers (pop in with overshoot, one at a time, never over a face) ----
     this.stk("9,000,000", f, T.nine + 3, T.somewhere, [0, 15.5, -24], 2.2, "#ffe01e");
-    this.stk("!", f, T.diamond + 2, T.fist, [1.0, 13.6, -21], 0.6, "#ff5ab0");
+    this.stk("!", f, T.diamond + 2, T.fist, [1.4, 14.6, -21], 0.7, "#ff5ab0");
     this.stk("THIS BIG", f, T.fist + 8, T.worth, [HOME[0] - 2.2, 7.4, HOME[2] + 0.3], 2.6, "#ffffff");
     this.stk("???", f, T.bottomW, T.guy, [0, 14.6, -21], 1.5, "#ffffff");
-    if (f >= T.diamond && f < T.fist) { const k = 0.75 + 0.25 * Math.sin(f * 0.9); this.glowP.put([0.3, 12.4, -21], 1.4 * k, "#ff8ad0", 0.9); this.glowP.put([0.3, 12.4, -21], 0.5 * k, "#ffffff", 1); }
+    if (f >= T.diamond && f < T.fist) { const k = 0.75 + 0.25 * Math.sin(f * 0.9); this.glowP.put([0.3, 13.3, -21], 1.6 * k, "#ff8ad0", 0.9); this.glowP.put([0.3, 13.3, -21], 0.6 * k, "#ffffff", 1); }
     // ---- Ivy: always holding the "lollipop" ----
     const iv = this.ivy; this.crown.visible = f >= T.owns;
     if (f < T.sat) { const wk = 0; this.av(iv, [IVY0[0] - 1 * wk, 0, IVY0[2] - 8 * wk], wk > 0 ? 0.1 : -0.25, wk > 0.02 ? "run" : "drink", t * 1.2, wk > 0 ? "grin" : "smile"); if (wk > 0.02) iv.u.rA.rotation.set(-0.6, 0, 0.3); }
@@ -221,6 +222,7 @@ export class BallPitStage extends RbxStage {
     this.sock.visible = f >= T.sock && f < T.theo;
     this.av(this.old, OLD, 0.25, f >= T.dive && f < T.age ? "build" : f >= T.sock && f < T.theo ? "point" : "idle", t, f >= T.age && f < T.sock ? "sad" : "smile");
     if (f >= T.sock && f < T.theo) this.old.u.rA.rotation.set(0, 0, 2.6);
+    if (f >= T.guy && f < T.dive) setFace(this.old, f < T.hobbs ? "bored" : (["smirk", "bored", "grin"] as Expr[])[Math.floor((f - T.hobbs) / 9) % 3]);
     if (f >= T.people && f < T.one) { const u = E(f, T.people, T.swarm); this.av(this.old, [lerp(OLD[0], -4, u), 0, lerp(OLD[2], -14, u)], Math.PI, u < 1 ? "run" : "build", t, "angry"); }
     if (f >= T.one) this.av(this.old, [-4.5, 0, -15.5], Math.atan2(4.5, -4.5), "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- Doris ----
@@ -247,12 +249,13 @@ export class BallPitStage extends RbxStage {
     this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "drink" : "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- crowd ----
     this.crowd.forEach((a, i) => { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), jit = 2 * hash(i);
-      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, f >= T.bottomW && f < T.guy ? "shock" : (["smile", "grin", "angry", "smirk"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
+      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, f >= T.bottom && f < T.guy ? "shock" : (["smile", "grin", "angry", "smirk"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
       else if (f < T.people) { const p: V3 = [-12 + (i % 9) * 3, 0, 4 + Math.floor(i / 9) * 3.2]; this.av(a, p, 0, i % 2 ? "point" : "idle", t + i, "angry"); }
       else if (f < T.one) { const u = E(f, T.people, T.swarm), r = lerp(27, MR * lv * 0.7 + 3, u); const p: V3 = [M[0] + r * Math.sin(ang * 1.6), 0, M[2] + r * Math.cos(ang * 1.6)];
         this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(4, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
       else { const aa = Math.PI * 0.08 + (Math.PI * 0.84 * i) / 17, r = 7.5 + 1.6 * (i % 2); const p: V3 = [CENTER[0] + r * Math.cos(aa), 0, CENTER[2] - r * Math.sin(aa)];
         this.av(a, p, Math.atan2(CENTER[0] - p[0], CENTER[2] - p[2]), f >= T.owns ? "cheer" : "idle", t + i, f >= T.owns ? "laugh" : f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile"); } });
+    if (f >= T.nine && f < T.guy) this.crowd.forEach((a, i) => { if (i % 3 === 1) a.visible = false; });
     // ---- overlap check: push apart any two grounded avatars closer than 1.7 ----
     { const L = [this.theo, this.ivy, this.old, this.gran, this.mayor, this.feeder, ...this.crowd].filter((x) => x.visible && x.parent === this.root);
       for (let it = 0; it < 4; it++) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a].position, B = L[b].position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
@@ -269,8 +272,8 @@ export class BallPitStage extends RbxStage {
     else cam = this.cam(f0);
     if (!rep) this.ring.visible = false;
     { const cp = new THREE.Vector3(...cam.pos), lk = new THREE.Vector3(...cam.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize();
-      for (const x of [...this.crowd, this.feeder, this.old, this.gran, this.theo, this.mayor]) if (x.visible) { if (x === this.theo && f >= T.gear && f < T.gary) continue; const p = x.position.clone().setY(3); const t0 = p.clone().sub(cp).dot(dir);
-        const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if (t0 > 0 && t0 < dl * 0.9 && off < 3.6) x.visible = false; } }
+      for (const x of [...this.crowd, this.feeder, this.old, this.gran, this.theo, this.mayor]) if (x.visible) { if (x === this.theo && f >= T.gear && f < T.gary) continue; const p = x.position.clone(); p.y += 3; const t0 = p.clone().sub(cp).dot(dir);
+        const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.9 && off < 3.6) || (this.crowd.includes(x) && p.distanceTo(cp) < 6)) x.visible = false; } }
     this.finish();
     return cam;
   }

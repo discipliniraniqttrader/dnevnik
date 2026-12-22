@@ -41,7 +41,7 @@ export const lavaTex = () => canvasTex(256, 256, (g) => {
 }, [10, 10]);
 
 // ---------------- faces ----------------
-export type Expr = "smile" | "grin" | "shock" | "sad" | "smirk" | "laugh" | "angry";
+export type Expr = "smile" | "grin" | "shock" | "sad" | "smirk" | "laugh" | "angry" | "talkA" | "talkB" | "grit" | "happy" | "worried" | "bored";
 const faceCache = new Map<string, THREE.Texture>();
 export const faceTex = (e: Expr) => { let t = faceCache.get(e); if (t) return t;
   const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d")!;
@@ -95,7 +95,7 @@ export const avatar = (o: AvO): Av => {
   root.u = { lA, rA, lL, rL, body, head, face, expr: o.shades ? "smirk" : "smile", hand };
   return root;
 };
-export const setFace = (a: Av, e: Expr) => { if (a.u.expr === e) return; a.u.expr = e; a.u.face.map = (a.u as { v2?: boolean }).v2 ? faceTex2(e) : faceTex(e); a.u.face.needsUpdate = true; };
+export const setFace = (a: Av, e: Expr) => { if (a.u.expr === e) return; a.u.expr = e; a.u.face.map = FACE_STYLE.v3 ? faceTex3(e) : (a.u as { v2?: boolean }).v2 ? faceTex2(e) : faceTex(e); a.u.face.needsUpdate = true; };
 
 /** pose by name; ph = seconds-ish phase. Resets every joint first. */
 export type Pose = "idle" | "walk" | "run" | "point" | "laugh" | "jump" | "flail" | "sit" | "wave" | "cheer" | "build" | "drink" | "fall" | "dance";
@@ -163,6 +163,32 @@ export const shot = (t: number, c: V3, d: number, el: number, az: number, fov = 
 // soft painted clouds, grass ground texture. Still original: no logos, names or official assets.
 export const SKIN = ["#f1c7a0", "#e0ac84", "#c68a5e", "#9a6440", "#6e4429", "#f6d8bc"];
 const face2Cache = new Map<string, THREE.Texture>();
+export const FACE_STYLE = { v3: false };
+// v3 faces (HUSS-style reference): solid dark oval eyes with one highlight, thick filled brows, simple bold mouths; drawn as filled shapes
+const face3Cache = new Map<string, THREE.Texture>();
+export const faceTex3 = (e: Expr) => { let t = face3Cache.get(e); if (t) return t;
+  const c = document.createElement("canvas"); c.width = 512; c.height = 300; const g = c.getContext("2d")!; const cx = 256, ey = 112, K = "#1b1512";
+  const eye = (x: number, rx = 17, ry = 27, dy = 0) => { g.fillStyle = K; g.beginPath(); g.ellipse(x, ey + dy, rx, ry, 0, 0, 7); g.fill(); if (ry > 8) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x - rx * 0.3, ey + dy - ry * 0.4, Math.max(3, rx * 0.32), 0, 7); g.fill(); } };
+  const shut = (x: number, up = 1) => { g.strokeStyle = K; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 22, ey + 6 * up); g.quadraticCurveTo(x, ey - 18 * up, x + 22, ey + 6 * up); g.stroke(); };
+  const brow = (x: number, inner: number, outer: number, y = ey - 52) => { const s = Math.sign(x - cx); g.fillStyle = K; g.beginPath();
+    g.moveTo(x - s * 30, y + inner); g.lineTo(x + s * 30, y + outer); g.lineTo(x + s * 30, y + outer + 12); g.lineTo(x - s * 30, y + inner + 13); g.closePath(); g.fill(); };
+  const mouth = (pts: number[][], fill = false) => { g.strokeStyle = K; g.lineWidth = 11; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i += 2) g.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); if (fill) { g.closePath(); g.fillStyle = "#5a1a18"; g.fill(); } g.stroke(); };
+  const L = cx - 62, R = cx + 62;
+  switch (e) {
+    case "laugh": case "happy": shut(L); shut(R); brow(L, -6, 2); brow(R, -6, 2); mouth([[cx - 50, 176], [cx, 236], [cx + 50, 176], [cx, 182], [cx - 50, 176]], true); break;
+    case "grin": eye(L); eye(R); brow(L, -2, 2); brow(R, -2, 2); mouth([[cx - 54, 172], [cx, 226], [cx + 54, 172], [cx, 178], [cx - 54, 172]], true); break;
+    case "talkA": eye(L); eye(R); brow(L, 0, 0); brow(R, 0, 0); mouth([[cx - 26, 182], [cx, 222], [cx + 26, 182], [cx, 176], [cx - 26, 182]], true); break;
+    case "talkB": eye(L); eye(R); brow(L, -3, 1); brow(R, -3, 1); mouth([[cx - 34, 184], [cx, 204], [cx + 34, 184], [cx, 180], [cx - 34, 184]], true); break;
+    case "shock": eye(L, 12, 15); eye(R, 12, 15); brow(L, -22, -14, ey - 64); brow(R, -22, -14, ey - 64); g.fillStyle = "#5a1a18"; g.strokeStyle = K; g.lineWidth = 10; g.beginPath(); g.ellipse(cx, 200, 22, 30, 0, 0, 7); g.fill(); g.stroke(); break;
+    case "worried": eye(L, 15, 22); eye(R, 15, 22); brow(L, -16, 6); brow(R, -16, 6); mouth([[cx - 36, 196], [cx - 12, 184], [cx, 192], [cx + 12, 200], [cx + 36, 188]]); break;
+    case "sad": eye(L, 16, 22, 4); eye(R, 16, 22, 4); brow(L, -14, 8); brow(R, -14, 8); mouth([[cx - 40, 202], [cx, 178], [cx + 40, 202]]); break;
+    case "angry": eye(L, 17, 20, 4); eye(R, 17, 20, 4); brow(L, 18, -6, ey - 46); brow(R, 18, -6, ey - 46); mouth([[cx - 40, 196], [cx, 186], [cx + 40, 196]]); break;
+    case "grit": shut(L, -0.6); shut(R, -0.6); brow(L, 22, -8, ey - 44); brow(R, 22, -8, ey - 44); g.fillStyle = "#fff"; g.strokeStyle = K; g.lineWidth = 9; g.beginPath(); g.roundRect(cx - 46, 170, 92, 40, 10); g.fill(); g.stroke(); g.beginPath(); g.moveTo(cx - 46, 190); g.lineTo(cx + 46, 190); for (const x of [-23, 0, 23]) { g.moveTo(cx + x, 170); g.lineTo(cx + x, 210); } g.stroke(); break;
+    case "smirk": eye(L, 17, 16, 6); eye(R, 17, 22); brow(L, 4, 4); brow(R, -12, -4, ey - 58); mouth([[cx - 36, 190], [cx + 10, 198], [cx + 46, 172]]); break;
+    case "bored": eye(L, 17, 12, 8); eye(R, 17, 12, 8); g.fillStyle = K; g.fillRect(L - 26, ey - 4, 52, 10); g.fillRect(R - 26, ey - 4, 52, 10); mouth([[cx - 30, 192], [cx, 192], [cx + 30, 192]]); break;
+    default: eye(L); eye(R); brow(L, -2, 2); brow(R, -2, 2); mouth([[cx - 42, 178], [cx, 206], [cx + 42, 178]]);
+  }
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; face3Cache.set(e, t); return t; };
 export const faceTex2 = (e: Expr) => { let t = face2Cache.get(e); if (t) return t;
   const c = document.createElement("canvas"); c.width = 512; c.height = 300; const g = c.getContext("2d")!; const cx = 256, ey = 104;
   g.lineCap = "round"; g.lineJoin = "round";
