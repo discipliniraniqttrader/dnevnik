@@ -19,14 +19,14 @@ export const chunks = (W: Word[]) => {
   return out;
 };
 
-type P = { make: () => RbxStage; words: Word[]; keys: string[]; capTop?: number; children?: React.ReactNode };
-export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, children }) => {
+type P = { make: () => RbxStage; words: Word[]; keys: string[]; capTop?: number; v2?: boolean; children?: React.ReactNode };
+export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, v2 = false, children }) => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("RbxShell init"));
   const st = useRef<{ r: THREE.WebGLRenderer; s: RbxStage; cam: THREE.PerspectiveCamera } | null>(null);
   const [ready, setReady] = useState(false); const done0 = useRef(false);
-  const caps = useMemo(() => chunks(words), [words]);
+  const caps = useMemo(() => (v2 ? words.map((w) => ({ w: [w.w], s: w.s, e: w.e })) : chunks(words)), [words, v2]);
   useEffect(() => {
     let live = true;
     loadFont().then(() => {
@@ -62,12 +62,16 @@ export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, childr
       <canvas ref={ref} width={width} height={height} style={{ width, height, position: "absolute", inset: 0 }} />
       {children}
       {flash > 0 ? <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash }} /> : null}
-      {bannerK > 0.01 ? (
+      {bannerK > 0.01 && !v2 ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: height * 0.1, display: "flex", justifyContent: "center", opacity: bannerK, transform: `scale(${0.85 + 0.15 * bannerK})` }}>
           <div style={{ ...textStyle(92), fontFamily: `${FONT}, Arial Black, sans-serif`, color: "#111", background: "#ffe01e", padding: "10px 34px", borderRadius: 18, border: "6px solid #111", boxShadow: "0 10px 0 #111", textTransform: "uppercase", textShadow: "none", transform: "rotate(-2deg)" }}>In this town...</div>
         </div>
       ) : null}
-      {cap ? (
+      {cap && v2 ? (
+        <div style={{ position: "absolute", left: 40, right: 40, top: height * 0.6, display: "flex", justifyContent: "center" }}>
+          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: 62, color: isKey(cap.w[0]) ? "#ffe01e" : "#ffffff", WebkitTextStroke: "3px #000", paintOrder: "stroke fill", textShadow: "0 3px 6px rgba(0,0,0,0.6)", letterSpacing: 0.5 }}>{cap.w[0].replace(/[.,!?;:]+$/, "")}</div>
+        </div>
+      ) : cap ? (
         <div style={{ position: "absolute", left: 60, right: 60, top: height * capTop, display: "flex", justifyContent: "center" }}>
           <div style={{ ...textStyle(size), fontFamily: `${FONT}, Arial Black, sans-serif`, textShadow: `${outline(size * 0.075)}, 0 ${size * 0.08}px 0 #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.45)`, transform: `scale(${pop}) rotate(${(cap.s * 7) % 2 > 1 ? -2 : 2}deg)`, textTransform: "uppercase", letterSpacing: 2 }}>
             {cap.w.map((w, i) => <span key={i} style={{ color: isKey(w) ? "#ffe01e" : "#ffffff" }}>{(i ? " " : "") + w}</span>)}

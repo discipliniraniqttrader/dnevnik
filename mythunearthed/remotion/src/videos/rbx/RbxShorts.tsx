@@ -12,4 +12,4 @@ export const RbxLavaFloor: React.FC = () => <RbxShell make={mkL} words={LFW} key
 import { BoxMountainStage, BMW, BM_FRAMES, BM_KEYS } from "./boxmountain";
 export const RBX_BOX_TOTAL = BM_FRAMES;
 const mkB = () => new BoxMountainStage();
-export const RbxBoxMountain: React.FC = () => <RbxShell make={mkB} words={BMW} keys={BM_KEYS} />;
+export const RbxBoxMountain: React.FC = () => <RbxShell make={mkB} words={BMW} keys={BM_KEYS} v2 />;

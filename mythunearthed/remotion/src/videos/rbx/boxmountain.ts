@@ -6,6 +6,7 @@ import * as THREE from "three";
 import words from "../../../data/rbx_box_mountain_words.json";
 import { sents } from "../history/buildkit";
 import { Word } from "../history/hrkit";
+import { avatar2, PLAYER2, SKIN, grassMat, softClouds } from "./rbxkit";
 import { RbxStage, avatar, pose, setFace, P, GOLD, box, mk, studMat, shot, PLAYER, Av, AvO, E, cl, lerp, hash, mixO, camOf, V3, Cam, Pose, Expr } from "./rbxkit";
 
 export const BMW = words.words as Word[];
@@ -63,7 +64,9 @@ export class BoxMountainStage extends RbxStage {
   lastBox = new THREE.Group(); lid!: THREE.Group; granBox = new THREE.Group(); granLid!: THREE.Group; dozer = new THREE.Group(); tweez = new THREE.Group(); tape = new THREE.Group();
   constructor() {
     super(); const T = this.T; this.end = BM_FRAMES; const R = this.root;
-    mk(box(500, 1, 500), studMat("#55c04e", [250, 250]), [0, -0.5, 0], R).receiveShadow = true;
+    mk(box(500, 1, 500), grassMat(160), [0, -0.5, 0], R).receiveShadow = true; void studMat;
+    this.blockClouds.forEach((c) => (c.visible = false)); softClouds(this.scene);
+    this.skyMat.uniforms.top.value.set("#1f6fe0"); this.sky0.top.set("#1f6fe0"); this.sky0.hor.set("#cfe8ff"); this.sun.intensity = this.base.sun = 3.2;
     this.cardM = new THREE.MeshStandardMaterial({ map: cardTex(), roughness: 0.75 });
     // ---- the mountain: ~1300 boxes in a cone ----
     this.mtn.position.set(...M); R.add(this.mtn); const N = 1300;
@@ -108,17 +111,15 @@ export class BoxMountainStage extends RbxStage {
     this.tape.position.set(OLD[0] + 2.6, 0, OLD[2] + 0.5); R.add(this.tape);
     for (let i = 0; i < 16; i++) mk(new THREE.TorusGeometry(0.4, 0.16, 8, 16).rotateX(Math.PI / 2), P("#e8d6a8", 0.3), [(hash(i) - 0.5) * 2.2, 0.16 + 0.3 * Math.floor(i / 6), (hash(i + 5) - 0.5) * 2.2], this.tape);
     // ---- cast ----
-    this.milo = avatar({ head: "#f5cd30", torso: "#2a8af0", legs: "#2a2a3a", hair: "#6a3a1a", arms: "#f5cd30" }); R.add(this.milo);
+    this.milo = avatar2({ skin: SKIN[1], shirt: "#2a7ae0", print: "star", printCol: "#1a3a8a", pants: "#26324a", shoes: "#f4f4f4", hair: "spiky", hairCol: "#7a3e16" }); R.add(this.milo);
     this.milo.u.hand.add(this.tweez); for (const x of [-0.07, 0.07]) mk(box(0.06, 0.06, 0.9), P("#c8ced6", 0.15), [x, 0, 0.45], this.tweez).rotation.y = x * 0.6;
-    this.old = avatar({ head: "#f5cd30", torso: "#7a5a3a", legs: "#3a5ad0", hair: "#8a8a8a", arms: "#7a5a3a" }); R.add(this.old);
-    mk(box(1.1, 0.8, 0.3), P("#9a9a9a", 0.8), [0, 0.15, 0.62], this.old.u.head);
-    this.gran = avatar({ head: "#f5cd30", torso: "#5a8a5a", legs: "#6a4a2a", hair: "#e8e8e8", shades: "black", arms: "#f5cd30" }); R.add(this.gran);
-    this.mayor = avatar({ head: "#f5cd30", torso: "#1a1a2a", legs: "#1a1a2a", arms: "#1a1a2a", shirt: "#ffffff", tie: "#d81e2a" }); R.add(this.mayor);
-    mk(new THREE.CylinderGeometry(0.58, 0.58, 1.3, 24), P("#111", 0.3), [0, 1.9, 0], this.mayor.u.head); mk(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 24), P("#111", 0.3), [0, 1.28, 0], this.mayor.u.head);
+    this.old = avatar2({ skin: SKIN[0], shirt: "#c0502a", print: "pocket", printCol: "#7a2a10", pants: "#3a5ad0", shoes: "#4a2a10", hair: "short", hairCol: "#8a8a8a", beard: "#9a9a9a", hat: "cap", hatCol: "#2a6a3a" }); R.add(this.old);
+    this.gran = avatar2({ skin: SKIN[2], shirt: "#8a4ad8", print: "none", pants: "#5a3a22", shoes: "#2a1a10", hair: "short", hairCol: "#e8e8e8", glasses: true, beard: "#e8e8e8" }); R.add(this.gran);
+    this.mayor = avatar2({ skin: SKIN[5], shirt: "#1a1a2a", print: "pocket", printCol: "#f4f4f4", pants: "#1a1a2a", shoes: "#111", hair: "short", hairCol: "#4a2a10", hat: "top" }); R.add(this.mayor);
     mk(box(0.12, 1.4, 1.3), P("#d81e2a"), [0, 3.4, 0.52], this.mayor.u.body).rotation.z = 0.7;
-    this.neigh = avatar(PLAYER(5, { hat: "hard", hatCol: "#ff9a10" })); R.add(this.neigh);
-    this.feeder = avatar(PLAYER(2)); R.add(this.feeder);
-    for (let i = 0; i < 18; i++) { const a = avatar(PLAYER(i + 7)); R.add(a); this.crowd.push(a); }
+    this.neigh = avatar2(PLAYER2(5, { hat: "hard", hatCol: "#ffb21e", hair: "short" })); R.add(this.neigh);
+    this.feeder = avatar2(PLAYER2(2)); R.add(this.feeder);
+    for (let i = 0; i < 18; i++) { const a = avatar2(PLAYER2(i + 7)); R.add(a); this.crowd.push(a); }
     this.biscuit = dog(); R.add(this.biscuit);
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.14, 10, 48), new THREE.MeshBasicMaterial({ color: "#ffe01e", depthTest: false, transparent: true })); this.ring.renderOrder = 20; R.add(this.ring);
     // ---- shots (low, avatar height) ----

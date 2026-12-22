@@ -133,7 +133,7 @@ export const PLAYER = (i: number, o: Partial<AvO> = {}): AvO => ({ head: "#f5cd3
 
 // ---------------- world ----------------
 export class RbxStage extends HRStage {
-  cams: { t: number; a: O; b?: O }[] = []; shakes: [number, number][] = []; end = 1000;
+  cams: { t: number; a: O; b?: O }[] = []; shakes: [number, number][] = []; end = 1000; blockClouds: THREE.Object3D[] = [];
   constructor() {
     super({ skyTop: "#2a8ef0", skyHor: "#bfe8ff", sun: [40, 70, 30], shadow: 140, sunI: 2.6 });
     this.hemi.color.set("#e8f4ff"); this.hemi.groundColor.set("#8aa06a"); this.hemi.intensity = 1.35; this.base.hemi = 1.35;
@@ -142,7 +142,7 @@ export class RbxStage extends HRStage {
     for (let i = 0; i < 16; i++) { const g = new THREE.Group(); const a = (i / 16) * Math.PI * 2 + hash(i), R = 160 + 80 * hash(i + 9);
       g.position.set(R * Math.cos(a), 45 + 30 * hash(i + 3), R * Math.sin(a));
       for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(box(14 + 10 * hash(i * 7 + j), 5 + 3 * hash(j + i), 10 + 6 * hash(i + j * 3)), P("#ffffff", 0.9, 0.35)); m.position.set((j - 1.5) * 8, 2 * hash(i + j), 3 * hash(j * 5 + i)); g.add(m); }
-      g.lookAt(0, g.position.y, 0); this.scene.add(g); }
+      g.lookAt(0, g.position.y, 0); this.scene.add(g); this.blockClouds.push(g); }
   }
   /** camera at frame f: piecewise shots with a slow push, plus decaying shakes */
   cam(f: number): Cam {

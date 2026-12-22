@@ -60,3 +60,34 @@ rea-video decompose (no VLM) + local whisper ASR (rea-video asr backend not inst
 - Draft v2 (original): "In this town, the floor turns to lava every day at noon. My name is Dex, and in our town, everybody owns
   stilts..." / "In this town, there's a mansion so big it has its own weather... and somewhere inside, one golden key." Hidden-object callback
   planted in shot 1 in both.
+
+## Second reference: U62htHO08QI (14:45 creator tutorial, analysed 22.12.2026)
+A creator walks through 7 versions of building "In this town" shorts with Claude in Roblox Studio (everything coded, frame by frame),
+measured against 180+ viral/flop references. Rules it states (paraphrased):
+- **Length/story:** hits tell a WHOLE story in 71-108 s, with names and exact numbers, people actually talking; never silent
+  (v1 had ~25% silence = flop). Story > animation: same channel/look, one story 140k likes vs next 5.5k.
+- **Hook:** a face from the very first frame (flop pattern = aerial shot, hero tiny, first face at 3.6 s). First line: a rule nobody has
+  heard, said as if normal ("In this town, everyone is a burger. Except me.").
+- **Places, not shots:** build one ALIVE place (a cafe or street with background people drinking, talking, turning around when
+  something happens) and let the camera travel through it; one continuous move instead of 5 cuts. Avoid random extras with no context
+  and late reactions ("more is not better").
+- **Camera:** default = "player camera": wide lens, ABOVE head height, the place and its people in frame. Measured fix: frames with 2+
+  people 0% -> 44%, close-ups 70% -> 7%. Full figures. Don't put the camera in tree crowns or nights too dark for faces.
+- **Look:** real Roblox engine look: natural light, real street kits, classic blocky avatars; pros barely animate: they POSE characters
+  and SWAP FACES (meme faces, about 35 expressions, but don't spam the shock face). No half-transparent parts (they flicker).
+- **Cast:** every character has an archetype readable from across the street, with ONE strong colour (nerd, goth, karen mom, ...), plus a recurring
+  sidekick name (Kevin).
+- **Ending:** hide details early that come back at the end; an ending that flips the start; a comment-bait question.
+- **Captions:** single word, white bold with a black outline, lower-middle; a few key words coloured.
+- **Narrator voice (examples at 9:20 and 11:00):** young male, teen/young-adult, neutral American, fast (~3.5-4 words/s), deadpan
+  Gen-Z delivery with slang ("bro", "locked in", "lowkey"), short punchy sentences, catchphrase refrain ("huss, huss, huss").
+
+### Voice spec (for ElevenLabs candidates)
+Male, 15-20 sounding, mid pitch (not deep), neutral General American, fast but clear (~200-230 wpm), flat deadpan with small smirks,
+no announcer energy, dry pauses before punchlines, natural "bro" delivery. Temp: kokoro **am_puck** at speed 1.15 (closest youthful
+male in the local set; am_michael sounds too adult/announcer).
+
+### What changes in our build (v2 look)
+Natural skin tones, rounded clear-coated plastic parts, big-eye meme faces with brows, layered and spiky hair, printed shirts, grass
+ground, soft painted clouds, deeper blue sky, stronger sun; single-word captions. Next, to match more closely: bigger faces, a
+player-camera default (wide, above head, 2+ people), one alive place per act with background extras acting, and fewer cuts with travelling moves.
