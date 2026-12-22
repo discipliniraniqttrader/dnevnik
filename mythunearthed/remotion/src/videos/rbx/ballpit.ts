@@ -26,7 +26,7 @@ const sheep = () => { const g = new THREE.Group(); const w = P("#f6f4ee", 0.9), 
   const ch = mk(new THREE.TorusGeometry(0.72, 0.09, 8, 28), GOLD(), [0, 2.55, 1.45], g); ch.rotation.x = 1.0; return g; };
 
 export class BallPitStage extends RbxStage {
-  T = { s0: 0, fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
+  T = { s0: 0, ocean: sw(0, "ocean"), nine: sw(0, "nine"), somewhere: sw(0, "somewhere"), diamond: sw(0, "diamond"), bottomW: sw(3, "bottom"), fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
     how: s(12), grab: s(13), throw: sw(13, "throw"), doris: s(14), coins: s(15), houses: s(16), gear: s(17), list: s(18), gary: s(19), monday: s(20), thurs: s(21), never: s(22),
     gran: s(23), clap: s(24), me: s(25), strain: s(26), ivy: s(27), lolli: s(28), sat: s(29), people: s(30), swarm: s(31), garyback: s(32), living: s(33), pool: s(34), puddle: s(35),
     one: s(36), held: sw(41, "held"), mayor: s(37), nothing: s(38), notone: s(39), faint: s(40), walk: s(41), wasnt: s(42), pink: s(43), found: s(44), replay: s(45), owns: s(46), see: s(47), end: BP_FRAMES };
@@ -35,7 +35,7 @@ export class BallPitStage extends RbxStage {
   lastBall!: THREE.Mesh; rim: THREE.Object3D[] = []; dozer = new THREE.Group(); strainer = new THREE.Group(); sock!: THREE.Mesh; crown = new THREE.Group(); houses4 = new THREE.Group();
   constructor() {
     super(); const T = this.T; this.end = BP_FRAMES; const R = this.root;
-    mk(box(500, 1, 500), grassMat(160), [0, -0.5, 0], R).receiveShadow = true;
+    this.ground = mk(box(500, 1, 500), grassMat(160), [0, -0.5, 0], R); this.ground.receiveShadow = true;
     this.blockClouds.forEach((c) => (c.visible = false)); softClouds(this.scene);
     this.skyMat.uniforms.top.value.set("#1f6fe0"); this.sky0.top.set("#1f6fe0"); this.sky0.hor.set("#cfe8ff"); this.sun.intensity = this.base.sun = 3.2;
     this.ballM = new THREE.MeshPhysicalMaterial({ roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 });
@@ -55,7 +55,7 @@ export class BallPitStage extends RbxStage {
     { const sc = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 220); const tu = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.7, 4), P("#4aa83a", 0.8), 900);
       for (let i = 0; i < 220; i++) { const a = hash(i * 1.3) * 6.283, r = 6 + 36 * Math.sqrt(hash(i * 2.9)); this.tmp.position.set(Math.cos(a) * r, 0.6, -10 + Math.sin(a) * r * 0.7); this.tmp.updateMatrix(); sc.setMatrixAt(i, this.tmp.matrix); sc.setColorAt(i, c.set(COLS[i % COLS.length])); }
       for (let i = 0; i < 900; i++) { this.tmp.position.set((hash(i * 3.7) - 0.5) * 90, 0.3, (hash(i * 5.1) - 0.5) * 70 - 5); this.tmp.rotation.set((hash(i) - 0.5) * 0.4, hash(i + 1) * 3, (hash(i + 2) - 0.5) * 0.4); this.tmp.scale.setScalar(0.6 + 0.8 * hash(i + 3)); this.tmp.updateMatrix(); tu.setMatrixAt(i, this.tmp.matrix); }
-      this.tmp.rotation.set(0, 0, 0); this.tmp.scale.setScalar(1); sc.castShadow = true; R.add(sc, tu); }
+      this.tmp.rotation.set(0, 0, 0); this.tmp.scale.setScalar(1); sc.castShadow = true; R.add(sc, tu); this.tufts = tu; }
     // ---- town around the pit ----
     for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1, x = side * (38 + 6 * (i >> 1) + 6 * hash(i)), z = -6 - 46 * hash(i + 4);
       mk(box(9, 7, 9), P(["#f4e0b0", "#b0d8ff", "#ffc8a8", "#d8f0c0"][i % 4], 0.6), [x, 3.5, z], R); mk(box(10, 1.2, 10), P(["#d8342a", "#3a6ad8", "#5a3a2a"][i % 3], 0.5), [x, 7.6, z], R);
@@ -99,11 +99,18 @@ export class BallPitStage extends RbxStage {
     // ---- shots: player camera (wide, above head height, 2+ people), slow travelling moves (daz) ----
     const sh = (t: number, c: V3, d: number, el: number, az: number, fov = 56, push = 0.9, daz = 0) => shot(t, c, d, el, az, fov, Math.min(push, 0.8), daz || (hash(t) > 0.5 ? 7 : -7));
     this.cams = [
-      sh(0, [5.2, 4, 4], 14, 16, 84, 56, 0.9, 8),                      // Theo + Ivy (lollipop) in frame 1, the ball ocean behind
-      sh(T.fist, [0, 14, -30], 24, 10, 95, 50, 0.85),                  // a glint near the top
+      // opening, rebuilt after the in-this-town skill rules: big readable face at frame 0, then pull back; a cut on every named thing
+      sh(0, [HOME[0], 4.5, HOME[2]], 5.5, 8, 90, 45, 2.3, -14),         // Theo's face fills the frame, pulls back to show Ivy + the ocean
+      sh(T.ocean, [0, 6, -30], 64, 26, 88, 58, 0.72, 12),               // drone in over the whole ocean of balls
+      sh(T.nine, [0, 10.5, -16.5], 13, 20, 92, 60, 0.8, 12),               // player camera among the diggers ("9,000,000" sticker)
+      sh(T.somewhere, [0, 12, -21], 10, 40, 96, 55, 0.65),             // down at the edge of the ocean: "at the bottom"
+      sh(T.diamond, [0.3, 12.2, -21], 3.8, 22, 84, 40, 0.8),              // insert: a pink glint between the balls
+      sh(T.fist, [HOME[0], 4.6, HOME[2]], 7, 10, 58, 42, 0.82),          // Theo holds up his fist: "THIS BIG"
       sh(T.worth, [0, 8, -20], 70, 14, 70, 56, 0.92, 30),              // the whole town around the pit (travel)
-      sh(T.bottom, [0, 2.5, -10], 12, 8, 100, 58, 0.85),               // balls at eye level: nobody touched the bottom
+      sh(T.bottom, [0, 10.5, -16.5], 11, 14, 102, 58, 0.72, -8),           // the diggers, shocked: nobody touched the bottom ("???")
+      sh(T.bottomW, [0, 10.8, -16.5], 6.5, 10, 96, 45, 0.85),               // punch-in on "bottom"
       sh(T.guy, [-9, 3, -8], 22, 14, 110, 56, 0.9, -12),               // see that guy?
+      sh(T.hobbs, [OLD[0], 4.4, OLD[2]], 6.5, 8, 70, 40, 0.85),        // Mr. Hobbs, face close-up
       sh(T.dive, [-9, 3, -8], 15, 16, 60, 56, 0.88),                   // diving: balls fly
       sh(T.age, [-8, 3.8, -8], 13, 14, 100, 52, 0.88),                 // fifty-three
       sh(T.sock, [-8.6, 3.6, -7.6], 10, 14, 80, 50, 0.86),             // one sock
@@ -146,11 +153,25 @@ export class BallPitStage extends RbxStage {
       sh(T.owns, [1.5, 3, -16], 16, 22, 90, 58, 0.9, 15),              // Ivy owns the town (crown)
       sh(T.see, [2.6, 3, -14.8], 14, 12, 92, 54, 0.86),                // did you see it?
     ];
+    // ---- HUSS-style flat matte look: no clearcoat, no gloss, tiled green ground ----
+    const seen = new Set<THREE.Material>();
+    this.scene.traverse((o) => { const mm = (o as THREE.Mesh).material as any; if (!mm || (o as any).isSprite) return; for (const m of Array.isArray(mm) ? mm : [mm]) { if (seen.has(m)) continue; seen.add(m);
+      if ("roughness" in m && !m.emissiveMap && m !== this.gem.material) { m.roughness = 0.95; m.metalness = 0; if ("clearcoat" in m) m.clearcoat = 0; if ("sheen" in m) m.sheen = 0; m.envMapIntensity = 0.3; m.needsUpdate = true; } } });
+    { const c2 = document.createElement("canvas"); c2.width = c2.height = 256; const g = c2.getContext("2d")!; g.fillStyle = "#4fbf4a"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#62cf58"; g.fillRect(6, 6, 116, 116); g.fillRect(134, 134, 116, 116); g.fillStyle = "#58c850"; g.fillRect(134, 6, 116, 116); g.fillRect(6, 134, 116, 116);
+      const tx = new THREE.CanvasTexture(c2); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(120, 120); tx.anisotropy = 16; this.ground.material = new THREE.MeshLambertMaterial({ map: tx }); this.tufts.visible = false; }
     this.shakes = [[T.monday + 8, 0.5], [T.swarm, 0.6], [T.clap + 4, 0.4], [T.faint + 4, 0.5], [T.nothing, 0.3]];
   }
   level(f: number) { const T = this.T; return f < T.pool ? 1 : f < T.puddle ? lerp(1, 0.4, E(f, T.pool, T.puddle)) : f < T.one ? lerp(0.4, 0.1, E(f, T.puddle, T.one)) : lerp(0.1, 0, E(f, T.one, T.one + 8)); }
   av(a: Av, p: V3, ry: number, ps: Pose, t: number, e: Expr) { a.visible = true; a.position.set(...p); a.rotation.set(0, ry, 0); pose(a, ps, t); setFace(a, e); }
-  overlaps = 0;
+  ground!: THREE.Mesh; tufts!: THREE.Object3D; overlaps = 0; stks = new Map<string, THREE.Sprite>();
+  speaking(f: number) { const t = f / 30; return BPW.some((w) => t >= w.s && t < (w as any).e); }
+  stk(txt: string, f: number, f0: number, f1: number, p: V3, h: number, col: string) {
+    let sp = this.stks.get(txt);
+    if (!sp) { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const g = c.getContext("2d")!; g.font = "900 170px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.lineJoin = "round"; g.lineWidth = 34; g.strokeStyle = "#111"; g.strokeText(txt, 512, 132); g.fillStyle = col; g.fillText(txt, 512, 128);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.renderOrder = 30; this.root.add(sp); this.stks.set(txt, sp); }
+    sp.visible = f >= f0 && f < f1; if (!sp.visible) return; const u = cl((f - f0) / 6), k = u < 1 ? 1.25 * Math.sin(u * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) : 1 + 0.03 * Math.sin(f * 0.6);
+    sp.position.set(...p); sp.scale.set(h * 4 * k, h * k, 1); }
   topAt(r: number) { const lv = this.level(this.fNow); return MH * lv * Math.sqrt(Math.max(0, 1 - (r / (MR * (0.3 + 0.7 * lv))) ** 2)); }
   fNow = 0;
   gemPos() { this.root.updateMatrixWorld(true); const v = new THREE.Vector3(); this.gem.getWorldPosition(v); return [v.x, v.y, v.z] as V3; }
@@ -176,14 +197,23 @@ export class BallPitStage extends RbxStage {
     // ---- Theo ----
     const m = this.theo; this.strainer.visible = f >= T.me && f < T.sat;
     if (f < T.sat) { const ps: Pose = f >= T.theo && f < T.how ? "wave" : f >= T.how && f < T.gear ? "point" : f >= T.strain && f < T.ivy ? "build" : "idle";
-      const pos: V3 = f >= T.gear && f < T.gary ? [STAND[0] - 2.2, 0, STAND[2] + 2.6] : HOME; const wk = f < T.fist ? 1 - E(f, 0, T.fist - 4) : 0;
+      const pos: V3 = f >= T.gear && f < T.gary ? [STAND[0] - 2.2, 0, STAND[2] + 2.6] : HOME; const wk = 0;
       this.av(m, [pos[0] - 1.5 * wk, 0, pos[2] - 8 * wk], f >= T.gear && f < T.gary ? 0.9 : 0.15, wk > 0.02 ? "run" : ps, t, f >= T.how ? "grin" : f < T.fist ? "grin" : (["smile", "smirk"] as Expr[])[Math.floor(t / 1.4) % 2]); }
     else if (f < T.one) { const u = E(f, T.sat + 20, T.swarm + 20); this.av(m, [lerp(HOME[0], 6, u), 0, lerp(HOME[2], -8, u)], Math.PI, u > 0 && u < 1 ? "run" : f < T.people ? "point" : "build", t, "angry"); if (f < T.people) m.rotation.y = 0; }
     else this.av(m, THEO_END, f >= T.walk ? -0.4 : Math.atan2(CENTER[0] - THEO_END[0], CENTER[2] - THEO_END[2]), f >= T.see ? "point" : "idle", t, f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile");
     if (f >= T.owns) setFace(m, "grin");
+    // talking mouth + a raised fist in the opening
+    if (f < T.ocean + 4 || (f >= T.fist && f < T.worth)) { const sp = this.speaking(f); setFace(m, sp ? (["grin", "laugh", "smile"] as Expr[])[Math.floor(f / 4) % 3] : "smile"); }
+    if (f >= T.fist + 4 && f < T.worth) { const k = E(f, T.fist + 4, T.fist + 10); m.u.rA.rotation.set(-2.2 * k - 0.4 * k * (1 - E(f, T.fist + 10, T.fist + 16)), 0, 0.2); }
+    // ---- stickers (pop in with overshoot, one at a time, never over a face) ----
+    this.stk("9,000,000", f, T.nine + 3, T.somewhere, [0, 15.5, -24], 2.2, "#ffe01e");
+    this.stk("!", f, T.diamond + 2, T.fist, [1.0, 13.6, -21], 0.6, "#ff5ab0");
+    this.stk("THIS BIG", f, T.fist + 8, T.worth, [HOME[0] - 2.2, 7.4, HOME[2] + 0.3], 2.6, "#ffffff");
+    this.stk("???", f, T.bottomW, T.guy, [0, 14.6, -21], 1.5, "#ffffff");
+    if (f >= T.diamond && f < T.fist) { const k = 0.75 + 0.25 * Math.sin(f * 0.9); this.glowP.put([0.3, 12.4, -21], 1.4 * k, "#ff8ad0", 0.9); this.glowP.put([0.3, 12.4, -21], 0.5 * k, "#ffffff", 1); }
     // ---- Ivy: always holding the "lollipop" ----
     const iv = this.ivy; this.crown.visible = f >= T.owns;
-    if (f < T.sat) { const wk = f < T.fist ? 1 - E(f, 0, T.fist + 6) : 0; this.av(iv, [IVY0[0] - 1 * wk, 0, IVY0[2] - 8 * wk], wk > 0 ? 0.1 : -0.25, wk > 0.02 ? "run" : "drink", t * 1.2, wk > 0 ? "grin" : "smile"); if (wk > 0.02) iv.u.rA.rotation.set(-0.6, 0, 0.3); }
+    if (f < T.sat) { const wk = 0; this.av(iv, [IVY0[0] - 1 * wk, 0, IVY0[2] - 8 * wk], wk > 0 ? 0.1 : -0.25, wk > 0.02 ? "run" : "drink", t * 1.2, wk > 0 ? "grin" : "smile"); if (wk > 0.02) iv.u.rA.rotation.set(-0.6, 0, 0.3); }
     else if (f < T.walk) { const u = E(f, T.people, T.one); this.av(iv, [lerp(IVY0[0], 9, u), 0, lerp(IVY0[2], -10, u)], f < T.people ? -0.25 : Math.PI, u > 0 && u < 1 ? "walk" : "drink", t, "smile"); }
     else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
       if (u >= 1) { iv.u.rA.rotation.set(0, 0, 2.7); } }
@@ -217,7 +247,7 @@ export class BallPitStage extends RbxStage {
     this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "drink" : "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- crowd ----
     this.crowd.forEach((a, i) => { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), jit = 2 * hash(i);
-      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, (["smile", "grin", "shock", "angry"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
+      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, f >= T.bottomW && f < T.guy ? "shock" : (["smile", "grin", "angry", "smirk"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
       else if (f < T.people) { const p: V3 = [-12 + (i % 9) * 3, 0, 4 + Math.floor(i / 9) * 3.2]; this.av(a, p, 0, i % 2 ? "point" : "idle", t + i, "angry"); }
       else if (f < T.one) { const u = E(f, T.people, T.swarm), r = lerp(27, MR * lv * 0.7 + 3, u); const p: V3 = [M[0] + r * Math.sin(ang * 1.6), 0, M[2] + r * Math.cos(ang * 1.6)];
         this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(4, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
