@@ -40,14 +40,17 @@ export class BallPitStage extends RbxStage {
     this.skyMat.uniforms.top.value.set("#1f6fe0"); this.sky0.top.set("#1f6fe0"); this.sky0.hor.set("#cfe8ff"); this.sun.intensity = this.base.sun = 3.2;
     this.ballM = new THREE.MeshPhysicalMaterial({ roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 });
     // ---- the ocean of balls (a wide dome) inside a low padded rim ----
-    this.mtn.position.set(...M); R.add(this.mtn); const N = 4200; const c = new THREE.Color();
+    this.mtn.position.set(...M); R.add(this.mtn); const c = new THREE.Color(); const PTS: V3[] = [];
+    for (let gx = -MR; gx <= MR; gx += 1.12) for (let gz = -MR; gz <= MR; gz += 1.12) { const jx = gx + 0.3 * (hash(gx * 3 + gz) - 0.5), jz = gz + 0.3 * (hash(gz * 5 - gx) - 0.5), r = Math.hypot(jx, jz); if (r > MR + 0.3) continue;
+      const top = MH * Math.sqrt(Math.max(0, 1 - (Math.min(r, MR) / MR) ** 2)); for (let y = Math.max(0.6, top); y >= Math.max(0.6, top - 3.2) - 0.01; y -= 1.05) PTS.push([jx, y + 0.25 * hash(jx + jz * 7 + y), jz]); }
+    const N = PTS.length;
     this.balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 14, 10), this.ballM, N); this.balls.castShadow = true; this.balls.receiveShadow = true; this.mtn.add(this.balls);
-    for (let i = 0; i < N; i++) { const r = MR * Math.sqrt(hash(i * 3.3)), a = hash(i * 7.1) * Math.PI * 2, top = MH * Math.sqrt(Math.max(0, 1 - (r / MR) ** 2));
-      this.tmp.position.set(r * Math.cos(a), Math.max(0.6, top - 1.6 * hash(i * 1.7)), r * Math.sin(a)); this.tmp.rotation.set(0, 0, 0); this.tmp.scale.setScalar(1); this.tmp.updateMatrix();
+    for (let i = 0; i < N; i++) {
+      this.tmp.position.set(...PTS[i]); this.tmp.rotation.set(0, 0, 0); this.tmp.scale.setScalar(1); this.tmp.updateMatrix();
       this.balls.setMatrixAt(i, this.tmp.matrix); this.balls.setColorAt(i, c.set(COLS[Math.floor(hash(i * 9.9) * COLS.length)])); }
     for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; const p = mk(box(3.6, 1.4, 1.2), P(i % 2 ? "#2a8af0" : "#ff3b3b", 0.5), [M[0] + (MR + 0.6) * Math.cos(a), 0.7, M[2] + (MR + 0.6) * Math.sin(a)], R); p.rotation.y = -a + Math.PI / 2; this.rim.push(p); }
-    this.fly = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 90); this.fly.castShadow = true; R.add(this.fly);
-    for (let i = 0; i < 90; i++) this.fly.setColorAt(i, c.set(COLS[i % COLS.length]));
+    this.fly = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 160); this.fly.castShadow = true; R.add(this.fly);
+    for (let i = 0; i < 160; i++) this.fly.setColorAt(i, c.set(COLS[i % COLS.length]));
     // scattered balls + grass tufts on the lawn
     { const sc = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 220); const tu = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.7, 4), P("#4aa83a", 0.8), 900);
       for (let i = 0; i < 220; i++) { const a = hash(i * 1.3) * 6.283, r = 6 + 36 * Math.sqrt(hash(i * 2.9)); this.tmp.position.set(Math.cos(a) * r, 0.6, -10 + Math.sin(a) * r * 0.7); this.tmp.updateMatrix(); sc.setMatrixAt(i, this.tmp.matrix); sc.setColorAt(i, c.set(COLS[i % COLS.length])); }
@@ -94,7 +97,7 @@ export class BallPitStage extends RbxStage {
     for (let i = 0; i < 18; i++) { const a = avatar2(PLAYER2(i + 7)); R.add(a); this.crowd.push(a); }
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 10, 48), new THREE.MeshBasicMaterial({ color: "#ffe01e", depthTest: false, transparent: true })); this.ring.renderOrder = 20; R.add(this.ring);
     // ---- shots: player camera (wide, above head height, 2+ people), slow travelling moves (daz) ----
-    const sh = (t: number, c: V3, d: number, el: number, az: number, fov = 56, push = 0.9, daz = 0) => shot(t, c, d, el, az, fov, push, daz);
+    const sh = (t: number, c: V3, d: number, el: number, az: number, fov = 56, push = 0.9, daz = 0) => shot(t, c, d, el, az, fov, Math.min(push, 0.8), daz || (hash(t) > 0.5 ? 7 : -7));
     this.cams = [
       sh(0, [5.2, 4, 4], 14, 16, 84, 56, 0.9, 8),                      // Theo + Ivy (lollipop) in frame 1, the ball ocean behind
       sh(T.fist, [0, 14, -30], 24, 10, 95, 50, 0.85),                  // a glint near the top
@@ -147,15 +150,21 @@ export class BallPitStage extends RbxStage {
   }
   level(f: number) { const T = this.T; return f < T.pool ? 1 : f < T.puddle ? lerp(1, 0.4, E(f, T.pool, T.puddle)) : f < T.one ? lerp(0.4, 0.1, E(f, T.puddle, T.one)) : lerp(0.1, 0, E(f, T.one, T.one + 8)); }
   av(a: Av, p: V3, ry: number, ps: Pose, t: number, e: Expr) { a.visible = true; a.position.set(...p); a.rotation.set(0, ry, 0); pose(a, ps, t); setFace(a, e); }
+  overlaps = 0;
+  topAt(r: number) { const lv = this.level(this.fNow); return MH * lv * Math.sqrt(Math.max(0, 1 - (r / (MR * (0.3 + 0.7 * lv))) ** 2)); }
+  fNow = 0;
   gemPos() { this.root.updateMatrixWorld(true); const v = new THREE.Vector3(); this.gem.getWorldPosition(v); return [v.x, v.y, v.z] as V3; }
 
   pose(f0: number): Cam {
-    this.reset(); const T = this.T; const rep = f0 >= T.replay && f0 < T.owns; const f = rep ? 14 + (f0 - T.replay) * 0.4 : f0, t = f / 30;
+    this.reset(); const T = this.T; this.fNow = f0; const rep = f0 >= T.replay && f0 < T.owns; const f = rep ? 14 + (f0 - T.replay) * 0.4 : f0, t = f / 30;
     this.rim.forEach((r) => (r.visible = f < this.T.puddle));
     const lv = this.level(f); this.mtn.visible = lv > 0.001; this.mtn.scale.set(0.3 + 0.7 * lv, Math.max(0.001, lv), 0.3 + 0.7 * lv);
     if (f >= T.fist && f < T.fist + 30) { const k = Math.sin(Math.PI * cl((f - T.fist) / 30)); this.glowP.put([0, 13.6, -27], 3 * k, "#ffc0e8", 0.9 * k); this.glowP.put([0, 13.6, -27], 1.2 * k, "#ffffff", k); }
     // ---- flying balls ----
-    let n = 0; const fl = (p: V3) => { if (n >= 90) return; this.tmp.position.set(...p); this.tmp.updateMatrix(); this.fly.setMatrixAt(n++, this.tmp.matrix); };
+    let n = 0; const fl = (p: V3) => { if (n >= 160) return; this.tmp.position.set(...p); this.tmp.updateMatrix(); this.fly.setMatrixAt(n++, this.tmp.matrix); };
+    if (f < T.sat) for (let i = 0; i < 18; i++) { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), r0 = MR - 5 - 2 * hash(i), y0 = this.topAt(r0) + 0.6;
+      for (let j = 0; j < 2; j++) { const u = ((t * (0.9 + 0.3 * hash(i))) + hash(i * 3 + j * 0.5) + j * 0.5) % 1, d = 5 + 3 * hash(i + j);
+        fl([M[0] + (r0 + d * u) * Math.sin(ang + 0.2 * (j - 0.5)), y0 + 7 * u - (7 + y0 * 0.6) * u * u, M[2] + (r0 + d * u) * Math.cos(ang + 0.2 * (j - 0.5))]); } }
     if (f >= T.guy && f < T.theo) for (let i = 0; i < 5; i++) { const u = ((f / 30 + i * 0.3) % 1.5) / 1.5; fl([OLD[0] - 1 - 5 * u, 1.5 + 6 * u - 7 * u * u, OLD[2] - 1.5 - 3 * u + i * 0.7]); }
     if (f >= T.grab && f < T.coins) { const u = ((f - T.grab) / 30) % 1; fl([lerp(SHEEP[0] - 6, SHEEP[0] - 0.5, u), 4 + 3 * u - 4 * u * u, lerp(SHEEP[2] + 0.5, SHEEP[2] + 1.6, u)]); }
     if (f >= T.clap + 6 && f < T.me) for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, u = cl((f - T.clap - 6) / 40 + 0.1 * hash(i)); fl([GRAN[0] + Math.cos(a) * (1.5 + 10 * u), 0.62, GRAN[2] + Math.sin(a) * (1.5 + 10 * u)]); }
@@ -167,14 +176,14 @@ export class BallPitStage extends RbxStage {
     // ---- Theo ----
     const m = this.theo; this.strainer.visible = f >= T.me && f < T.sat;
     if (f < T.sat) { const ps: Pose = f >= T.theo && f < T.how ? "wave" : f >= T.how && f < T.gear ? "point" : f >= T.strain && f < T.ivy ? "build" : "idle";
-      const pos: V3 = f >= T.gear && f < T.gary ? [STAND[0] - 2.2, 0, STAND[2] + 2.6] : HOME;
-      this.av(m, pos, f >= T.gear && f < T.gary ? 0.9 : 0, ps, t, f >= T.how ? "grin" : "smile"); }
+      const pos: V3 = f >= T.gear && f < T.gary ? [STAND[0] - 2.2, 0, STAND[2] + 2.6] : HOME; const wk = f < T.fist ? 1 - E(f, 0, T.fist - 4) : 0;
+      this.av(m, [pos[0] - 1.5 * wk, 0, pos[2] - 8 * wk], f >= T.gear && f < T.gary ? 0.9 : 0.15, wk > 0.02 ? "run" : ps, t, f >= T.how ? "grin" : f < T.fist ? "grin" : (["smile", "smirk"] as Expr[])[Math.floor(t / 1.4) % 2]); }
     else if (f < T.one) { const u = E(f, T.sat + 20, T.swarm + 20); this.av(m, [lerp(HOME[0], 6, u), 0, lerp(HOME[2], -8, u)], Math.PI, u > 0 && u < 1 ? "run" : f < T.people ? "point" : "build", t, "angry"); if (f < T.people) m.rotation.y = 0; }
     else this.av(m, THEO_END, f >= T.walk ? -0.4 : Math.atan2(CENTER[0] - THEO_END[0], CENTER[2] - THEO_END[2]), f >= T.see ? "point" : "idle", t, f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile");
     if (f >= T.owns) setFace(m, "grin");
     // ---- Ivy: always holding the "lollipop" ----
     const iv = this.ivy; this.crown.visible = f >= T.owns;
-    if (f < T.sat) this.av(iv, IVY0, -0.25, "drink", t, "smile");
+    if (f < T.sat) { const wk = f < T.fist ? 1 - E(f, 0, T.fist + 6) : 0; this.av(iv, [IVY0[0] - 1 * wk, 0, IVY0[2] - 8 * wk], wk > 0 ? 0.1 : -0.25, wk > 0.02 ? "run" : "drink", t * 1.2, wk > 0 ? "grin" : "smile"); if (wk > 0.02) iv.u.rA.rotation.set(-0.6, 0, 0.3); }
     else if (f < T.walk) { const u = E(f, T.people, T.one); this.av(iv, [lerp(IVY0[0], 9, u), 0, lerp(IVY0[2], -10, u)], f < T.people ? -0.25 : Math.PI, u > 0 && u < 1 ? "walk" : "drink", t, "smile"); }
     else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
       if (u >= 1) { iv.u.rA.rotation.set(0, 0, 2.7); } }
@@ -208,12 +217,16 @@ export class BallPitStage extends RbxStage {
     this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "drink" : "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- crowd ----
     this.crowd.forEach((a, i) => { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), jit = 2 * hash(i);
-      if (f < T.sat) { const r = MR + 2.5 + jit; const p: V3 = [M[0] + r * Math.sin(ang), 0, M[2] + r * Math.cos(ang)]; if (Math.hypot(p[0] - OLD[0], p[2] - OLD[2]) < 4.5) p[0] -= 6; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]), "build", t + i, i % 3 ? "smile" : "grin"); }
+      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, (["smile", "grin", "shock", "angry"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
       else if (f < T.people) { const p: V3 = [-12 + (i % 9) * 3, 0, 4 + Math.floor(i / 9) * 3.2]; this.av(a, p, 0, i % 2 ? "point" : "idle", t + i, "angry"); }
       else if (f < T.one) { const u = E(f, T.people, T.swarm), r = lerp(27, MR * lv * 0.7 + 3, u); const p: V3 = [M[0] + r * Math.sin(ang * 1.6), 0, M[2] + r * Math.cos(ang * 1.6)];
         this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(4, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
       else { const aa = Math.PI * 0.08 + (Math.PI * 0.84 * i) / 17, r = 7.5 + 1.6 * (i % 2); const p: V3 = [CENTER[0] + r * Math.cos(aa), 0, CENTER[2] - r * Math.sin(aa)];
         this.av(a, p, Math.atan2(CENTER[0] - p[0], CENTER[2] - p[2]), f >= T.owns ? "cheer" : "idle", t + i, f >= T.owns ? "laugh" : f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile"); } });
+    // ---- overlap check: push apart any two grounded avatars closer than 1.7 ----
+    { const L = [this.theo, this.ivy, this.old, this.gran, this.mayor, this.feeder, ...this.crowd].filter((x) => x.visible && x.parent === this.root);
+      for (let it = 0; it < 4; it++) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a].position, B = L[b].position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+        if (d < 1.7 && Math.abs(A.y - B.y) < 3) { const k = (1.7 - d) / 2 / Math.max(d, 1e-3); A.x -= dx * k; A.z -= dz * k; B.x += dx * k; B.z += dz * k; if (it === 3 && d < 1.2) this.overlaps++; } } }
     // ---- camera ----
     const gp = this.gemPos(); let cam: Cam;
     if (f >= T.held && f < T.replay) { const k = f < T.wasnt ? 3 : f < T.pink ? 0 : f < T.found ? 1 : 2, a = [{ d: 4, el: 6, az: 92, fov: 40 }, { d: 3, el: 10, az: 70, fov: 38 }, { d: 7, el: 14, az: 80, fov: 46 }, { d: 12, el: 4, az: 100, fov: 52 }][k];

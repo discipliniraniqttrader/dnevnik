@@ -110,3 +110,38 @@ Takeaways: cut rate and SFX density were not the problem. The gaps are what move
 4. Camera: slow push and drift inside a shot, low to the ground, with characters entering the frame.
 5. Voice: higher and younger than am_puck. ElevenLabs is pending.
 6. No clipping: bodies sink into the material instead of intersecting each other.
+
+## Reference 3: DgS3ZOtJrJS "HUSS HERO" (66.4 s); the owner flags it for script and style
+Measured with the same tools:
+
+| metric | value |
+|---|---|
+| shots | 44 |
+| cuts per second | 0.66 |
+| mean shot length | 1.51 s |
+| median camera motion | 4.3 px/s |
+| share of static frames | 0.36 |
+| median activity | 8.2 |
+| SFX transients per second | 1.13 |
+
+**Script formula**
+- Line 1 is the rule of the town, said in under 2.5 s: "In this town, every time you huss, you get one dollar." The catchphrase sound effect follows straight away.
+- Next come escalating examples, one person per line, each a two-beat joke: grandma husses in her sleep, then woke up a millionaire. Each beat gets one shot.
+- "And me?" brings in the narrator, the biggest case, with a run of fast gags at about 1 per 1.6 s.
+- The turn: "Then it got out of hand." The material piles up from the streets to the roofs to a wave.
+- The climax is a threat to grandma, and the narrator saves her with a reversal of the rule (the backwards huss).
+- Last comes a reset loop ("my piggy bank, empty, so I started over") plus the catchphrase.
+- A repeated catchphrase SFX ("HUSS!") with a matching visual payoff, such as $1 bills popping out, appears about every 10 s.
+
+**Style**
+- Flatter toon shading than DgLb6: matte, low-poly, bright saturated sky with flat cartoon clouds.
+- A drone fly-down over the whole town for the opening, then close-ups where the face fills the frame.
+- Face swaps on almost every word: brows angry, then eyes squeezed shut on the catchphrase, then mouth open.
+- Props pop into the frame, money particles everywhere, and the material rises in the town as a mesh surface.
+
+**Lessons for us**
+- Our line 1 is 6.2 s and three clauses long. Cut it to one rule line of 2.5 s or less.
+- Add a recurring catchphrase/SFX beat.
+- Do more face close-ups with expression swaps.
+- Open with a drone fly-down.
+- End on a loop.
