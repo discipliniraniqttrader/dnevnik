@@ -9,3 +9,7 @@ export const RBX_LAVA_TOTAL = LF_FRAMES;
 const mkT = () => new TinyHouseStage(), mkL = () => new LavaStage();
 export const RbxTinyHouse: React.FC = () => <RbxShell make={mkT} words={THW} keys={TH_KEYS} />;
 export const RbxLavaFloor: React.FC = () => <RbxShell make={mkL} words={LFW} keys={LF_KEYS} />;
+import { BoxMountainStage, BMW, BM_FRAMES, BM_KEYS } from "./boxmountain";
+export const RBX_BOX_TOTAL = BM_FRAMES;
+const mkB = () => new BoxMountainStage();
+export const RbxBoxMountain: React.FC = () => <RbxShell make={mkB} words={BMW} keys={BM_KEYS} />;

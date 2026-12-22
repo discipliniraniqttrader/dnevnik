@@ -51,8 +51,8 @@ export class LavaStage extends RbxStage {
     this.can = mk(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 16), P("#e8362a", 0.25), [0, -0.1, 0.25], this.guy.u.hand);
     const top = NCH * CH_H;
     this.cams = [
-      shot(0, [4, 4, 0], 34, 20, 70, 46, 0.85),                    // hook: glowing lava, players jumping on tables
-      shot(T.lava2, [1, 3, -2], 16, 12, 110, 44, 0.85),             // close: a player on a table over lava
+      shot(0, [4, 5, 0], 42, 18, 70, 46, 0.9),                    // hook: glowing lava, players jumping on tables
+      shot(T.lava2, [1, 4.5, -2], 28, 12, 110, 46, 0.92),             // close: a player on a table over lava
       shot(T.s1, [-14, 20, -8], 44, 8, 60, 46, 0.9),               // morning: the chair guy stacking
       shot(T.stack, [-14, 14, -8], 22, -10, 30, 46, 0.86),          // the tower grows (low angle)
       shot(T.s2, [-2, 4, 0.5], 26, 24, -30, 44, 0.85),                 // everyone laughs at him
@@ -61,8 +61,8 @@ export class LavaStage extends RbxStage {
       shot(T.clock, [10, 20, -23], 15, 2, 90, 44, 0.85),            // twelve o'clock
       shot(T.glow, [2, 1, 0], 34, 30, 60, 48, 0.88),                // the floor starts glowing
       shot(T.jump, [2, 4, -2], 20, 14, 80, 46, 0.85),               // players jump on tables
-      shot(T.lamps, [17, 7, -5], 16, 8, 120, 44, 0.85),             // on lamps
-      shot(T.other, [8, 6, -11], 16, 6, 70, 44, 0.85),              // on each other
+      shot(T.lamps, [17, 7, -5], 24, 8, 120, 46, 0.9),             // on lamps
+      shot(T.other, [8, 7, -11], 30, 8, 70, 46, 0.92),              // on each other
       shot(T.fall, [5, 3, -1], 32, 26, 90, 46, 0.88),               // one by one they fall
       shot(T.tmelt, [6, 2, 0], 24, 16, 60, 46, 0.85),               // the tables melt
       shot(T.lmelt, [8, 3, 2], 28, 12, 110, 46, 0.85),              // the lamps melt

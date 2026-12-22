@@ -90,9 +90,9 @@ export class TinyHouseStage extends RbxStage {
     // ---- shots ----
     this.cams = [
       shot(0, [6, 5, 3], 44, 12, 40, 44, 0.88),                    // hook: tiny house vs the mansion, players pointing
-      shot(T.toilet, [-0.5, 2.5, 1], 20, 32, 72, 40, 0.85),               // the toilet-sized house, laughing faces in front
+      shot(T.toilet, [-0.5, 3, 4], 30, 24, 80, 42, 0.9),               // the toilet-sized house, laughing faces in front
       shot(T.s1, [21, 7, 2], 30, -4, 100, 44, 0.86),                 // the rich kid, low angle, mansion behind
-      shot(T.pool, [26, 1.5, 9], 18, 22, 60, 42, 0.85),              // pool + gold door
+      shot(T.pool, [24, 3, 8], 28, 14, 60, 44, 0.9),              // pool + gold door
       shot(T.s2, [-1.5, 3, 1], 24, 10, 60, 42, 0.9),                 // Noob building
       shot(T.door, [-0.3, 2.2, 2], 11, 6, 75, 42, 0.85),             // a door
       shot(T.window, [0.6, 2.9, 2], 10, 6, 60, 42, 0.85),            // a window
@@ -146,7 +146,7 @@ export class TinyHouseStage extends RbxStage {
     // Noob
     const n = this.noob; n.visible = f < T.ground;
     if (f < T.s2) { n.position.set(-3, 0, 2.6); n.rotation.y = 0.3; pose(n, "idle", t); setFace(n, f < T.s1 ? "sad" : "smile"); }
-    else if (f < T.torn) { n.position.set(-3.3, 0, 0.6); n.rotation.y = Math.PI / 2; pose(n, "build", t); setFace(n, "grin"); }
+    else if (f < T.torn) { n.position.set(-4.4, 0, 0.6); n.rotation.y = Math.PI / 2; pose(n, "build", t); setFace(n, "grin"); }
     else if (f < T.tiny) { n.position.set(-0.7, 0, 2.6); n.rotation.y = 0.0; pose(n, "idle", t); setFace(n, "shock"); }
     else { n.position.set(-0.7, 0, 2.6); n.rotation.y = 0.0; pose(n, f >= T.still ? "wave" : "idle", t); setFace(n, "smirk"); }
     // the rich kid
@@ -165,7 +165,7 @@ export class TinyHouseStage extends RbxStage {
     // the basement party
     this.party.forEach((a, i) => { const x = -10 + (i % 5) * 4.6 + (i >= 5 ? 2.3 : 0), z = i >= 5 ? -2 : -6.5; a.position.set(x, -14.8, z); a.rotation.y = 0.3 * Math.sin(i * 2);
       pose(a, i % 3 === 0 ? "cheer" : "dance", t + i * 0.4); setFace(a, i % 2 ? "grin" : "laugh"); });
-    if (f >= T.ground) { n.visible = true; n.position.set(0, -14.8, 0.5); n.rotation.y = 0; pose(n, "cheer", t); setFace(n, "grin");
+    if (f >= T.ground) { n.visible = true; n.position.set(2.6, -14.8, 1.2); n.rotation.y = 0; pose(n, "cheer", t); setFace(n, "grin");
       k.visible = f >= T.base; k.position.set(-8, -13.8, -9.4); k.rotation.set(0, 0, 0); pose(k, "sit", t); k.position.y = -13.4; setFace(k, "sad"); }
     if (f >= T.ground) this.shakes.length; void cl;
     this.finish();

@@ -53,7 +53,7 @@ export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, childr
   const size = cap ? Math.min(135, 1500 / Math.max(6, cap.w.join(" ").length)) : 150;
   // "In this town..." trend styling: a hook banner over the rule sentence, and a quick white pop on every sentence cut
   const s0e = words.filter((w) => w.sent === 0).slice(-1)[0]?.e ?? 3;
-  const bannerK = E(t, 0, 0.12) * (1 - E(t, s0e + 0.1, s0e + 0.35));
+  const bannerK = (1 - E(t, s0e + 0.1, s0e + 0.35));
   const cutT = words.filter((w, i) => i > 0 && w.sent !== words[i - 1].sent).map((w) => w.s - 0.05);
   const since = Math.min(...cutT.map((c) => (t >= c ? t - c : 99)));
   const flash = since < 0.12 ? 0.35 * (1 - since / 0.12) : 0;

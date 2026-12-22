@@ -2,6 +2,7 @@
 // with a simple printed face), studded baseplate, plastic materials, blocky clouds. No logos, names, UI or official assets.
 import * as THREE from "three";
 import { HRStage } from "../history/hrkit";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { E, cl, lerp, hash, camOf, mixO, O, V3, Cam } from "../history/buildkit";
 export { E, cl, lerp, hash, camOf, mixO };
 export type { O, V3, Cam };
@@ -94,7 +95,7 @@ export const avatar = (o: AvO): Av => {
   root.u = { lA, rA, lL, rL, body, head, face, expr: o.shades ? "smirk" : "smile", hand };
   return root;
 };
-export const setFace = (a: Av, e: Expr) => { if (a.u.expr === e) return; a.u.expr = e; a.u.face.map = faceTex(e); a.u.face.needsUpdate = true; };
+export const setFace = (a: Av, e: Expr) => { if (a.u.expr === e) return; a.u.expr = e; a.u.face.map = (a.u as { v2?: boolean }).v2 ? faceTex2(e) : faceTex(e); a.u.face.needsUpdate = true; };
 
 /** pose by name; ph = seconds-ish phase. Resets every joint first. */
 export type Pose = "idle" | "walk" | "run" | "point" | "laugh" | "jump" | "flail" | "sit" | "wave" | "cheer" | "build" | "drink" | "fall" | "dance";
@@ -156,3 +157,94 @@ export class RbxStage extends HRStage {
 /** a shot: look point, distance, elevation, azimuth (deg; 90 = camera on +z looking -z), fov, and push factor */
 export const shot = (t: number, c: V3, d: number, el: number, az: number, fov = 40, push = 0.88, daz = 0): { t: number; a: O; b: O } =>
   ({ t, a: { c, d, el, az, fov }, b: { c, d: d * push, el, az: az + daz, fov } });
+
+// ================= v2 look (22.12.2026): modern game-avatar style after the owner's reference reels =================
+// natural skin tones, rounded plastic parts, big white eyes with pupils + brows, layered hair meshes, printed shirt graphics,
+// soft painted clouds, grass ground texture. Still original: no logos, names or official assets.
+export const SKIN = ["#f1c7a0", "#e0ac84", "#c68a5e", "#9a6440", "#6e4429", "#f6d8bc"];
+const face2Cache = new Map<string, THREE.Texture>();
+export const faceTex2 = (e: Expr) => { let t = face2Cache.get(e); if (t) return t;
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d")!; const cx = 256, ey = 100;
+  g.lineCap = "round"; g.lineJoin = "round";
+  const eye = (x: number, sq = 1, look = 0) => { g.fillStyle = "#fff"; g.strokeStyle = "#1a1210"; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 30, 36 * sq, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#3a2414"; g.beginPath(); g.ellipse(x + look, ey + 4, 17, 21 * Math.min(1, sq + 0.1), 0, 0, 7); g.fill(); g.fillStyle = "#0a0604"; g.beginPath(); g.ellipse(x + look, ey + 4, 9, 12 * sq, 0, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(x + look - 6, ey - 6, 6, 0, 7); g.fill(); };
+  const brow = (x: number, tilt: number, y = ey - 52) => { g.strokeStyle = "#2a1a10"; g.lineWidth = 11; g.beginPath(); g.moveTo(x - 26, y + tilt); g.quadraticCurveTo(x, y - 8, x + 26, y - tilt); g.stroke(); };
+  if (e === "laugh") { g.strokeStyle = "#1a1210"; g.lineWidth = 10; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 64 - 22, ey + 6); g.quadraticCurveTo(cx + s * 64, ey - 22, cx + s * 64 + 22, ey + 6); g.stroke(); } }
+  else if (e === "shock") { eye(cx - 64, 1.15); eye(cx + 64, 1.15); }
+  else if (e === "smirk") { eye(cx - 64, 0.6, 6); eye(cx + 64, 0.6, 6); }
+  else if (e === "sad") { eye(cx - 64, 0.9, 0); eye(cx + 64, 0.9, 0); }
+  else if (e === "angry") { eye(cx - 64, 0.75); eye(cx + 64, 0.75); }
+  else { eye(cx - 64); eye(cx + 64); }
+  if (e === "angry") { brow(cx - 64, -14, ey - 44); brow(cx + 64, 14, ey - 44); } else if (e === "sad") { brow(cx - 64, 12); brow(cx + 64, -12); } else if (e === "shock") { brow(cx - 64, 0, ey - 62); brow(cx + 64, 0, ey - 62); } else if (e === "smirk") { brow(cx - 64, -4); brow(cx + 64, 8, ey - 58); } else { brow(cx - 64, 2); brow(cx + 64, -2); }
+  g.strokeStyle = "#1a1210"; g.lineWidth = 9;
+  const open = (w: number, h: number, y: number) => { g.fillStyle = "#4a1a14"; g.beginPath(); g.moveTo(cx - w, y); g.quadraticCurveTo(cx, y + 2 * h, cx + w, y); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.fillRect(cx - w * 0.7, y + 2, w * 1.4, 12); g.fillStyle = "#e86a6a"; g.beginPath(); g.ellipse(cx, y + h * 0.95, w * 0.45, h * 0.35, 0, 0, 7); g.fill(); };
+  if (e === "smile") { g.beginPath(); g.moveTo(cx - 46, 172); g.quadraticCurveTo(cx, 206, cx + 46, 172); g.stroke(); }
+  if (e === "grin" || e === "laugh") open(60, 34, 168);
+  if (e === "shock") { g.fillStyle = "#4a1a14"; g.beginPath(); g.ellipse(cx, 196, 22, 28, 0, 0, 7); g.fill(); g.stroke(); }
+  if (e === "smirk") { g.beginPath(); g.moveTo(cx - 40, 186); g.quadraticCurveTo(cx + 10, 196, cx + 50, 170); g.stroke(); }
+  if (e === "sad") { g.beginPath(); g.moveTo(cx - 40, 196); g.quadraticCurveTo(cx, 176, cx + 40, 196); g.stroke(); }
+  if (e === "angry") { g.beginPath(); g.moveTo(cx - 40, 192); g.lineTo(cx + 40, 186); g.stroke(); }
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; face2Cache.set(e, t); return t; };
+export const rbox = (w: number, h: number, d: number, r = 0.12) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2));
+const P2 = (c: string, r = 0.42) => { const k = "v2" + c + r; let m = matCache.get(k); if (m) return m; m = new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: 0.35, clearcoatRoughness: 0.4 }) as unknown as THREE.MeshStandardMaterial; matCache.set(k, m); return m; };
+export type HairS = "spiky" | "bowl" | "bun" | "long" | "short" | "none";
+export type Av2O = { skin: string; shirt: string; pants: string; shoes?: string; hair?: HairS; hairCol?: string; print?: "star" | "stripe" | "pocket" | "none"; printCol?: string; sleeves?: boolean; beard?: string; glasses?: boolean; hat?: "top" | "hard" | "cap" | "none"; hatCol?: string };
+const printTex = (base: string, kind: string, col: string) => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!;
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,255,255,0.10)"); gr.addColorStop(1, "rgba(0,0,0,0.12)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  if (kind === "star") { g.fillStyle = col; g.beginPath(); g.arc(128, 132, 70, 0, 7); g.fill(); g.fillStyle = "#ffd21e"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 22 : 52; g.lineTo(128 + r * Math.cos(a), 134 + r * Math.sin(a)); } g.fill(); }
+  if (kind === "stripe") { g.fillStyle = col; for (let i = 0; i < 4; i++) g.fillRect(0, 40 + i * 56, 256, 22); }
+  if (kind === "pocket") { g.strokeStyle = "rgba(0,0,0,0.3)"; g.lineWidth = 5; g.strokeRect(150, 70, 60, 56); g.fillStyle = col; g.fillRect(120, 0, 16, 256); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+export const avatar2 = (o: Av2O): Av => {
+  const root = new THREE.Group() as Av, body = new THREE.Group(); root.add(body);
+  const skin = P2(o.skin, 0.5), shirt = P2(o.shirt, 0.55), pants = P2(o.pants, 0.6);
+  const front = new THREE.MeshPhysicalMaterial({ map: printTex(o.shirt, o.print ?? "none", o.printCol ?? "#1a3a8a"), roughness: 0.55, clearcoat: 0.3 });
+  const tor = mk(rbox(2, 2, 1, 0.14), [shirt, shirt, shirt, shirt, front, shirt] as unknown as THREE.Material, [0, 3, 0], body); void tor;
+  const limb = (x: number, y: number, m: THREE.Material, top: THREE.Material | null) => { const g = new THREE.Group(); g.position.set(x, y, 0); body.add(g);
+    mk(rbox(0.98, 2, 0.98, 0.14), m, [0, -1 + (y > 3 ? 0.2 : 0), 0], g); if (top) mk(rbox(1.02, 0.85, 1.02, 0.12), top, [0, -0.25 + 0.2, 0], g); return g; };
+  const lA = limb(-1.5, 3.8, skin, o.sleeves === false ? null : shirt), rA = limb(1.5, 3.8, skin, o.sleeves === false ? null : shirt);
+  const lL = limb(-0.5, 2, pants, null), rL = limb(0.5, 2, pants, null);
+  if (o.shoes) for (const L of [lL, rL]) mk(rbox(1.02, 0.4, 1.06, 0.1), P2(o.shoes, 0.5), [0, -1.8, 0.02], L);
+  const hand = new THREE.Group(); hand.position.set(0, -1.9, 0); rA.add(hand);
+  const head = new THREE.Group(); head.position.set(0, 4, 0); body.add(head);
+  mk(rbox(0.5, 0.3, 0.5, 0.08), skin, [0, 0.08, 0], head);
+  mk(rbox(1.28, 1.22, 1.22, 0.36), skin, [0, 0.72, 0], head);
+  const face = new THREE.MeshStandardMaterial({ map: faceTex2("smile"), transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), face); fm.position.set(0, 0.68, 0.615); fm.renderOrder = 2; head.add(fm);
+  const hc = P2(o.hairCol ?? "#5a3218", 0.55);
+  const hs = o.hair ?? "short";
+  if (hs !== "none") { mk(rbox(1.4, 0.42, 1.36, 0.16), hc, [0, 1.36, -0.03], head); mk(rbox(1.4, 0.95, 0.42, 0.14), hc, [0, 0.98, -0.5], head); for (const sx of [-1, 1]) mk(rbox(0.16, 0.6, 1.0, 0.06), hc, [sx * 0.68, 1.05, -0.14], head); }
+  if (hs === "spiky") for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, rr = 0.35 + 0.2 * (i % 2); const sp = mk(new THREE.ConeGeometry(0.24, 0.7, 5), hc, [rr * Math.cos(a), 1.62, rr * Math.sin(a) * 0.9 - 0.05], head); sp.rotation.set(Math.sin(a) * -0.55 - 0.25, 0, Math.cos(a) * 0.55); }
+  if (hs === "spiky" || hs === "short") mk(rbox(1.42, 0.28, 0.4, 0.1), hc, [0, 1.25, 0.5], head).rotation.x = -0.25;
+  if (hs === "bowl") mk(rbox(1.46, 0.34, 0.5, 0.12), hc, [0, 1.2, 0.48], head);
+  if (hs === "bun") { mk(new THREE.SphereGeometry(0.42, 16, 12), hc, [0, 1.72, -0.25], head); mk(rbox(1.44, 0.3, 0.44, 0.12), hc, [0, 1.3, 0.46], head); }
+  if (hs === "long") { mk(rbox(1.46, 1.6, 0.4, 0.14), hc, [0, 0.62, -0.55], head); for (const sx of [-1, 1]) mk(rbox(0.22, 1.3, 0.9, 0.08), hc, [sx * 0.7, 0.62, -0.1], head); mk(rbox(1.44, 0.3, 0.44, 0.12), hc, [0, 1.3, 0.46], head); }
+  if (o.beard) { mk(rbox(1.3, 0.55, 0.3, 0.12), P2(o.beard, 0.7), [0, 0.32, 0.56], head); }
+  if (o.glasses) { const gm = P2("#222", 0.3); for (const sx of [-1, 1]) { const r = mk(new THREE.TorusGeometry(0.17, 0.035, 8, 20), gm, [sx * 0.28, 0.78, 0.66], head); void r; } mk(rbox(0.2, 0.04, 0.04, 0.01), gm, [0, 0.8, 0.66], head); }
+  if (o.hat === "top") { mk(new THREE.CylinderGeometry(0.62, 0.62, 1.2, 28), P2("#141414", 0.35), [0, 1.95, 0], head); mk(new THREE.CylinderGeometry(1.0, 1.0, 0.1, 28), P2("#141414", 0.35), [0, 1.38, 0], head); mk(new THREE.CylinderGeometry(0.63, 0.63, 0.2, 28), P2("#c8242a"), [0, 1.5, 0], head); }
+  if (o.hat === "hard") { mk(new THREE.SphereGeometry(0.78, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), P2(o.hatCol ?? "#ffb21e", 0.35), [0, 1.3, 0], head); mk(new THREE.CylinderGeometry(0.9, 0.9, 0.08, 28), P2(o.hatCol ?? "#ffb21e", 0.35), [0, 1.32, 0.05], head); }
+  if (o.hat === "cap") { mk(new THREE.SphereGeometry(0.72, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), P2(o.hatCol ?? "#d02a2a", 0.4), [0, 1.3, 0], head); mk(rbox(1.0, 0.08, 0.7, 0.03), P2(o.hatCol ?? "#d02a2a", 0.4), [0, 1.33, 0.85], head); }
+  root.u = { lA, rA, lL, rL, body, head, face, expr: "smile", hand }; (root.u as { v2?: boolean }).v2 = true;
+  return root;
+};
+const HAIRS: HairS[] = ["spiky", "short", "bowl", "bun", "long", "short"];
+const SH2 = ["#2a7ae0", "#e8402a", "#f0a020", "#8a4ad8", "#20b0a0", "#ff5aa0", "#3aa83a", "#f4f4f4", "#ffd21e"];
+const PA2 = ["#26324a", "#3a5ad0", "#5a3a22", "#1e1e22", "#6a6a74", "#2a5a2a"];
+const HC2 = ["#3a2010", "#6a3a1a", "#d8a040", "#1a1a1a", "#a8501e", "#e8e0d0"];
+export const PLAYER2 = (i: number, o: Partial<Av2O> = {}): Av2O => ({ skin: SKIN[(i * 7) % SKIN.length], shirt: SH2[i % SH2.length], pants: PA2[(i * 3) % PA2.length], shoes: i % 2 ? "#f4f4f4" : "#2a1a10",
+  hair: HAIRS[i % HAIRS.length], hairCol: HC2[(i * 5) % HC2.length], print: (["star", "stripe", "pocket", "none"] as const)[i % 4], printCol: SH2[(i + 4) % SH2.length], ...o });
+/** grass ground with blades/patches instead of studs */
+export const grassMat = (rep: number) => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!;
+  g.fillStyle = "#6cc44a"; g.fillRect(0, 0, 256, 256); let s = 3; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${40 + 40 * r()},${120 + 60 * r()},${30 + 20 * r()},0.25)`; g.beginPath(); g.arc(r() * 256, r() * 256, 10 + 30 * r(), 0, 7); g.fill(); }
+  for (let i = 0; i < 1400; i++) { const x = r() * 256, y = r() * 256, l = 3 + 6 * r(); g.strokeStyle = r() > 0.5 ? "rgba(150,220,90,0.55)" : "rgba(40,110,30,0.45)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - l); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 16;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }); };
+/** soft painted cumulus sprites */
+export const softClouds = (scene: THREE.Object3D, n = 22) => { const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d")!;
+  for (let i = 0; i < 26; i++) { const x = 90 + 330 * Math.random(), y = 120 + 60 * (Math.random() - 0.3), R = 40 + 50 * Math.random(); const gr = g.createRadialGradient(x, y - R * 0.3, R * 0.1, x, y, R);
+    gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.6, "rgba(245,248,255,0.8)"); gr.addColorStop(1, "rgba(220,232,250,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: t, fog: false, depthWrite: false, transparent: true });
+  for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(m); const a = (i / n) * Math.PI * 2 + hash(i) * 0.4, R = 260 + 120 * hash(i + 2); sp.position.set(R * Math.cos(a), 70 + 70 * hash(i + 5), R * Math.sin(a)); const k = 120 + 90 * hash(i + 7); sp.scale.set(k, k * 0.5, 1); scene.add(sp); } };
