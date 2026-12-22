@@ -91,3 +91,22 @@ male in the local set; am_michael sounds too adult/announcer).
 Natural skin tones, rounded clear-coated plastic parts, big-eye meme faces with brows, layered and spiky hair, printed shirts, grass
 ground, soft painted clouds, deeper blue sky, stronger sun; single-word captions. Next, to match more closely: bigger faces, a
 player-camera default (wide, above head, 2+ people), one alive place per act with background extras acting, and fewer cuts with travelling moves.
+
+## Measured numbers: DgLb6WotY0w vs our ball-pit cut (Dec 2026)
+| metric | reference | ball pit v1 |
+|---|---|---|
+| shots (pixel-diff detector) | 49 in 115.8 s | 49 in 76.7 s |
+| mean shot length | 2.36 s (rea-video: 1.56 s, 74 shots) | 1.57 s |
+| median global camera motion (px/s at 180 px width) | 4.9 | 4.2 |
+| share of near-static frames (<3 px/s) | 0.32 | 0.40 |
+| median frame-to-frame activity (mean abs diff) | 9.1 | 8.4 |
+| high-band transients (SFX proxy) per s | 0.98 | 1.09 |
+| voice f0 median | 208 Hz (high, young) | am_puck (lower) |
+
+Takeaways: cut rate and SFX density were not the problem. The gaps are what moves inside the frame and how the world reads:
+1. The world is a full volume of material: straw fills the frame edge to edge, with flying straw particles in almost every shot. Our pit has gaps and a pad rim.
+2. Characters walk and run toward the camera holding props raised (pitchforks, dynamite), and crowds move in step. Ours mostly stand and swap poses.
+3. Hard sun shadows on the ground, plus close-up portraits sunk into the material.
+4. Camera: slow push and drift inside a shot, low to the ground, with characters entering the frame.
+5. Voice: higher and younger than am_puck. ElevenLabs is pending.
+6. No clipping: bodies sink into the material instead of intersecting each other.

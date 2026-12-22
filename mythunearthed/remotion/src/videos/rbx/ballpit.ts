@@ -29,7 +29,7 @@ export class BallPitStage extends RbxStage {
   T = { s0: 0, fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
     how: s(12), grab: s(13), throw: sw(13, "throw"), doris: s(14), coins: s(15), houses: s(16), gear: s(17), list: s(18), gary: s(19), monday: s(20), thurs: s(21), never: s(22),
     gran: s(23), clap: s(24), me: s(25), strain: s(26), ivy: s(27), lolli: s(28), sat: s(29), people: s(30), swarm: s(31), garyback: s(32), living: s(33), pool: s(34), puddle: s(35),
-    one: s(36), mayor: s(37), nothing: s(38), notone: s(39), faint: s(40), walk: s(41), wasnt: s(42), pink: s(43), found: s(44), replay: s(45), owns: s(46), see: s(47), end: BP_FRAMES };
+    one: s(36), held: sw(41, "held"), mayor: s(37), nothing: s(38), notone: s(39), faint: s(40), walk: s(41), wasnt: s(42), pink: s(43), found: s(44), replay: s(45), owns: s(46), see: s(47), end: BP_FRAMES };
   mtn = new THREE.Group(); balls!: THREE.InstancedMesh; fly!: THREE.InstancedMesh; tmp = new THREE.Object3D(); ballM: THREE.MeshPhysicalMaterial;
   theo: Av; ivy: Av; old: Av; gran: Av; mayor: Av; gary: Av; feeder: Av; crowd: Av[] = []; sheep: THREE.Group; ring: THREE.Mesh; gem!: THREE.Mesh; lolli = new THREE.Group();
   lastBall!: THREE.Mesh; rim: THREE.Object3D[] = []; dozer = new THREE.Group(); strainer = new THREE.Group(); sock!: THREE.Mesh; crown = new THREE.Group(); houses4 = new THREE.Group();
@@ -112,7 +112,7 @@ export class BallPitStage extends RbxStage {
       sh(T.doris, [19, 3.4, -2.5], 13, 10, 110, 52, 0.86),             // Doris
       sh(T.coins, [18, 3.6, -1], 15, 15, 100, 56, 0.9),                // two coins per ball
       sh(T.houses, [20, 4, -8], 22, 16, 70, 58, 0.9, 20),              // Doris owns four houses
-      sh(T.gear, [8, 3, 4], 19, 16, 110, 56, 0.9),                    // gear
+      sh(T.gear, [8.5, 3, 4], 16, 20, 60, 56, 0.9),                    // gear
       sh(T.list, [9.5, 2.6, 3], 7, 22, 85, 46, 0.85),                  // net, rake, leaf blower
       sh(T.gary, [14, 3, -12], 15, 24, 75, 56, 0.9),                   // Gary's bulldozer
       sh(T.monday, [10, 4, -16], 24, 16, 120, 58, 0.9, -15),           // drove it in on Monday
@@ -127,8 +127,8 @@ export class BallPitStage extends RbxStage {
       sh(T.sat, [0, 3.3, -2], 22, 14, 95, 58, 0.9),                    // enough
       sh(T.people, [0, 3, -6], 30, 18, 140, 58, 0.92, -20),            // 312 people at once
       sh(T.swarm, [0, 7, -26], 46, 14, 100, 56, 0.9, 20),              // the swarm
-      sh(T.garyback, [0, 10, -34], 22, 8, 95, 52, 0.86),               // Gary pops out
-      sh(T.living, [0, 9, -34], 14, 6, 80, 50, 0.85),
+      sh(T.garyback, [0, 13.5, -23], 18, 12, 95, 52, 0.86),               // Gary pops out
+      sh(T.living, [0, 13.5, -23], 12, 10, 80, 50, 0.85),
       sh(T.pool, [0, 6, -32], 52, 12, 90, 56, 0.92, 15),               // pool
       sh(T.puddle, [0, 3, -28], 34, 14, 70, 56, 0.9),                  // puddle
       sh(T.one, [0, 2, -20], 22, 12, 95, 54, 0.88),                    // one ball left
@@ -176,7 +176,7 @@ export class BallPitStage extends RbxStage {
     const iv = this.ivy; this.crown.visible = f >= T.owns;
     if (f < T.sat) this.av(iv, IVY0, -0.25, "drink", t, "smile");
     else if (f < T.walk) { const u = E(f, T.people, T.one); this.av(iv, [lerp(IVY0[0], 9, u), 0, lerp(IVY0[2], -10, u)], f < T.people ? -0.25 : Math.PI, u > 0 && u < 1 ? "walk" : "drink", t, "smile"); }
-    else { const u = E(f, T.walk, T.walk + 30); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
+    else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
       if (u >= 1) { iv.u.rA.rotation.set(0, 0, 2.7); } }
     // ---- Mr. Hobbs ----
     this.sock.visible = f >= T.sock && f < T.theo;
@@ -198,7 +198,7 @@ export class BallPitStage extends RbxStage {
     else if (f < T.thurs) { const u = E(f, T.monday, T.thurs - 6); this.dozer.position.set(lerp(12, 7, u), -1.6 * u, lerp(-10, -15, u)); this.dozer.rotation.set(-0.25 * u, 0.6 - 0.2 * u, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); gy.visible = u < 0.85; }
     else { this.dozer.position.set(7, -1.2, -15); this.dozer.rotation.set(-0.3, 0.4, 0.15); if (f >= T.people && f < T.one) { const u = E(f, T.people, T.pool); this.dozer.position.set(lerp(7, 9, u), lerp(-1.2, 0, u), lerp(-15, -24, u)); this.dozer.rotation.set(0, -0.5, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "angry"); gy.visible = false; }
       if (f >= T.one) { this.dozer.position.set(9, 0, -25); this.dozer.rotation.set(0, -0.5, 0); } }
-    if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = E(f, T.garyback, T.garyback + 24); this.av(gy, [0, lerp(7, 11.6, u), -23], 0, "wave", t, "grin"); }
+    if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = E(f, T.garyback, T.garyback + 24); this.av(gy, [0, lerp(9.5, 13.2, u), -23], 0, "wave", t, "grin"); }
     if (f >= T.one) { this.root.add(gy); this.av(gy, [5.8, 0, -22.5], Math.atan2(-5.8, 2.5), "idle", t, f >= T.nothing ? "shock" : "smile"); }
     // ---- grandpa ----
     if (f < T.sat) { this.av(this.gran, GRAN, 0, "idle", t * 0.3, "smirk"); if (f >= T.clap && f < T.me) { const k = Math.abs(Math.sin(t * 10)); this.gran.u.lA.rotation.set(-1.4, 0, -0.5 * k); this.gran.u.rA.rotation.set(-1.4, 0, 0.5 * k); setFace(this.gran, "angry"); } }
@@ -208,7 +208,7 @@ export class BallPitStage extends RbxStage {
     this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "drink" : "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- crowd ----
     this.crowd.forEach((a, i) => { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), jit = 2 * hash(i);
-      if (f < T.sat) { const r = MR + 2.5 + jit; const p: V3 = [M[0] + r * Math.sin(ang), 0, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]), "build", t + i, i % 3 ? "smile" : "grin"); }
+      if (f < T.sat) { const r = MR + 2.5 + jit; const p: V3 = [M[0] + r * Math.sin(ang), 0, M[2] + r * Math.cos(ang)]; if (Math.hypot(p[0] - OLD[0], p[2] - OLD[2]) < 4.5) p[0] -= 6; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]), "build", t + i, i % 3 ? "smile" : "grin"); }
       else if (f < T.people) { const p: V3 = [-12 + (i % 9) * 3, 0, 4 + Math.floor(i / 9) * 3.2]; this.av(a, p, 0, i % 2 ? "point" : "idle", t + i, "angry"); }
       else if (f < T.one) { const u = E(f, T.people, T.swarm), r = lerp(27, MR * lv * 0.7 + 3, u); const p: V3 = [M[0] + r * Math.sin(ang * 1.6), 0, M[2] + r * Math.cos(ang * 1.6)];
         this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(4, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
@@ -216,17 +216,18 @@ export class BallPitStage extends RbxStage {
         this.av(a, p, Math.atan2(CENTER[0] - p[0], CENTER[2] - p[2]), f >= T.owns ? "cheer" : "idle", t + i, f >= T.owns ? "laugh" : f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile"); } });
     // ---- camera ----
     const gp = this.gemPos(); let cam: Cam;
-    if (f >= T.wasnt && f < T.replay) { const k = f < T.pink ? 0 : f < T.found ? 1 : 2, a = [{ d: 4, el: 6, az: 92, fov: 40 }, { d: 3, el: 10, az: 70, fov: 38 }, { d: 8, el: 12, az: 105, fov: 46 }][k];
-      const t0 = [T.wasnt, T.pink, T.found][k], t1 = [T.pink, T.found, T.replay][k], u = cl((f - t0) / Math.max(1, t1 - t0));
+    if (f >= T.held && f < T.replay) { const k = f < T.wasnt ? 3 : f < T.pink ? 0 : f < T.found ? 1 : 2, a = [{ d: 4, el: 6, az: 92, fov: 40 }, { d: 3, el: 10, az: 70, fov: 38 }, { d: 7, el: 14, az: 80, fov: 46 }, { d: 12, el: 4, az: 100, fov: 52 }][k];
+      const t0 = [T.wasnt, T.pink, T.found, T.held][k], t1 = [T.pink, T.found, T.replay, T.wasnt][k], u = cl((f - t0) / Math.max(1, t1 - t0));
       cam = camOf({ c: gp, d: a.d * (1 - 0.12 * u), el: a.el, az: a.az + 8 * u, fov: a.fov });
+      if (f >= T.held + 20 && f < T.held + 50) this.impact(f, "h", T.held + 22, gp, "#ffc0e8", 0.5);
       if (f >= T.pink) { const k2 = 0.7 + 0.3 * Math.sin(f * 0.5); this.glowP.put([gp[0] + 0.12, gp[1] + 0.2, gp[2] + 0.2], 0.22 * k2, "#ffffff", 0.9); } }
     else if (rep) { const u = E(f0, T.replay + 6, T.owns - 4); const o = mixO({ c: [5.2, 4, 4], d: 14, el: 16, az: 84, fov: 56 }, { c: gp, d: 6, el: 8, az: 90, fov: 42 }, u); cam = camOf(o);
       this.ring.visible = true; this.ring.position.set(...gp); this.ring.lookAt(...cam.pos); this.ring.scale.setScalar((1 + 0.12 * Math.sin(f0 * 0.5)) * lerp(1.3, 0.6, u)); }
     else cam = this.cam(f0);
     if (!rep) this.ring.visible = false;
     { const cp = new THREE.Vector3(...cam.pos), lk = new THREE.Vector3(...cam.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize();
-      for (const x of [...this.crowd, this.feeder, this.old, this.gran]) if (x.visible) { const p = x.position.clone().setY(3); const t0 = p.clone().sub(cp).dot(dir);
-        const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if (t0 > 0 && t0 < dl * 0.92 && off < 3.4) x.visible = false; } }
+      for (const x of [...this.crowd, this.feeder, this.old, this.gran, this.theo, this.mayor]) if (x.visible) { if (x === this.theo && f >= T.gear && f < T.gary) continue; const p = x.position.clone().setY(3); const t0 = p.clone().sub(cp).dot(dir);
+        const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if (t0 > 0 && t0 < dl * 0.9 && off < 3.6) x.visible = false; } }
     this.finish();
     return cam;
   }
