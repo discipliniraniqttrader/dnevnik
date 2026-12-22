@@ -46,7 +46,7 @@ const dogPose = (d: Dog, p: "idle" | "walk" | "sit", t: number) => { const { bod
   if (p === "walk") { legs.forEach((l, i) => (l.rotation.x = 0.6 * Math.sin(t * 12 + (i % 3 ? Math.PI : 0)))); body.position.y = 0.06 * Math.abs(Math.sin(t * 12)); }
   if (p === "sit") { body.rotation.x = -0.35; body.position.set(0, -0.15, -0.35); legs[2].rotation.x = 1.3; legs[3].rotation.x = 1.3; legs[0].rotation.x = 0.35; legs[1].rotation.x = 0.35; head.rotation.x = 0.3; } };
 
-const goat = () => { const g = new THREE.Group(); const w = P("#f4f2ec", 0.6);
+export const goat = () => { const g = new THREE.Group(); const w = P("#f4f2ec", 0.6);
   mk(box(1.8, 1.5, 3.0), w, [0, 2.0, 0], g); for (const [x, z] of [[-0.6, 1], [0.6, 1], [-0.6, -1], [0.6, -1]]) mk(box(0.45, 1.3, 0.45), w, [x, 0.65, z], g);
   mk(box(1.2, 1.2, 1.3), w, [0, 3.1, 1.8], g); mk(box(0.4, 0.6, 0.3), P("#d8d0c0"), [0, 2.3, 2.3], g);
   for (const x of [-0.35, 0.35]) { mk(new THREE.ConeGeometry(0.16, 0.9, 6), P("#8a7a60"), [x, 4.0, 1.6], g).rotation.x = -0.5; mk(box(0.18, 0.24, 0.05), P("#111", 0.2), [x, 3.3, 2.46], g); }

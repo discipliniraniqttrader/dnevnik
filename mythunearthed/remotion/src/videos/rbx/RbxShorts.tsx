@@ -13,3 +13,7 @@ import { BoxMountainStage, BMW, BM_FRAMES, BM_KEYS } from "./boxmountain";
 export const RBX_BOX_TOTAL = BM_FRAMES;
 const mkB = () => new BoxMountainStage();
 export const RbxBoxMountain: React.FC = () => <RbxShell make={mkB} words={BMW} keys={BM_KEYS} v2 />;
+import { BallPitStage, BPW, BP_FRAMES, BP_KEYS } from "./ballpit";
+export const RBX_BALL_TOTAL = BP_FRAMES;
+const mkP = () => new BallPitStage();
+export const RbxBallPit: React.FC = () => <RbxShell make={mkP} words={BPW} keys={BP_KEYS} v2 />;
