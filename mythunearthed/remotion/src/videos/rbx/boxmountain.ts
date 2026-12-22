@@ -76,6 +76,11 @@ export class BoxMountainStage extends RbxStage {
       this.tmp.rotation.set(0.25 * (hash(i + 3) - 0.5), hash(i + 9) * 3, 0.25 * (hash(i + 4) - 0.5)); this.tmp.scale.set(sc, sc * (0.7 + 0.3 * hash(i + 2)), sc * (0.8 + 0.4 * hash(i + 6))); this.tmp.updateMatrix(); this.boxes.setMatrixAt(i, this.tmp.matrix); }
     // flying boxes (tossed by diggers / the swarm)
     this.fly = new THREE.InstancedMesh(box(1, 1, 1), this.cardM, 70); this.fly.castShadow = true; R.add(this.fly);
+    { const sc = new THREE.InstancedMesh(box(1, 0.06, 1), this.cardM, 260); const tu = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.7, 4), P("#4aa83a", 0.8), 900);
+      for (let i = 0; i < 260; i++) { const a = hash(i * 1.3) * 6.283, r = 6 + 40 * Math.sqrt(hash(i * 2.9)); this.tmp.position.set(Math.cos(a) * r, 0.04, -12 + Math.sin(a) * r * 0.7);
+        this.tmp.rotation.set(0, hash(i) * 3, (hash(i + 4) - 0.5) * 0.1); const k = 0.5 + 1.4 * hash(i + 7); this.tmp.scale.set(k, 1, k * (0.6 + 0.6 * hash(i + 9))); this.tmp.updateMatrix(); sc.setMatrixAt(i, this.tmp.matrix); }
+      for (let i = 0; i < 900; i++) { this.tmp.position.set((hash(i * 3.7) - 0.5) * 90, 0.3, (hash(i * 5.1) - 0.5) * 70 - 5); this.tmp.rotation.set((hash(i) - 0.5) * 0.4, hash(i + 1) * 3, (hash(i + 2) - 0.5) * 0.4); this.tmp.scale.setScalar(0.6 + 0.8 * hash(i + 3)); this.tmp.updateMatrix(); tu.setMatrixAt(i, this.tmp.matrix); }
+      sc.receiveShadow = true; R.add(sc, tu); }
     // ---- town backdrop: blocky houses far left/right ----
     for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1, x = side * (40 + 14 * (i >> 1) * 0.5 + 8 * hash(i)), z = -20 - 30 * hash(i + 4);
       mk(box(9, 7, 9), P(["#f4e0b0", "#b0d8ff", "#ffc8a8", "#d8f0c0"][i % 4], 0.6), [x, 3.5, z], R); mk(box(10, 1.2, 10), P(["#d8342a", "#3a6ad8", "#5a3a2a"][i % 3], 0.5), [x, 7.6, z], R); }
@@ -125,31 +130,31 @@ export class BoxMountainStage extends RbxStage {
     // ---- shots (low, avatar height) ----
     const kE: V3 = [DOG_END[0] + KEY_LOCAL[0], KEY_LOCAL[1] - 0.25, DOG_END[2] + KEY_LOCAL[2] - 0.35];
     this.cams = [
-      shot(0, [1, 9, -14], 48, 3, 82, 50, 0.9),                         // the mountain looms; Milo + Biscuit (key on collar) small in front
-      shot(T.ten, [-4, 4, -10], 18, 4, 70, 46, 0.86),                   // diggers at the base
+      shot(0, [5.4, 4.2, 3], 13, 16, 84, 56, 0.92),                         // the mountain looms; Milo + Biscuit (key on collar) small in front
+      shot(T.ten, [-4, 4, -10], 22, 16, 70, 56, 0.9),                   // diggers at the base
       shot(T.gold, [0, 20, -30], 30, 8, 95, 44, 0.85),                  // a glint near the top
       shot(T.vault, [-21, 4.5, -7], 20, 3, 60, 44, 0.88),               // the town vault
       shot(T.vault2, [-21.5, 4.3, -7.4], 12, 0, 70, 42, 0.85),
       shot(T.guy, [-9, 3, -8], 22, 4, 110, 46, 0.88),                   // see that guy?
       shot(T.opened, [-9, 3, -8], 13, 6, 60, 44, 0.86),                 // opening boxes, tossing them
-      shot(T.age, [-9, 4.6, -8], 8, 2, 100, 40, 0.85),                  // he's forty-two (beard)
+      shot(T.age, [-8, 3.8, -8], 13, 14, 100, 52, 0.88),                  // he's forty-two (beard)
       shot(T.tape, [-7.5, 2, -7.5], 12, 12, 80, 44, 0.86),              // a lot of tape
-      shot(T.milo, [4, 3.2, 6], 11, 2, 92, 44, 0.86),                   // my name is Milo
+      shot(T.milo, [4, 3.4, 6], 15, 14, 92, 56, 0.9),                   // my name is Milo
       shot(T.every, [0, 4, -8], 32, 3, 85, 48, 0.9),                    // everybody opens boxes
       shot(T.sched, [8, 3, -9], 18, 3, 125, 46, 0.86),
-      shot(T.how, [4, 3.4, 6], 9, 0, 68, 42, 0.85),                     // here's how it works
+      shot(T.how, [5, 3.4, 5], 15, 15, 66, 56, 0.9),                     // here's how it works
       shot(T.open, [15, 2.5, -1], 13, 6, 105, 44, 0.86),                // flatten it
       shot(T.feed, [19, 3.4, -2.5], 13, 3, 110, 44, 0.86),              // feed it to the goat
-      shot(T.coin, [20, 3.6, -2.5], 9, 2, 95, 42, 0.85),                // one coin per box
+      shot(T.coin, [18, 3.6, -1], 15, 15, 100, 56, 0.9),                // one coin per box
       shot(T.rich, [20, 3, -4], 17, -4, 80, 46, 0.88),                  // the goat is very rich (low hero angle)
       shot(T.tools, [8, 3, 4], 13, 5, 105, 44, 0.86),                   // tools
       shot(T.list, [9.5, 2.6, 3], 6.5, 18, 85, 42, 0.85),               // scissors, cutter, chainsaw
-      shot(T.bull, [17, 2.6, -14], 18, 3, 130, 46, 0.86),               // bulldozer
+      shot(T.bull, [15, 3, -16], 15, 30, 75, 56, 0.9),               // bulldozer
       shot(T.lives, [24, 4.2, -20], 19, 2, 100, 44, 0.86),              // lives inside a box
-      shot(T.gran, [-14, 3.4, 5], 13, 3, 25, 44, 0.86),                 // grandpa
-      shot(T.stare, [-14, 3.8, 5], 9, 5, 10, 42, 0.85),
+      shot(T.gran, [-14, 3.4, 5], 16, 15, 30, 56, 0.9),                 // grandpa
+      shot(T.stare, [-14, 3.8, 5], 12, 16, 70, 50, 0.88),
       shot(T.pops, [-14, 2, 7.2], 8, 12, 40, 44, 0.85),                 // the box opens itself
-      shot(T.me, [4, 4.5, 6], 7, 0, 96, 40, 0.86),                      // and me?
+      shot(T.me, [5, 3.6, 6], 12, 14, 96, 54, 0.9),                      // and me?
       shot(T.twz, [5.1, 3, 6.6], 5.5, 8, 70, 40, 0.85),                 // tweezers
       shot(T.dog, [6.6, 2, 6.4], 9, 5, 165, 42, 0.86),                  // a dog named Biscuit (side; the key is right there)
       shot(T.enough, [0, 3.3, -2], 20, 2, 95, 46, 0.88),                // everyone had had enough
@@ -160,17 +165,17 @@ export class BoxMountainStage extends RbxStage {
       shot(T.hill, [0, 6, -32], 50, 4, 90, 48, 0.92),                   // hill
       shot(T.heap, [0, 3, -28], 34, 4, 70, 46, 0.9),                    // heap
       shot(T.one, [0, 2, -20], 22, 8, 95, 46, 0.88),                  // one box left
-      shot(T.mayor, [0, 3.2, -20], 10, 7, 65, 44, 0.86),                // the mayor opens it
+      shot(T.mayor, [-0.6, 2.8, -18.8], 13, 24, 165, 54, 0.9),                // the mayor opens it
       shot(T.empty, [0, 0.8, -20], 7.5, 74, 90, 44, 0.9),                 // empty
-      shot(T.silence, [0, 3.6, -20], 15, 0, 120, 46, 0.88),             // total silence
+      shot(T.silence, [0, 3, -19], 20, 18, 105, 58, 0.9),             // total silence
       shot(T.sneeze, [-5, 3, -16.5], 11, 6, 120, 44, 0.86),              // the goat sneezed
-      shot(T.sat, [4.6, 2.6, -13.4], 12, 3, 100, 44, 0.88),             // Biscuit sits next to Milo
+      shot(T.sat, [4.6, 2.8, -13.4], 15, 14, 100, 56, 0.9),             // Biscuit sits next to Milo
       shot(T.collar, [kE[0], kE[1] + 0.3, kE[2]], 4.5, 4, 95, 40, 0.8),  // collar jingles
       shot(T.golden, kE, 2.6, 3, 80, 38, 0.85),
       shot(T.shiny, kE, 2.3, 10, 108, 38, 0.85),
       shot(T.shaped, kE, 2.8, 16, 90, 38, 0.85),
-      shot(T.replay, [1, 9, -14], 48, 3, 82, 50, 1.0),                  // (overridden: the first shot again, ring + push to the key)
-      shot(T.see, [4.6, 3, -13.4], 11, 2, 92, 44, 0.84),                // did you see it?
+      shot(T.replay, [5.4, 4.2, 3], 13, 16, 84, 56, 1.0),                  // (overridden: the first shot again, ring + push to the key)
+      shot(T.see, [4.6, 3, -13.4], 14, 12, 92, 54, 0.86),                // did you see it?
     ];
     this.shakes = [[T.bull + 8, 0.5], [T.swarm, 0.6], [T.bulld2 + 4, 0.7], [T.sneeze + 6, 0.5], [T.empty, 0.3]];
   }
@@ -216,7 +221,7 @@ export class BoxMountainStage extends RbxStage {
     else { g.position.set(-6, 0, -16.5); g.rotation.y = Math.atan2(6, -3.5); if (f >= T.sneeze + 6 && f < T.sneeze + 18) { g.rotation.x = -0.15; this.impact(f, "s", T.sneeze + 6, [-4.2, 3.2, -18], "#ffffff", 1.4); } }
     if (f >= T.coin + 6 && f < T.coin + 30) { const u = (f - T.coin - 6) / 24; const c = this.tmp; void c; this.glowP.put([GOAT[0] - 1.4, 4 + 2.5 * u - 3 * u * u, GOAT[2] + 2.4], 0.6, "#ffd21e", 1 - u); }
     // ---- feeder (flattens and feeds) ----
-    this.av(this.feeder, [GOAT[0] - 4.5, 0, GOAT[2] + 4.2], 1.6, f >= T.open && f < T.coin ? "build" : "idle", t, "grin"); this.feeder.visible = f < T.enough;
+    this.av(this.feeder, [GOAT[0] - 6, 0, GOAT[2] + 0.5], 1.2, f >= T.open && f < T.coin ? "build" : "idle", t, "grin"); this.feeder.visible = f < T.enough;
     // ---- neighbour + bulldozer ----
     if (f < T.lives) { this.dozer.position.set(lerp(12, 17, E(f, T.bull, T.lives)), 0, -16); this.dozer.rotation.y = 0.4; this.av(this.neigh, [0, 0, 0], 0, "cheer", t, "grin"); this.dozer.add(this.neigh); this.neigh.position.set(0, 2.4, -0.8); }
     else if (f < T.whole) { this.dozer.position.set(17, 0, -14); this.dozer.rotation.y = 0.4; this.av(this.neigh, [BOXHOUSE[0] + 0.6, 2.8, BOXHOUSE[2] + 3.4], -0.3, "wave", t, "smile"); this.root.add(this.neigh); }
@@ -241,9 +246,12 @@ export class BoxMountainStage extends RbxStage {
     // ---- replay ring ----
     this.ring.visible = rep; let cam: Cam;
     if (rep) { const u = E(f0, T.replay + 6, T.see - 4); const k0: V3 = [DOG0[0], KEY_LOCAL[1] - 0.2, DOG0[2] + KEY_LOCAL[2]];
-      const o = mixO({ c: [1, 9, -14], d: 48, el: 3, az: 82, fov: 50 }, { c: k0, d: 7, el: 3, az: 88, fov: 40 }, u); cam = camOf(o);
+      const o = mixO({ c: [5.4, 4.2, 3], d: 13, el: 16, az: 84, fov: 56 }, { c: k0, d: 7, el: 3, az: 88, fov: 40 }, u); cam = camOf(o);
       this.ring.position.set(...k0); this.ring.lookAt(...cam.pos); this.ring.scale.setScalar((1 + 0.12 * Math.sin(f0 * 0.5)) * lerp(1, 0.55, u)); }
     else cam = this.cam(f0);
+    { const cp = new THREE.Vector3(...cam.pos), lk = new THREE.Vector3(...cam.look), dl = cp.distanceTo(lk);   // no extras between the camera and the subject
+      for (const x of [...this.crowd, this.feeder, this.old, this.gran]) if (x.visible) { if (f0 >= this.T.bull && f0 < this.T.lives && x !== this.feeder) { x.visible = false; continue; } const p = x.position.clone().setY(3); const t0 = p.clone().sub(cp).dot(lk.clone().sub(cp).normalize());
+        const off = p.distanceTo(cp.clone().add(lk.clone().sub(cp).normalize().multiplyScalar(t0))); if (t0 > 0 && t0 < dl * 0.8 && off < 2.6) x.visible = false; } }
     this.finish();
     return cam;
   }

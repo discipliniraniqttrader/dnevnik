@@ -164,10 +164,10 @@ export const shot = (t: number, c: V3, d: number, el: number, az: number, fov = 
 export const SKIN = ["#f1c7a0", "#e0ac84", "#c68a5e", "#9a6440", "#6e4429", "#f6d8bc"];
 const face2Cache = new Map<string, THREE.Texture>();
 export const faceTex2 = (e: Expr) => { let t = face2Cache.get(e); if (t) return t;
-  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d")!; const cx = 256, ey = 100;
+  const c = document.createElement("canvas"); c.width = 512; c.height = 300; const g = c.getContext("2d")!; const cx = 256, ey = 104;
   g.lineCap = "round"; g.lineJoin = "round";
-  const eye = (x: number, sq = 1, look = 0) => { g.fillStyle = "#fff"; g.strokeStyle = "#1a1210"; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 30, 36 * sq, 0, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = "#3a2414"; g.beginPath(); g.ellipse(x + look, ey + 4, 17, 21 * Math.min(1, sq + 0.1), 0, 0, 7); g.fill(); g.fillStyle = "#0a0604"; g.beginPath(); g.ellipse(x + look, ey + 4, 9, 12 * sq, 0, 0, 7); g.fill();
+  const eye = (x: number, sq = 1, look = 0) => { g.fillStyle = "#fff"; g.strokeStyle = "#1a1210"; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 38, 44 * sq, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#3a2414"; g.beginPath(); g.ellipse(x + look, ey + 4, 21, 26 * Math.min(1, sq + 0.1), 0, 0, 7); g.fill(); g.fillStyle = "#0a0604"; g.beginPath(); g.ellipse(x + look, ey + 4, 9, 12 * sq, 0, 0, 7); g.fill();
     g.fillStyle = "#fff"; g.beginPath(); g.arc(x + look - 6, ey - 6, 6, 0, 7); g.fill(); };
   const brow = (x: number, tilt: number, y = ey - 52) => { g.strokeStyle = "#2a1a10"; g.lineWidth = 11; g.beginPath(); g.moveTo(x - 26, y + tilt); g.quadraticCurveTo(x, y - 8, x + 26, y - tilt); g.stroke(); };
   if (e === "laugh") { g.strokeStyle = "#1a1210"; g.lineWidth = 10; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 64 - 22, ey + 6); g.quadraticCurveTo(cx + s * 64, ey - 22, cx + s * 64 + 22, ey + 6); g.stroke(); } }
@@ -212,7 +212,7 @@ export const avatar2 = (o: Av2O): Av => {
   mk(rbox(0.5, 0.3, 0.5, 0.08), skin, [0, 0.08, 0], head);
   mk(rbox(1.28, 1.22, 1.22, 0.36), skin, [0, 0.72, 0], head);
   const face = new THREE.MeshStandardMaterial({ map: faceTex2("smile"), transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-  const fm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), face); fm.position.set(0, 0.68, 0.615); fm.renderOrder = 2; head.add(fm);
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.74), face); fm.position.set(0, 0.7, 0.615); fm.renderOrder = 2; head.add(fm);
   const hc = P2(o.hairCol ?? "#5a3218", 0.55);
   const hs = o.hair ?? "short";
   if (hs !== "none") { mk(rbox(1.4, 0.42, 1.36, 0.16), hc, [0, 1.36, -0.03], head); mk(rbox(1.4, 0.95, 0.42, 0.14), hc, [0, 0.98, -0.5], head); for (const sx of [-1, 1]) mk(rbox(0.16, 0.6, 1.0, 0.06), hc, [sx * 0.68, 1.05, -0.14], head); }

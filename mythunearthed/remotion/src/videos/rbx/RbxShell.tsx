@@ -69,7 +69,7 @@ export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, v2 = f
       ) : null}
       {cap && v2 ? (
         <div style={{ position: "absolute", left: 40, right: 40, top: height * 0.6, display: "flex", justifyContent: "center" }}>
-          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: 62, color: isKey(cap.w[0]) ? "#ffe01e" : "#ffffff", WebkitTextStroke: "3px #000", paintOrder: "stroke fill", textShadow: "0 3px 6px rgba(0,0,0,0.6)", letterSpacing: 0.5 }}>{cap.w[0].replace(/[.,!?;:]+$/, "")}</div>
+          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: 78, color: isKey(cap.w[0]) ? "#ffe01e" : "#ffffff", WebkitTextStroke: "7px #000", paintOrder: "stroke fill", textShadow: "0 3px 6px rgba(0,0,0,0.6)", letterSpacing: 0.5 }}>{cap.w[0].replace(/[.,!?;:]+$/, "")}</div>
         </div>
       ) : cap ? (
         <div style={{ position: "absolute", left: 60, right: 60, top: height * capTop, display: "flex", justifyContent: "center" }}>
