@@ -185,7 +185,7 @@ export class BallPitStage extends RbxStage {
     this.theo.u.hand.add(this.strainer); mk(new THREE.SphereGeometry(0.5, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#d0d4da", metalness: 0.8, roughness: 0.3, side: THREE.DoubleSide }), [0, -0.9, 0.3], this.strainer);
     mk(box(0.1, 0.7, 0.1), P("#d0d4da", 0.3), [0, -0.3, 0.1], this.strainer);
     this.ivy = avatar2({ skin: SKIN[1], shirt: "#ff7ac0", print: "stripe", printCol: "#ffffff", pants: "#8a4ad8", shoes: "#ffffff", hair: "bun", hairCol: "#7a3e16" }); this.ivy.scale.setScalar(0.72); R.add(this.ivy);
-    this.ivy.u.hand.add(this.lolli); mk(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), P("#ffffff", 0.4), [0, -0.6, 0], this.lolli);
+    this.ivy.u.hand.add(this.lolli); this.stick = mk(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), P("#ffffff", 0.4), [0, -0.6, 0], this.lolli);
     this.gem = mk(diamondGeo(), new THREE.MeshBasicMaterial({ vertexColors: true }), [0, -1.4, 0], this.lolli); this.gem.scale.setScalar(1.35); this.gem.rotation.x = Math.PI;
     this.gem2 = mk(diamondGeo(), new THREE.MeshBasicMaterial({ vertexColors: true }), [0.3, 13.0, -21], R); this.gem2.scale.setScalar(1.6);
     this.ivy.u.head.add(this.crown); { const gm = GOLD(); mk(new THREE.CylinderGeometry(0.6, 0.6, 0.36, 8, 1, true), gm, [0, 1.6, 0], this.crown); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; mk(new THREE.ConeGeometry(0.12, 0.32, 4), gm, [0.58 * Math.sin(a), 1.92, 0.58 * Math.cos(a)], this.crown); } }
@@ -222,7 +222,7 @@ export class BallPitStage extends RbxStage {
       sh(T.hobbs, [OLD[0], 4.4, OLD[2]], 6.5, 8, 70, 40, 0.85),        // Mr. Hobbs, face close-up
       sh(T.dive, [-8.5, 5, -10], 18, 4, 105, 56, 0.9),                   // diving: balls fly
       sh(T.age, [-8, 3.8, -8], 13, 14, 100, 52, 0.88),                 // fifty-three
-      sh(T.sock, [-8.6, 3.6, -7.6], 10, 14, 80, 50, 0.86),             // one sock
+      sh(T.sock, [-8.8, 5.2, -7.8], 12, 10, 80, 54, 0.9),             // one sock
       sh(T.theo, [0, 3, 62], 46, 30, 90, 58, 0.85, 8),                  // high wide street establishing shot (HUSS-style)
       sh(T.theoW, [4, 3.4, 50], 15, 14, 92, 56, 0.9, 10),                // my name is Theo
       sh(T.every, [0, 4, -8], 32, 16, 85, 58, 0.92, 24),               // everybody digs (travel along the rim)
@@ -286,7 +286,7 @@ export class BallPitStage extends RbxStage {
     if (a.parent === this.root && p[1] < 0.5) { let b = this.blobs.get(a); if (!b) { if (!this.blobM) { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; const gr = g.createRadialGradient(64, 64, 10, 64, 64, 62); gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
         this.blobM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); } b = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8).rotateX(-Math.PI / 2), this.blobM); b.renderOrder = 2; this.root.add(b); this.blobs.set(a, b); }
       b.visible = true; b.position.set(p[0], 0.08, p[2]); b.rotation.y = ry; b.scale.setScalar(a.scale.x); } }
-  theoItems: THREE.Group[] = []; coinMs: THREE.Mesh[] = []; tools: THREE.Group[] = []; kids: Av[] = []; xhat!: THREE.Group; gem2!: THREE.Mesh; shoppers: Av[] = []; sea!: THREE.Mesh; piles!: THREE.Object3D; lamps: THREE.Object3D[] = []; signs = new Map<string, THREE.Object3D[]>(); walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D;
+  stick!: THREE.Mesh; theoItems: THREE.Group[] = []; coinMs: THREE.Mesh[] = []; tools: THREE.Group[] = []; kids: Av[] = []; xhat!: THREE.Group; gem2!: THREE.Mesh; shoppers: Av[] = []; sea!: THREE.Mesh; piles!: THREE.Object3D; lamps: THREE.Object3D[] = []; signs = new Map<string, THREE.Object3D[]>(); walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D;
   toonC: (m: any) => THREE.Material = (m) => m; blobs = new Map<Av, THREE.Mesh>(); blobM?: THREE.MeshBasicMaterial;
   starS?: THREE.Sprite;
   star(f: number, f0: number, f1: number, p: V3, h: number) { if (!this.starS) { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!; g.translate(128, 128); g.fillStyle = "#ffffff"; g.strokeStyle = "#ff4fa8"; g.lineWidth = 10; g.beginPath();
@@ -417,6 +417,7 @@ export class BallPitStage extends RbxStage {
       for (let it = 0; it < 4; it++) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a].position, B = L[b].position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
         if (d < 1.7 && Math.abs(A.y - B.y) < 3) { const k = (1.7 - d) / 2 / Math.max(d, 1e-3); A.x -= dx * k; A.z -= dz * k; B.x += dx * k; B.z += dz * k; if (it === 3 && d < 1.2) this.overlaps++; } } }
     // ---- camera ----
+    { const inHand = f >= T.held; this.stick.visible = !inHand; this.gem.position.set(0, inHand ? -0.55 : -1.4, inHand ? 0.15 : 0); }
     const gp = this.gemPos(); let cam: Cam;
     if (f >= T.held && f < T.replay) { const k = f < T.wasnt ? 3 : f < T.pink ? 0 : f < T.found ? 1 : 2, a = [{ d: 4, el: 6, az: 92, fov: 40 }, { d: 3, el: 10, az: 70, fov: 38 }, { d: 7, el: 14, az: 80, fov: 46 }, { d: 12, el: 4, az: 100, fov: 52 }][k];
       const t0 = [T.wasnt, T.pink, T.found, T.held][k], t1 = [T.pink, T.found, T.replay, T.wasnt][k], u = cl((f - t0) / Math.max(1, t1 - t0));
