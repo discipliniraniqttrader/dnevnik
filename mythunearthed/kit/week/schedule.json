@@ -477,5 +477,65 @@
   "pinned_comment": "Would you have been the runner in the calf skin?",
   "ready": true,
   "note": "RE-CUT v46: replace the scheduled upload (pirate i-EaWK4AolM 22.12 16:00 / bison RBGTmqdQrH8 22.12 20:00): set the old one to PRIVATE, upload these parts at the same slot."
+ },
+ {
+  "slot": "2026-12-24 18:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_snow_house.mp4",
+  "upload_dir": "topics/hr_snow_house/out/upload/",
+  "thumbnail": "thumbs/thumb_hr_snow_house.jpg",
+  "cover": "topics/hr_snow_house/out/upload/cover_hr_snow_house.jpg",
+  "title": "A Blizzard Comes Tonight. You Only Have Snow #shorts",
+  "description": "A blizzard is coming and it will be forty below. All you have is snow. A snow hole, a loose wall, then hard wind-packed blocks cut with a bone knife, laid in a spiral, a sunken cold-trap tunnel and a seal-oil lamp. This is how the Inuit built the igloo.\n#history #survival #inuit #igloo #shorts",
+  "tags": [
+   "igloo",
+   "inuit",
+   "survival",
+   "how to build an igloo",
+   "snow house",
+   "blizzard survival",
+   "cold survival",
+   "arctic",
+   "ancient technology",
+   "bushcraft",
+   "history",
+   "history reloaded",
+   "shorts"
+  ],
+  "pinned_comment": "Would you have trusted a house made of snow at forty below?",
+  "ready": false,
+  "note": "NOT READY: waiting for the WikiBrad voice (voices_b12/hr3/hr_snow_house.mp3) -> psalign -> mix -> render -> QA stills. Stills QA of the stage passed on placeholder timing."
+ },
+ {
+  "slot": "2026-12-24 21:00 Europe/Sofia",
+  "channels": [
+   "History Reloaded"
+  ],
+  "file": "media/hr_fire_fungus.mp4",
+  "upload_dir": "topics/hr_fire_fungus/out/upload/",
+  "thumbnail": "thumbs/thumb_hr_fire_fungus.jpg",
+  "cover": "topics/hr_fire_fungus/out/upload/cover_hr_fire_fungus.jpg",
+  "title": "The Frost Comes Tonight. You Only Have a Knife and a Stone #shorts",
+  "description": "Your fire is out and the frost will kill you before morning. All you have is a knife and a stone. Grass, shavings... then the horse-hoof fungus from a birch: its soft brown layer, pounded thin, catches a single spark. Vikings carried it in their fire kits, and Otzi the Iceman had it in his pouch 5,300 years ago.\n#history #survival #vikings #bushcraft #shorts",
+  "tags": [
+   "tinder fungus",
+   "amadou",
+   "fire starting",
+   "flint and steel",
+   "vikings",
+   "otzi",
+   "survival",
+   "bushcraft",
+   "ancient technology",
+   "how to make fire",
+   "history",
+   "history reloaded",
+   "shorts"
+  ],
+  "pinned_comment": "Have you ever seen this mushroom on a birch tree?",
+  "ready": false,
+  "note": "NOT READY: waiting for the WikiBrad voice (voices_b12/hr3/hr_fire_fungus.mp3) -> psalign -> mix -> render -> QA stills. Stills QA of the stage passed on placeholder timing."
  }
 ]
