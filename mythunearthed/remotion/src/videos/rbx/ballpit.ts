@@ -37,7 +37,7 @@ const sheep = () => { const g = new THREE.Group(); const w = P("#f6f4ee", 0.9), 
   const ch = mk(new THREE.TorusGeometry(0.72, 0.09, 8, 28), GOLD(), [0, 2.55, 1.45], g); ch.rotation.x = 1.0; return g; };
 
 export class BallPitStage extends RbxStage {
-  T = { s0: 0, check: sw(13, "check"), rakeW: sw(18, "rake"), blowW: sw(18, "leaf"), theoW: sw(10, "theo"), dinner: sw(11, "after"), xmas: sw(11, "even"), satW: sw(29, "town"), ocean: sw(0, "ocean"), nine: sw(0, "nine"), somewhere: sw(0, "somewhere"), diamond: sw(0, "diamond"), bottomW: sw(3, "bottom"), fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
+  T = { s0: 0, check: sw(13, "check"), rakeW: sw(18, "rake"), blowW: sw(18, "leaf"), theoW: sw(10, "theo"), dinner: sw(11, "after"), xmas: sw(11, "even"), satW: sw(29, "town"), ocean: sw(0, "hidden"), nine: sw(0, "nine"), somewhere: sw(0, "balls"), diamond: s(1) - 12, bottomW: sw(3, "bottom"), fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
     how: s(12), grab: s(13), throw: sw(13, "throw"), doris: s(14), coins: s(15), houses: s(16), gear: s(17), list: s(18), gary: s(19), monday: s(20), thurs: s(21), never: s(22),
     gran: s(23), clap: s(24), me: s(25), strain: s(26), ivy: s(27), lolli: s(28), sat: s(29), people: s(30), swarm: s(31), garyback: s(32), living: s(33), pool: s(34), puddle: s(35),
     one: s(36), held: sw(41, "held"), mayor: s(37), nothing: s(38), notone: s(39), faint: s(40), walk: s(41), wasnt: s(42), pink: s(43), found: s(44), replay: s(45), owns: s(46), see: s(47), end: BP_FRAMES };
@@ -230,7 +230,7 @@ export class BallPitStage extends RbxStage {
       sh(T.dinner, [0, 3, 80], 30, 22, 100, 56, 0.85, -10),             // after dinner: down the street, families with buckets
       sh(T.xmas, [SQ[0] + 14.4, 4, SQ[2] + 6], 11, 18, 75, 48, 0.85),     // even on Christmas: santa hat on the sheep statue
       sh(T.how, [5, 3.4, 49], 15, 15, 66, 56, 0.9),                     // here's how it works
-      sh(T.grab, [64, 3, 12], 16, 16, 105, 56, 0.88, 10),              // grab, check, throw to the sheep
+      sh(T.grab, [66.5, 3.5, 11], 18, 14, 95, 56, 0.9, 6),              // grab, check, throw to the sheep
       sh(T.doris, [69, 3.4, 11.5], 13, 10, 110, 52, 0.86),             // Doris
       sh(T.coins, [68, 3.6, 13], 15, 15, 100, 56, 0.9),                // two coins per ball
       sh(T.houses, [70, 4, 6], 22, 16, 70, 58, 0.9, 20),              // Doris owns four houses

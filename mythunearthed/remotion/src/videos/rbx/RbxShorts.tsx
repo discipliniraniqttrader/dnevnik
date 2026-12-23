@@ -17,3 +17,4 @@ import { BallPitStage, BPW, BP_FRAMES, BP_KEYS } from "./ballpit";
 export const RBX_BALL_TOTAL = BP_FRAMES;
 const mkP = () => new BallPitStage();
 export const RbxBallPit: React.FC = () => <RbxShell make={mkP} words={BPW} keys={BP_KEYS} v2 />;
+export const RbxBallPitClean: React.FC = () => <RbxShell make={mkP} words={[]} keys={BP_KEYS} v2 />;

@@ -182,3 +182,7 @@ Measured with the same tools:
   - Culling now tests against the shot's start and end cameras, so nothing toggles within a shot.
   - Hobbs and the mayor are exempt from culling in their own shots.
   - Lamps are hidden in the grandpa shot.
+
+## Voice note for next time
+- PJ's voice (ElevenLabs) is too slow for this format.
+- The target "In this town" voice is high-pitched, fast and energetic, at about 4.5+ words per second, like the laSenu Kokoro setup. Pick or tune for that before animating, because all timing hangs off the voice.
