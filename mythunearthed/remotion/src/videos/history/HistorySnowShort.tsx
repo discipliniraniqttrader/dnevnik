@@ -10,7 +10,7 @@ const TAGS = shTags();
 export const HistorySnowShort: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <HRShell make={make} words={SHW} fog="#e0e8f4" fogNear={120} fogFar={500} capTop={0.66} labelSize={46} reelKeys={SH_KEYS} capMax={6} toon mark="HISTORY RELOADED">
+    <HRShell make={make} words={SHW} fog="#e0e8f4" fogNear={120} fogFar={500} capTop={0.66} labelSize={64} reelKeys={SH_KEYS} capMax={6} toon mark="HISTORY RELOADED">
       {TAGS.map((t, i) => <TopTag key={i} f={f} a={t.a} b={t.b} text={t.text} col={t.col} size={t.size} stamp={t.stamp} />)}
     </HRShell>
   );
