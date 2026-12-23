@@ -60,3 +60,42 @@ Title formula: "<Threat> Comes Tonight. You Only Have <one humble thing>." Payof
 | 15 | Your Boat Sinks in a Lake at Night. You Only Have Your Clothes | Trouser float (an old navy drill; the trousers are knotted and filled with air) | 6 |
 
 **Picked for production:** #1 hr_snow_house and #2 hr_fire_fungus. Both are cold (the most relatable threat in December), both are verified techniques, and each has one big, readable action per shot: cutting and stacking blocks, a dome closing, sparks, a glowing ember, flames.
+
+## 4. UPDATE 23.12: 28-day Studio export (data/analytics/analytics_hr_28d_2026-12-23.csv)
+Engaged % = engaged views / views, the closest proxy we have for "stayed to watch".
+
+| Format | Clip | Views | Engaged % | % viewed |
+|---|---|---|---|---|
+| "How X did Y" (engineering) | Crane: "How 4 Romans Lifted What 50 Men Couldn't Move" | **14,496** | 58.2% | 84.7% |
+| | Siege mine: "How to Knock Down a Castle Without Touching It" | 6,105 | 49.7% | 78.5% |
+| | Garderobe: "Why Medieval Castles Had Toilets on the Outside" | 4,274 | 50.6% | 67.8% |
+| | Bomb: "How to Bounce a Bomb Into a Dam" | 3,179 | 50.5% | 81.6% |
+| "<Threat> tonight. You only have X" | Flood | 2,517 | 44.7% | 64.0% |
+| | Wolves | 1,460 | 45.5% | 62.7% |
+| | Sword | 1,436 | 41.3% | 63.1% |
+| | Bear | 1,266 | 45.3% | 82.4% |
+| | Lava | 1,200 | 39.5% | 69.0% |
+| | Pirates | 1,030 | 43.0% | 65.7% |
+| | Bison (live only since 22.12) | 662 | 50.8% | 69.4% |
+
+**Finding: the 'How X did Y' engineering titles beat the threat format.** Their top 4 average 7k views and about 52% engaged. The threat format sits at 1–2.5k views and 39–46% engaged; bison is the best of it at 51%.
+- The threat hook stops the scroll, but viewers don't stay as well (lower engaged %). The threat clips' average % viewed (about 67%) is also below the engineering ones' (about 78%).
+- The engineering winners share three things: a famous, nameable result; a paradox or number in the title ("4 Romans / 50 men", "without touching it"); and a build chain that ends on a visible payoff.
+- The owner insight still holds for **choosing topics** (a real, useful, forgotten technique). The data changes the **framing**.
+
+### New rule for the next topics: combine both
+1. **Topic**: a real, useful survival or engineering technique that people actually used (ancient, medieval or indigenous).
+2. **Title**: "How X did Y" with a concrete payoff number or paradox. For example:
+   - "How the Inuit Stayed Warm at -40° in a House Made of Snow"
+   - "How Vikings Lit a Fire With a Mushroom"
+   - "How Egyptians Kept Water Cold With No Fridge"
+   - "How 3 Men Caught 1,000 Fish With Sticks" (fish weir)
+   - "How the Romans Made Water Drinkable With Sand"
+3. **First sentence**: the threat plus a deadline, to keep the strong opening. The title carries the "How" and the number.
+4. **Ending**: the payoff number on screen (-40° outside vs. above freezing inside; 1,000 fish), then end.
+
+**Action for the two clips in production**: their titles have been re-framed in topics/<slug>/script.json and the schedule entries.
+- hr_snow_house: "How the Inuit Survived -40° in a House Made of Snow #shorts"
+- hr_fire_fungus: "How Vikings Lit a Fire With Only a Mushroom #shorts"
+
+The narration is unchanged; it is already recorded. Thumbnails keep the threat lines, as a test of a How-title with a threat thumbnail.
