@@ -535,7 +535,7 @@
    "shorts"
   ],
   "pinned_comment": "Have you ever seen this mushroom on a birch tree?",
-  "ready": false,
-  "note": "NOT READY: waiting for the WikiBrad voice (voices_b12/hr3/hr_fire_fungus.mp3) -> psalign -> mix -> render -> QA stills. Stills QA of the stage passed on placeholder timing."
+  "ready": true,
+  "note": "QA passed 23.12: 1118 frames, 37.3 s, -14.1 LUFS, no freeze/black, stills sheet topics/hr_fire_fungus/stills_qa_final.jpg. Upload file topics/hr_fire_fungus/out/upload/hr_fire_fungus.mp4. Not made for kids. Custom thumbnail."
  }
 ]
