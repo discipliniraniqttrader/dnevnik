@@ -317,7 +317,7 @@ export class BallPitStage extends RbxStage {
       for (let j = 0; j < 2; j++) { const u = ((t * (0.9 + 0.3 * hash(i))) + hash(i * 3 + j * 0.5) + j * 0.5) % 1, d = 5 + 3 * hash(i + j);
         fl([M[0] + (r0 + d * u) * Math.sin(ang + 0.2 * (j - 0.5)), y0 + 7 * u - (7 + y0 * 0.6) * u * u, M[2] + (r0 + d * u) * Math.cos(ang + 0.2 * (j - 0.5))]); } }
     if (f >= T.guy && f < T.theo) for (let i = 0; i < 5; i++) { const u = ((f / 30 + i * 0.3) % 1.5) / 1.5; fl([OLD[0] - 1 - 5 * u, 1.5 + 6 * u - 7 * u * u, OLD[2] - 1.5 - 3 * u + i * 0.7]); }
-    if (f >= T.check && f < T.throw) fl([SHEEP[0] - 6.3, 5.2, SHEEP[2] + 0.6]); if (f >= T.throw + 12 && f < T.throw + 34) { const u = (f - T.throw - 12) / 22; fl([lerp(SHEEP[0] - 6, SHEEP[0] - 0.5, u), 5 + 3 * u - 4 * u * u, lerp(SHEEP[2] + 0.5, SHEEP[2] + 1.6, u)]); }
+    if (f >= T.check && f < T.throw) fl([SHEEP[0] - 6.3, 5.2, SHEEP[2] + 0.6]); if (f >= T.throw + 6 && f < T.doris + 24) { const u = cl((f - T.throw - 6) / 11), A = [SHEEP[0] - 6.4, 5.9, SHEEP[2] + 0.9], B = [SHEEP[0] - 1.4, 3.9, SHEEP[2] + 2.0]; fl([lerp(A[0], B[0], u), lerp(A[1], B[1], u) + 3 * Math.sin(Math.PI * u), lerp(A[2], B[2], u)]); }
     if (f >= T.clap + 6 && f < T.me) for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, u = cl((f - T.clap - 6) / 40 + 0.1 * hash(i)); fl([GRAN[0] + Math.cos(a) * (1.5 + 10 * u), 0.62, GRAN[2] + Math.sin(a) * (1.5 + 10 * u)]); }
     if (f >= T.swarm && f < T.one) for (let i = 0; i < 80; i++) { const a = hash(i * 2.2) * Math.PI * 2, u = ((f / 30) * (0.7 + 0.4 * hash(i)) + hash(i * 5)) % 1, r0 = MR * lv * 0.5, r1 = r0 + 14 + 8 * hash(i + 1);
       const h0 = MH * lv * 0.6; fl([M[0] + Math.cos(a) * lerp(r0, r1, u), Math.max(0.6, h0 + 9 * u - (h0 + 9) * u * u), M[2] + Math.sin(a) * lerp(r0, r1, u)]); }
@@ -359,7 +359,7 @@ export class BallPitStage extends RbxStage {
     if (f >= T.one) this.av(this.old, [-4.5, 0, -15.5], Math.atan2(4.5, -4.5), "idle", t, f >= T.nothing ? "shock" : "smile");
     // ---- Doris ----
     const g = this.sheep; g.rotation.set(0, 0, 0);
-    if (f < T.one) { g.position.set(SHEEP[0], 1.2, SHEEP[2]); g.rotation.y = -0.6; }
+    if (f < T.one) { g.position.set(SHEEP[0], 1.2, SHEEP[2]); g.rotation.y = -0.6; if (f >= T.throw + 17 && f < T.doris + 24) { const v = f - T.throw - 17; g.rotation.x = 0.12 * Math.sin(v * 0.25); g.rotation.y = -0.6 + 0.15 * Math.sin(v * 0.18); } }
     else { g.position.set(-6, 0, -16.5); g.rotation.y = Math.atan2(6, -3.5); if (f >= T.faint) { const st = cl((f - T.faint) / 6), k = E(f, T.faint + 8, T.faint + 18), b = f > T.faint + 18 ? Math.abs(Math.sin((f - T.faint - 18) * 0.35)) * Math.exp(-(f - T.faint - 18) / 8) : 0;
       g.scale.set(1 + 0.06 * st * (1 - k), 1 + 0.12 * st * (1 - k), 1); if (f < T.faint + 8) g.rotation.x = 0.03 * Math.sin(f * 2.5) * st;
       g.rotation.z = Math.PI * k; g.position.y = 3.9 * Math.sin(Math.PI * 0.5 * k) + 1.2 * b + (k > 0 && k < 1 ? 1.2 * Math.sin(Math.PI * k) : 0); } else g.scale.set(1, 1, 1); }
@@ -367,7 +367,7 @@ export class BallPitStage extends RbxStage {
       if (f >= T.gear + 8 + 5 * k && f < T.gear + 26 + 5 * k) { const u = (f - T.gear - 8 - 5 * k) / 18; c.visible = true; c.position.set(lerp(STAND[0] - 1.6, STAND[0], u), 3.4 + 2 * u - 2 * u * u, lerp(STAND[2] + 2.2, STAND[2] + 0.2, u)); c.rotation.set(f * 0.4, 0, f * 0.3); } });
     this.houses4.visible = true;
     // ---- feeder: grabs, checks and throws ----
-    this.av(this.feeder, [SHEEP[0] - 6.5, 0, SHEEP[2] + 0.5], 1.2, f >= T.grab && f < T.check ? "dig" : f >= T.check && f < T.throw ? "hold" : f >= T.throw && f < T.doris ? "throw" : f >= T.coins + 10 && f < T.houses ? "hold" : "idle", f >= T.throw && f < T.doris ? (f - T.throw) / 30 : t, f >= T.check && f < T.throw ? "smirk" : "grin"); this.feeder.visible = f < T.sat;
+    this.av(this.feeder, [SHEEP[0] - 6.5, 0, SHEEP[2] + 0.5], 1.2, f >= T.grab && f < T.check ? "dig" : f >= T.check && f < T.throw ? "hold" : f >= T.throw && f < T.throw + 12 ? "throw" : f >= T.throw && f < T.doris ? "point" : f >= T.coins + 10 && f < T.houses ? "hold" : "idle", f >= T.throw && f < T.doris ? (f - T.throw) / 30 + 0.3 : t, f >= T.check && f < T.throw ? "smirk" : "grin"); this.feeder.visible = f < T.sat;
     // ---- Gary + bulldozer ----
     const gy = this.gary; gy.visible = false;
     if (f < T.monday) { const u = E(f, T.gary - 6, T.monday - 4); this.dozer.position.set(lerp(26, 12, u), 0.12 * Math.abs(Math.sin(f * 0.9)) * (u < 1 ? 1 : 0), lerp(4, -10, u)); this.dozer.rotation.set(0, lerp(-0.9, 0.6, u), 0); this.dozer.add(gy); this.av(gy, [0, 2.0, -0.8], 0, "sit", t, u < 1 ? "grin" : "laugh"); gy.u.lA.rotation.set(-1.3, 0, 0.1); gy.u.rA.rotation.set(-1.3 + 0.15 * Math.sin(f * 0.8), 0, -0.1); gy.visible = true; }

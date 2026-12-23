@@ -16,6 +16,7 @@ import { HistoryBearShort, HR_BEAR_TOTAL } from "./videos/history/HistoryBearSho
 import { HistoryLavaShort, HR_LAVA_TOTAL } from "./videos/history/HistoryLavaShort";
 import { HistoryPirateShort, HR_PIRATE_TOTAL } from "./videos/history/HistoryPirateShort";
 import { HistoryBisonShort, HR_BISON_TOTAL } from "./videos/history/HistoryBisonShort";
+import { HistorySnowShort, HR_SNOW_TOTAL } from "./videos/history/HistorySnowShort";
 import { HistoryMulberryShort, HR_MULBERRY_TOTAL } from "./videos/history/HistoryMulberryShort";
 import { HistorySubmarineShort, HR_SUBMARINE_TOTAL } from "./videos/history/HistorySubmarineShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
@@ -39,6 +40,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HistoryLavaShort" component={HistoryLavaShort} durationInFrames={HR_LAVA_TOTAL} {...V} />
     <Composition id="HistoryPirateShort" component={HistoryPirateShort} durationInFrames={HR_PIRATE_TOTAL} {...V} />
     <Composition id="HistoryBisonShort" component={HistoryBisonShort} durationInFrames={HR_BISON_TOTAL} {...V} />
+    <Composition id="HistorySnowShort" component={HistorySnowShort} durationInFrames={HR_SNOW_TOTAL} {...V} />
     <Composition id="HistoryMulberryShort" component={HistoryMulberryShort} durationInFrames={HR_MULBERRY_TOTAL} {...V} />
     <Composition id="HistorySubmarineShort" component={HistorySubmarineShort} durationInFrames={HR_SUBMARINE_TOTAL} {...V} />
     <Composition id="HRElephantTest" component={HRElephantTest} durationInFrames={10} {...V} />
