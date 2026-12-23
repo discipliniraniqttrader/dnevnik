@@ -98,7 +98,7 @@ export const avatar = (o: AvO): Av => {
 export const setFace = (a: Av, e: Expr) => { if (a.u.expr === e) return; a.u.expr = e; a.u.face.map = FACE_STYLE.v3 ? faceTex3(e) : (a.u as { v2?: boolean }).v2 ? faceTex2(e) : faceTex(e); a.u.face.needsUpdate = true; };
 
 /** pose by name; ph = seconds-ish phase. Resets every joint first. */
-export type Pose = "idle" | "walk" | "run" | "point" | "laugh" | "jump" | "flail" | "sit" | "wave" | "cheer" | "build" | "drink" | "fall" | "dance";
+export type Pose = "idle" | "walk" | "run" | "point" | "laugh" | "jump" | "flail" | "sit" | "wave" | "cheer" | "build" | "drink" | "fall" | "dance" | "dig" | "throw" | "clap" | "hold" | "give" | "dive" | "cross" | "pickup";
 export const pose = (a: Av, p: Pose, ph: number, k = 1) => {
   const { lA, rA, lL, rL, body, head } = a.u; const s = Math.sin;
   lA.rotation.set(0, 0, 0); rA.rotation.set(0, 0, 0); lL.rotation.set(0, 0, 0); rL.rotation.set(0, 0, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
@@ -117,6 +117,14 @@ export const pose = (a: Av, p: Pose, ph: number, k = 1) => {
     case "build": rA.rotation.x = -1.2 - 0.9 * Math.abs(s(ph * 10)); lA.rotation.x = -0.9; body.rotation.x = 0.1; break;
     case "drink": rA.rotation.x = -2.2; rA.rotation.z = -0.5; head.rotation.x = -0.35; break;
     case "fall": lA.rotation.z = -2.8; rA.rotation.z = 2.8; lL.rotation.x = 0.5; rL.rotation.x = -0.5; body.rotation.x = 0.4 * s(ph * 6); break;
+    case "dig": { const c = s(ph * 7), d = Math.max(0, c); body.rotation.x = 0.35 + 0.25 * d; rA.rotation.x = -0.6 - 1.2 * (1 - d); lA.rotation.x = -0.4 - 1.0 * (1 - d); rA.rotation.z = 0.15; lA.rotation.z = -0.15; head.rotation.x = 0.25; lL.rotation.x = -0.25; rL.rotation.x = 0.15; break; }
+    case "throw": { const u = (ph * 1.2) % 1, w = u < 0.55 ? u / 0.55 : 1 - (u - 0.55) / 0.45; rA.rotation.x = -3.0 * w + 0.4 * (1 - w); body.rotation.x = -0.25 * w + 0.2 * (1 - w); lA.rotation.x = -1.0; lL.rotation.x = -0.4 * (1 - w); break; }
+    case "clap": { const k2 = Math.abs(s(ph * 10)); lA.rotation.set(-1.4, 0, -0.55 * k2); rA.rotation.set(-1.4, 0, 0.55 * k2); head.rotation.x = -0.1; break; }
+    case "hold": rA.rotation.z = 3.0 + 0.05 * s(ph * 4); lA.rotation.z = -0.25; body.rotation.x = -0.12; head.rotation.x = -0.25; body.position.y = 0.05 * s(ph * 4); break;
+    case "give": rA.rotation.x = -1.45; rA.rotation.z = 0.12; body.rotation.x = 0.1; head.rotation.x = 0.1; lA.rotation.z = -0.1; break;
+    case "dive": body.rotation.x = 1.35; lA.rotation.x = -3.0; rA.rotation.x = -3.0; lL.rotation.x = 0.2; rL.rotation.x = -0.2; break;
+    case "cross": lA.rotation.set(-1.3, 0, 0.9); rA.rotation.set(-1.3, 0, -0.9); body.rotation.x = -0.08; head.rotation.y = 0.2 * s(ph * 1.5); break;
+    case "pickup": { const u = Math.min(1, (ph % 3) / 1.2); body.rotation.x = 1.0 * (1 - u); rA.rotation.x = -0.8 * (1 - u); rA.rotation.z = 3.0 * u; lA.rotation.x = -0.6 * (1 - u); break; }
     case "dance": lA.rotation.z = -1.5 - 1.0 * s(ph * 10); rA.rotation.z = 1.5 - 1.0 * s(ph * 10); body.rotation.y = 0.5 * s(ph * 5); body.position.y = 0.3 * Math.abs(s(ph * 10)); break;
   }
   if (k < 1) { /* reserved */ }

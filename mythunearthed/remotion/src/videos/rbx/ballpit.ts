@@ -37,7 +37,7 @@ const sheep = () => { const g = new THREE.Group(); const w = P("#f6f4ee", 0.9), 
   const ch = mk(new THREE.TorusGeometry(0.72, 0.09, 8, 28), GOLD(), [0, 2.55, 1.45], g); ch.rotation.x = 1.0; return g; };
 
 export class BallPitStage extends RbxStage {
-  T = { s0: 0, theoW: sw(10, "theo"), dinner: sw(11, "after"), xmas: sw(11, "even"), satW: sw(29, "town"), ocean: sw(0, "ocean"), nine: sw(0, "nine"), somewhere: sw(0, "somewhere"), diamond: sw(0, "diamond"), bottomW: sw(3, "bottom"), fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
+  T = { s0: 0, check: sw(13, "check"), rakeW: sw(18, "rake"), blowW: sw(18, "leaf"), theoW: sw(10, "theo"), dinner: sw(11, "after"), xmas: sw(11, "even"), satW: sw(29, "town"), ocean: sw(0, "ocean"), nine: sw(0, "nine"), somewhere: sw(0, "somewhere"), diamond: sw(0, "diamond"), bottomW: sw(3, "bottom"), fist: s(1), worth: s(2), bottom: s(3), guy: s(4), hobbs: s(5), dive: s(7), age: s(8), sock: s(9), theo: s(10), every: sw(10, "everybody"), sched: s(11),
     how: s(12), grab: s(13), throw: sw(13, "throw"), doris: s(14), coins: s(15), houses: s(16), gear: s(17), list: s(18), gary: s(19), monday: s(20), thurs: s(21), never: s(22),
     gran: s(23), clap: s(24), me: s(25), strain: s(26), ivy: s(27), lolli: s(28), sat: s(29), people: s(30), swarm: s(31), garyback: s(32), living: s(33), pool: s(34), puddle: s(35),
     one: s(36), held: sw(41, "held"), mayor: s(37), nothing: s(38), notone: s(39), faint: s(40), walk: s(41), wasnt: s(42), pink: s(43), found: s(44), replay: s(45), owns: s(46), see: s(47), end: BP_FRAMES };
@@ -197,6 +197,13 @@ export class BallPitStage extends RbxStage {
     this.gary = avatar2(PLAYER2(5, { hat: "hard", hatCol: "#ffb21e", hair: "short" })); R.add(this.gary);
     this.feeder = avatar2(PLAYER2(2)); R.add(this.feeder);
     for (let i = 0; i < 18; i++) { const a = avatar2(PLAYER2(i + 7)); R.add(a); this.crowd.push(a); }
+    for (let k = 0; k < 2; k++) { const c = mk(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 18), GOLD(), [0, 0, 0], R); c.visible = false; this.coinMs.push(c); }
+    this.crowd.forEach((a, i) => { const g = new THREE.Group(); if (i % 2) { mk(new THREE.TorusGeometry(0.55, 0.07, 8, 18).rotateX(Math.PI / 2), P(COLS[i % 7]), [0, -1.6, 0.4], g); mk(box(0.1, 1.8, 0.1), P("#c8a060"), [0, -0.7, 0.1], g); }
+      else { mk(box(0.1, 2.0, 0.1), P("#c8a060"), [0, -0.8, 0.1], g); mk(box(1.1, 0.15, 0.15), P("#555"), [0, -1.8, 0.1], g); } a.u.hand.add(g); this.tools.push(g); });
+    { const net = new THREE.Group(); mk(new THREE.TorusGeometry(0.55, 0.07, 8, 18).rotateX(Math.PI / 2), P("#e83a3a"), [0, -1.7, 0.3], net); mk(box(0.1, 1.9, 0.1), P("#c8a060"), [0, -0.8, 0.1], net);
+      const rake = new THREE.Group(); mk(box(0.1, 2.0, 0.1), P("#c8a060"), [0, -0.9, 0.1], rake); mk(box(1.1, 0.15, 0.15), P("#555"), [0, -1.9, 0.1], rake);
+      const blow = new THREE.Group(); mk(box(0.8, 0.7, 1.0), P("#ff7a1a"), [0, -0.5, 0.2], blow); mk(new THREE.CylinderGeometry(0.14, 0.2, 1.4, 10).rotateX(Math.PI / 2), P("#8a8a90"), [0, -0.5, 1.2], blow);
+      this.theoItems = [net, rake, blow]; for (const g of this.theoItems) { this.theo.u.hand.add(g); g.visible = false; } }
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 10, 48), new THREE.MeshBasicMaterial({ color: "#ffe01e", depthTest: false, transparent: true })); this.ring.renderOrder = 20; R.add(this.ring);
     // ---- shots: player camera (wide, above head height, 2+ people), slow travelling moves (daz) ----
     const sh = (t: number, c: V3, d: number, el: number, az: number, fov = 56, push = 0.9, daz = 0) => shot(t, c, d, el, az, fov, Math.min(push, 0.8), daz || (hash(t) > 0.5 ? 7 : -7));
@@ -213,7 +220,7 @@ export class BallPitStage extends RbxStage {
       sh(T.bottomW, [0, 12.6, -17.5], 9.5, 16, 96, 45, 0.85),               // punch-in on "bottom"
       sh(T.guy, [-9, 3, -8], 22, 14, 110, 56, 0.9, -12),               // see that guy?
       sh(T.hobbs, [OLD[0], 4.4, OLD[2]], 6.5, 8, 70, 40, 0.85),        // Mr. Hobbs, face close-up
-      sh(T.dive, [-9, 3, -8], 15, 16, 60, 56, 0.88),                   // diving: balls fly
+      sh(T.dive, [-8.5, 5, -10], 18, 4, 105, 56, 0.9),                   // diving: balls fly
       sh(T.age, [-8, 3.8, -8], 13, 14, 100, 52, 0.88),                 // fifty-three
       sh(T.sock, [-8.6, 3.6, -7.6], 10, 14, 80, 50, 0.86),             // one sock
       sh(T.theo, [0, 3, 62], 46, 30, 90, 58, 0.85, 8),                  // high wide street establishing shot (HUSS-style)
@@ -228,15 +235,15 @@ export class BallPitStage extends RbxStage {
       sh(T.coins, [68, 3.6, 13], 15, 15, 100, 56, 0.9),                // two coins per ball
       sh(T.houses, [70, 4, 6], 22, 16, 70, 58, 0.9, 20),              // Doris owns four houses
       sh(T.gear, [-81, 3, 3], 16, 20, 60, 56, 0.9),                    // gear
-      sh(T.list, [-80, 2.6, 2], 8, 28, 140, 46, 0.85),                  // net, rake, leaf blower
+      sh(T.list, [-80.5, 3.4, 3.5], 10, 8, 140, 52, 0.9),                  // net, rake, leaf blower
       sh(T.gary, [14, 3, -12], 15, 24, 75, 56, 0.9),                   // Gary's bulldozer
       sh(T.monday, [10, 4, -16], 24, 16, 120, 58, 0.9, -15),           // drove it in on Monday
       sh(T.thurs, [7, 7.5, -15], 18, 30, 80, 54, 0.86),                // found the bulldozer on Thursday
       sh(T.never, [7, 8, -15], 22, 30, 100, 54, 0.88),                // empty seat
-      sh(T.gran, [-14, 3.4, 5], 16, 15, 30, 56, 0.9),                  // grandpa
+      sh(T.gran, [-14, 3.4, 4], 15, 14, 150, 56, 0.9),                  // grandpa
       sh(T.clap, [-14, 3.2, 3], 18, 16, 70, 58, 0.9, 12),              // he claps, balls roll away
       sh(T.me, [0, 3, 60], 40, 28, 100, 58, 0.85, -8),                  // high street establishing shot, Theo by his house                      // and me?
-      sh(T.strain, [5, 2.8, 50.3], 8, 14, 70, 48, 0.86),                // a pasta strainer
+      sh(T.strain, [5, 3.4, 50.3], 15, 18, 95, 52, 0.88),                // a pasta strainer
       sh(T.ivy, [5.6, 2.6, 50.6], 10, 14, 100, 52, 0.88),               // Ivy, four
       sh(T.lolli, [6.2, 2.2, 50.8], 8, 12, 120, 50, 0.88),              // her lollipop (the gem is right there)
       sh(T.sat, [0, 3, 18], 52, 32, 95, 58, 0.85, 10),                  // high wide over the square
@@ -272,14 +279,14 @@ export class BallPitStage extends RbxStage {
     this.hemi.intensity = this.base.hemi = 0.6; this.sun.intensity = this.base.sun = 3.0; this.sun.shadow.mapSize.set(4096, 4096); const sc = this.sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.updateProjectionMatrix();
     { const c2 = document.createElement("canvas"); c2.width = c2.height = 256; const g = c2.getContext("2d")!; g.fillStyle = "#4fbf4a"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#62cf58"; g.fillRect(6, 6, 116, 116); g.fillRect(134, 134, 116, 116); g.fillStyle = "#58c850"; g.fillRect(134, 6, 116, 116); g.fillRect(6, 134, 116, 116);
       const tx = new THREE.CanvasTexture(c2); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(120, 120); tx.anisotropy = 16; this.ground.material = this.toonC(new THREE.MeshLambertMaterial({ map: tx })); this.tufts.visible = false; }
-    this.shakes = [[T.monday + 8, 0.5], [T.swarm, 0.6], [T.clap + 4, 0.4], [T.faint + 4, 0.5], [T.nothing, 0.3]];
+    this.shakes = [[T.monday + 8, 0.5], [T.swarm, 0.6], [T.clap + 4, 0.4], [T.faint + 4, 0.5]];
   }
   level(f: number) { const T = this.T; return f < T.pool ? 1 : f < T.puddle ? lerp(1, 0.4, E(f, T.pool, T.puddle)) : f < T.one ? lerp(0.4, 0.1, E(f, T.puddle, T.one)) : lerp(0.1, 0, E(f, T.one, T.one + 8)); }
   av(a: Av, p: V3, ry: number, ps: Pose, t: number, e: Expr) { a.visible = true; a.position.set(...p); a.rotation.set(0, ry, 0); pose(a, ps, t); setFace(a, e);
     if (a.parent === this.root && p[1] < 0.5) { let b = this.blobs.get(a); if (!b) { if (!this.blobM) { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; const gr = g.createRadialGradient(64, 64, 10, 64, 64, 62); gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
         this.blobM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); } b = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8).rotateX(-Math.PI / 2), this.blobM); b.renderOrder = 2; this.root.add(b); this.blobs.set(a, b); }
       b.visible = true; b.position.set(p[0], 0.08, p[2]); b.rotation.y = ry; b.scale.setScalar(a.scale.x); } }
-  kids: Av[] = []; xhat!: THREE.Group; gem2!: THREE.Mesh; shoppers: Av[] = []; sea!: THREE.Mesh; piles!: THREE.Object3D; lamps: THREE.Object3D[] = []; signs = new Map<string, THREE.Object3D[]>(); walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D;
+  theoItems: THREE.Group[] = []; coinMs: THREE.Mesh[] = []; tools: THREE.Group[] = []; kids: Av[] = []; xhat!: THREE.Group; gem2!: THREE.Mesh; shoppers: Av[] = []; sea!: THREE.Mesh; piles!: THREE.Object3D; lamps: THREE.Object3D[] = []; signs = new Map<string, THREE.Object3D[]>(); walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D;
   toonC: (m: any) => THREE.Material = (m) => m; blobs = new Map<Av, THREE.Mesh>(); blobM?: THREE.MeshBasicMaterial;
   starS?: THREE.Sprite;
   star(f: number, f0: number, f1: number, p: V3, h: number) { if (!this.starS) { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!; g.translate(128, 128); g.fillStyle = "#ffffff"; g.strokeStyle = "#ff4fa8"; g.lineWidth = 10; g.beginPath();
@@ -310,16 +317,16 @@ export class BallPitStage extends RbxStage {
       for (let j = 0; j < 2; j++) { const u = ((t * (0.9 + 0.3 * hash(i))) + hash(i * 3 + j * 0.5) + j * 0.5) % 1, d = 5 + 3 * hash(i + j);
         fl([M[0] + (r0 + d * u) * Math.sin(ang + 0.2 * (j - 0.5)), y0 + 7 * u - (7 + y0 * 0.6) * u * u, M[2] + (r0 + d * u) * Math.cos(ang + 0.2 * (j - 0.5))]); } }
     if (f >= T.guy && f < T.theo) for (let i = 0; i < 5; i++) { const u = ((f / 30 + i * 0.3) % 1.5) / 1.5; fl([OLD[0] - 1 - 5 * u, 1.5 + 6 * u - 7 * u * u, OLD[2] - 1.5 - 3 * u + i * 0.7]); }
-    if (f >= T.grab && f < T.coins) { const u = ((f - T.grab) / 30) % 1; fl([lerp(SHEEP[0] - 6, SHEEP[0] - 0.5, u), 4 + 3 * u - 4 * u * u, lerp(SHEEP[2] + 0.5, SHEEP[2] + 1.6, u)]); }
+    if (f >= T.check && f < T.throw) fl([SHEEP[0] - 6.3, 5.2, SHEEP[2] + 0.6]); if (f >= T.throw + 12 && f < T.throw + 34) { const u = (f - T.throw - 12) / 22; fl([lerp(SHEEP[0] - 6, SHEEP[0] - 0.5, u), 5 + 3 * u - 4 * u * u, lerp(SHEEP[2] + 0.5, SHEEP[2] + 1.6, u)]); }
     if (f >= T.clap + 6 && f < T.me) for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, u = cl((f - T.clap - 6) / 40 + 0.1 * hash(i)); fl([GRAN[0] + Math.cos(a) * (1.5 + 10 * u), 0.62, GRAN[2] + Math.sin(a) * (1.5 + 10 * u)]); }
     if (f >= T.swarm && f < T.one) for (let i = 0; i < 80; i++) { const a = hash(i * 2.2) * Math.PI * 2, u = ((f / 30) * (0.7 + 0.4 * hash(i)) + hash(i * 5)) % 1, r0 = MR * lv * 0.5, r1 = r0 + 14 + 8 * hash(i + 1);
       const h0 = MH * lv * 0.6; fl([M[0] + Math.cos(a) * lerp(r0, r1, u), Math.max(0.6, h0 + 9 * u - (h0 + 9) * u * u), M[2] + Math.sin(a) * lerp(r0, r1, u)]); }
     this.fly.count = n; this.fly.instanceMatrix.needsUpdate = true; this.fly.visible = n > 0;
     // ---- the last ball: on the floor, then lifted by the mayor ----
-    this.lastBall.visible = f >= T.one - 2; this.lastBall.position.set(CENTER[0], 0.62 + 2.6 * E(f, T.mayor + 6, T.mayor + 22), CENTER[2] + 0.8 * E(f, T.mayor + 6, T.mayor + 22));
+    this.lastBall.visible = f >= T.one - 2; this.lastBall.position.set(CENTER[0], 0.62, CENTER[2]);
     // ---- Theo ----
     const m = this.theo; this.strainer.visible = f >= T.me && f < T.sat;
-    if (f < T.sat) { const ps: Pose = f >= T.theo && f < T.how ? "wave" : f >= T.how && f < T.gear ? "point" : f >= T.strain && f < T.ivy ? "build" : "idle";
+    if (f < T.sat) { const ps: Pose = f >= T.theo && f < T.how ? "wave" : f >= T.how && f < T.gear ? "point" : f >= T.gear && f < T.list ? "give" : f >= T.list && f < T.gary ? "hold" : f >= T.strain && f < T.ivy ? "dig" : "idle";
       const pos: V3 = f >= T.gear && f < T.gary ? [STAND[0] - 2.2, 0, STAND[2] + 2.6] : HOME; const wk = 0;
       this.av(m, [pos[0] - 1.5 * wk, 0, pos[2] - 8 * wk], f >= T.gear && f < T.gary ? 0.9 : 0.15, wk > 0.02 ? "run" : ps, t, f >= T.how ? "grin" : f < T.fist ? "grin" : (["smile", "smirk"] as Expr[])[Math.floor(t / 1.4) % 2]); }
     else if (f < T.one) { const u = E(f, T.sat + 20, T.swarm + 20); this.av(m, [lerp(2, 6, u), 0, lerp(20, -8, u)], Math.PI, u > 0 && u < 1 ? "run" : f < T.people ? "point" : "build", t, "angry"); if (f < T.people) m.rotation.y = 0; }
@@ -336,13 +343,16 @@ export class BallPitStage extends RbxStage {
     this.gem2.visible = f >= T.diamond && f < T.fist; if (this.gem2.visible) { this.gem2.rotation.y = f * 0.05; this.star(f, T.diamond, T.fist, [0.9, 13.7, -20.6], 0.9); }
     // ---- Ivy: always holding the "lollipop" ----
     const iv = this.ivy; this.crown.visible = f >= T.owns;
-    if (f < T.sat) { const wk = 0; this.av(iv, [IVY0[0] - 1 * wk, 0, IVY0[2] - 8 * wk], wk > 0 ? 0.1 : -0.25, wk > 0.02 ? "run" : "drink", t * 1.2, wk > 0 ? "grin" : "smile"); if (wk > 0.02) iv.u.rA.rotation.set(-0.6, 0, 0.3); }
+    if (f < T.sat) { this.av(iv, IVY0, -0.25, f >= T.ivy ? "sit" : "drink", t * 1.2, f >= T.lolli ? "happy" : "smile"); if (f >= T.ivy) { iv.u.rA.rotation.set(-1.9, 0, -0.2); iv.position.y = 0.55; } }
     else if (f < T.walk) { const u = E(f, T.people, T.one); this.av(iv, [lerp(4.4, 9, u), 0, lerp(20.8, -10, u)], f < T.people ? -0.25 : Math.PI, u > 0 && u < 1 ? "walk" : "drink", t, "smile"); }
     else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
       if (u >= 1) { iv.u.rA.rotation.set(0, 0, 2.7); } }
     // ---- Mr. Hobbs ----
     this.sock.visible = f >= T.sock && f < T.theo;
-    this.av(this.old, OLD, 0.25, f >= T.dive && f < T.age ? "build" : f >= T.sock && f < T.theo ? "point" : "idle", t, f >= T.age && f < T.sock ? "sad" : "smile");
+    this.av(this.old, OLD, 0.25, f >= T.sock && f < T.theo ? "hold" : "idle", t, f >= T.age && f < T.sock ? "sad" : "smile");
+    if (f >= T.dive && f < T.age) { const u = E(f, T.dive + 4, T.dive + 22), dir = Math.atan2(M[0] - OLD[0], M[2] - OLD[2]), dd = 3.5 * u;
+      this.av(this.old, [OLD[0] + dd * Math.sin(dir), (u < 0.8 ? 1.2 + 7 * Math.sin(Math.PI * 0.62 * u / 0.8) : lerp(7.2, -2, (u - 0.8) / 0.2)), OLD[2] + dd * Math.cos(dir)], dir, u > 0.02 ? "dive" : "jump", t, "grin");
+      if (u > 0.85) { const v = cl((f - T.dive - 22) / 16); for (let i = 0; i < 10; i++) { const an = i * 0.63; fl([OLD[0] + 3.5 * Math.sin(dir) + Math.cos(an) * 3 * v, 2 + 6 * v - 7 * v * v, OLD[2] + 3.5 * Math.cos(dir) + Math.sin(an) * 3 * v]); } this.fly.count = n; this.fly.instanceMatrix.needsUpdate = true; this.fly.visible = true; } }
     if (f >= T.sock && f < T.theo) this.old.u.rA.rotation.set(0, 0, 2.6);
     if (f >= T.guy && f < T.dive) setFace(this.old, f < T.hobbs ? "bored" : (["smirk", "bored", "grin"] as Expr[])[Math.floor((f - T.hobbs) / 9) % 3]);
     if (f >= T.people && f < T.one) { const u = E(f, T.people, T.swarm); this.av(this.old, [lerp(OLD[0], -4, u), 0, lerp(OLD[2], -14, u)], Math.PI, u < 1 ? "run" : "build", t, "angry"); }
@@ -351,10 +361,11 @@ export class BallPitStage extends RbxStage {
     const g = this.sheep; g.rotation.set(0, 0, 0);
     if (f < T.one) { g.position.set(SHEEP[0], 1.2, SHEEP[2]); g.rotation.y = -0.6; }
     else { g.position.set(-6, 0, -16.5); g.rotation.y = Math.atan2(6, -3.5); if (f >= T.faint + 4) { const k = E(f, T.faint + 4, T.faint + 14); g.rotation.z = 1.5 * k; g.position.y = 0.95 * k; } }
-    if (f >= T.coins + 6 && f < T.coins + 30) { const u = (f - T.coins - 6) / 24; for (const dx of [-0.5, 0.5]) this.glowP.put([SHEEP[0] - 1.4 + dx, 4 + 2.5 * u - 3 * u * u, SHEEP[2] + 2.4], 0.6, "#ffd21e", 1 - u); }
+    this.coinMs.forEach((c, k) => { c.visible = false; if (f >= T.coins + 6 + 5 * k && f < T.coins + 26 + 5 * k) { const u = (f - T.coins - 6 - 5 * k) / 20; c.visible = true; c.position.set(lerp(SHEEP[0] - 0.5, SHEEP[0] - 6.2, u), 4.5 + 3 * u - 3 * u * u, lerp(SHEEP[2] + 1.6, SHEEP[2] + 0.6, u)); c.rotation.set(f * 0.4, 0, f * 0.3); }
+      if (f >= T.gear + 8 + 5 * k && f < T.gear + 26 + 5 * k) { const u = (f - T.gear - 8 - 5 * k) / 18; c.visible = true; c.position.set(lerp(STAND[0] - 1.6, STAND[0], u), 3.4 + 2 * u - 2 * u * u, lerp(STAND[2] + 2.2, STAND[2] + 0.2, u)); c.rotation.set(f * 0.4, 0, f * 0.3); } });
     this.houses4.visible = true;
     // ---- feeder: grabs, checks and throws ----
-    this.av(this.feeder, [SHEEP[0] - 6.5, 0, SHEEP[2] + 0.5], 1.2, f >= T.grab && f < T.coins ? "build" : "idle", t, "grin"); this.feeder.visible = f < T.sat;
+    this.av(this.feeder, [SHEEP[0] - 6.5, 0, SHEEP[2] + 0.5], 1.2, f >= T.grab && f < T.check ? "dig" : f >= T.check && f < T.throw ? "hold" : f >= T.throw && f < T.doris ? "throw" : f >= T.coins + 10 && f < T.houses ? "hold" : "idle", f >= T.throw && f < T.doris ? (f - T.throw) / 30 : t, f >= T.check && f < T.throw ? "smirk" : "grin"); this.feeder.visible = f < T.sat;
     // ---- Gary + bulldozer ----
     const gy = this.gary; gy.visible = false;
     if (f < T.monday) { this.dozer.position.set(12, 0, -10); this.dozer.rotation.set(0, 0.6, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); }
@@ -364,17 +375,18 @@ export class BallPitStage extends RbxStage {
     if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = E(f, T.garyback, T.garyback + 24); this.av(gy, [0, lerp(9.5, 13.2, u), -23], 0, "wave", t, "grin"); }
     if (f >= T.one) { this.root.add(gy); this.av(gy, [5.8, 0, -22.5], Math.atan2(-5.8, 2.5), "idle", t, f >= T.nothing ? "shock" : "smile"); }
     // ---- grandpa ----
-    if (f < T.sat) { this.av(this.gran, GRAN, 0, "idle", t * 0.3, "smirk"); if (f >= T.clap && f < T.me) { const k = Math.abs(Math.sin(t * 10)); this.gran.u.lA.rotation.set(-1.4, 0, -0.5 * k); this.gran.u.rA.rotation.set(-1.4, 0, 0.5 * k); setFace(this.gran, "angry"); } }
-    else if (f < T.one) { const u = E(f, T.swarm, T.pool); this.av(this.gran, [lerp(-10, -3, u), 0, lerp(-6, -16, u)], Math.PI + 0.3, "walk", t * 0.6, "smirk"); }
+    if (f < T.sat) { this.av(this.gran, GRAN, 0, f >= T.gran && f < T.clap ? "cross" : "idle", t * 0.3, "smirk"); if (f >= T.clap && f < T.me) { const k = Math.abs(Math.sin(t * 10)); this.gran.u.lA.rotation.set(-1.4, 0, -0.5 * k); this.gran.u.rA.rotation.set(-1.4, 0, 0.5 * k); setFace(this.gran, "angry"); } }
+    else if (f < T.one) { const u = E(f, T.swarm, T.pool); this.av(this.gran, [lerp(-10, -3, u), 0, lerp(-6, -16, u)], Math.PI + 0.3, f < T.swarm ? "walk" : "clap", t * 0.6, f >= T.swarm ? "grit" : "smirk"); }
     else this.av(this.gran, [-1.8, 0, -14.2], Math.atan2(1.8, -5.8), "idle", t, "smirk");
     // ---- mayor ----
-    this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "drink" : "idle", t, f >= T.nothing ? "shock" : "smile");
+    this.mayor.visible = f >= T.one - 2; if (this.mayor.visible) this.av(this.mayor, [-1.3, 0, -18.4], Math.atan2(1.3, -1.6), f >= T.mayor && f < T.faint ? "pickup" : "idle", f >= T.mayor && f < T.faint ? (f - T.mayor) / 30 : t, f >= T.nothing ? "shock" : "smile");
+    if (this.mayor.visible && f >= T.mayor + 10 && f < T.faint) { this.root.updateMatrixWorld(true); const v = new THREE.Vector3(); this.mayor.u.hand.getWorldPosition(v); this.lastBall.position.copy(v); }
     // ---- crowd ----
     this.crowd.forEach((a, i) => { const ang = (-65 + (130 * i) / 17) * (Math.PI / 180), jit = 2 * hash(i);
-      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, i % 2 ? "build" : "flail", t * 1.3 + i * 0.37, f >= T.bottom && f < T.guy ? "shock" : (["smile", "grin", "angry", "smirk"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
+      if (f < T.sat) { const r = MR - 5 - 2 * hash(i); const p: V3 = [M[0] + r * Math.sin(ang), this.topAt(r) - 2.2, M[2] + r * Math.cos(ang)]; this.av(a, p, Math.atan2(M[0] - p[0], M[2] - p[2]) + Math.PI, "dig", t * 1.1 + i * 0.37, f >= T.bottom && f < T.guy ? "shock" : (["smile", "grin", "angry", "smirk"] as Expr[])[(i + Math.floor(t / 1.6)) % 4]); }
       else if (f < T.people) { const p: V3 = [-12 + (i % 9) * 3, 0, 16 + Math.floor(i / 9) * 3.2]; this.av(a, p, 0, i % 2 ? "point" : "idle", t + i, "angry"); }
       else if (f < T.one) { const u = E(f, T.people, T.swarm), r = lerp(27, MR * lv * 0.7 + 3, u); const p: V3 = [M[0] + r * Math.sin(ang * 1.6), 0, M[2] + r * Math.cos(ang * 1.6)];
-        this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(16, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
+        this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(16, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "dig", t + i, "angry"); }
       else { const aa = Math.PI * 0.08 + (Math.PI * 0.84 * i) / 17, r = 7.5 + 1.6 * (i % 2); const p: V3 = [CENTER[0] + r * Math.cos(aa), 0, CENTER[2] - r * Math.sin(aa)];
         this.av(a, p, Math.atan2(CENTER[0] - p[0], CENTER[2] - p[2]), f >= T.owns ? "cheer" : "idle", t + i, f >= T.owns ? "laugh" : f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile"); } });
     if (f >= T.somewhere && f < T.diamond) { const a = this.crowd[0], u = E(f, T.somewhere + 4, T.somewhere + 14), P0: V3 = [-1.6, 0, -20.5], y = this.topAt(Math.hypot(P0[0] - M[0], P0[2] - M[2]));
@@ -383,13 +395,16 @@ export class BallPitStage extends RbxStage {
     if (f >= T.nine && f < T.guy) this.crowd.forEach((a, i) => { if (i % 3 === 1) a.visible = false; });
     
     this.piles.visible = f < T.one;
-    this.lamps.forEach((o) => (o.visible = f < T.one && !(f >= T.gear && f < T.gary)));
-    if (f >= T.list && f < T.gary) this.theo.visible = false;
+    this.lamps.forEach((o) => (o.visible = f < T.one && !(f >= T.gear && f < T.gary) && !(f >= T.gran && f < T.me)));
+    if (f >= T.list && f < T.gary) { this.av(this.theo, [-80.5, 0, 3.5], -0.88 + Math.PI - 1.1, "hold", t, f < T.rakeW ? "grin" : f < T.blowW ? "happy" : "laugh"); }
     this.shoppers.forEach((a, i) => { pose(a, (["point", "wave", "build"] as Pose[])[i], t + i); setFace(a, (["grin", "talkA", "smirk"] as Expr[])[(i + Math.floor(t / 1.2)) % 3]); });
     this.xhat.visible = f >= T.xmas && f < T.how;
     this.kids.forEach((a, i) => { if (f < T.sched || f >= T.xmas) { a.visible = false; return; } const u = cl((f - T.sched) / 50 - 0.06 * i); const p: V3 = [SCH[0] - 10 + 4 * i + 1.5 * Math.sin(i), 0, lerp(SCH[2] - 2, SCH[2] + 14, u)];
       this.av(a, p, 0.3 * Math.sin(i), "run", t * 1.2 + i, (["grin", "laugh", "talkA"] as Expr[])[(i + Math.floor(t * 2)) % 3]); a.u.rA.rotation.set(0, 0, 2.7); });
     if (f >= T.dinner && f < T.xmas) this.walkers.forEach((a, i) => { const p: V3 = [i % 2 ? 4.5 : -4.5, 0, 70 + 6 * i - 4 * (f - T.dinner) / 30]; this.av(a, p, Math.PI, "walk", t + i, i % 2 ? "grin" : "talkB"); });
+    this.theoItems.forEach((g, k) => (g.visible = f >= T.list && f < T.gary && k === (f < T.rakeW ? 0 : f < T.blowW ? 1 : 2)));
+    this.tools.forEach((g) => (g.visible = f < T.one));
+    if (f >= T.faint + 6 && f < T.faint + 30) this.crowd.forEach((a, i) => { if (i % 3 === 0) pose(a, "flail", t + i); });
     // ---- distant life ----
     if (!(f >= T.dinner && f < T.xmas)) this.walkers.forEach((a, i) => { const r = 44 + 3 * (i % 3), sp = (i % 2 ? 1 : -1) * 0.035, an = i * 0.8 + t * sp; const p: V3 = [M[0] + r * Math.sin(an), 0, M[2] + r * Math.cos(an)]; if (p[2] > -6) { a.visible = false; return; } this.av(a, p, an + (sp > 0 ? Math.PI / 2 : -Math.PI / 2), "walk", t + i, "smile"); });
     this.balloons.forEach((g, i) => { const u = ((t * 0.05 + hash(i * 3)) % 1); g.position.set(-40 + 80 * hash(i * 5.5) + 3 * Math.sin(t * 0.7 + i), 14 + 40 * u, -60 + 30 * hash(i * 2.2)); g.rotation.z = 0.1 * Math.sin(t + i); });
@@ -409,9 +424,13 @@ export class BallPitStage extends RbxStage {
       this.ring.visible = true; this.ring.position.set(...gp); this.ring.lookAt(...cam.pos); this.ring.scale.setScalar((1 + 0.12 * Math.sin(f0 * 0.5)) * lerp(1.3, 0.6, u)); }
     else cam = this.cam(f0);
     if (!rep) this.ring.visible = false;
-    { const cp = new THREE.Vector3(...cam.pos), lk = new THREE.Vector3(...cam.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize();
-      for (const x of [...this.crowd, this.feeder, this.old, this.gran, this.theo, this.mayor]) if (x.visible) { if (x === this.theo && f >= T.gear && f < T.gary) continue; const p = x.position.clone(); p.y += 3; const t0 = p.clone().sub(cp).dot(dir);
-        const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.9 && off < 3.6) || (this.crowd.includes(x) && p.distanceTo(cp) < 6)) x.visible = false; } }
+    { // stable culling: test against the cameras at the start and end of the current shot, so nothing pops on and off inside a shot
+      const S = this.cams; let si = 0; while (si < S.length - 1 && f0 >= S[si + 1].t) si++; const t1 = si + 1 < S.length ? S[si + 1].t : this.end;
+      const special = (f >= T.held && f < T.replay) || rep; const tests = special ? [cam] : [this.cam(S[si].t), this.cam(Math.max(S[si].t, t1 - 1)), cam];
+      const exempt = (x: Av) => (x === this.theo && f >= T.gear && f < T.gary) || (x === this.old && f >= T.guy && f < T.theo) || (x === this.mayor && f >= T.mayor && f < T.faint);
+      for (const x of [...this.crowd, this.feeder, this.old, this.gran, this.theo, this.mayor]) if (x.visible && !exempt(x)) { const p = x.position.clone(); p.y += 3;
+        for (const c of tests) { const cp = new THREE.Vector3(...c.pos), lk = new THREE.Vector3(...c.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize(), t0 = p.clone().sub(cp).dot(dir);
+          const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.9 && off < 3.6) || (this.crowd.includes(x) && p.distanceTo(cp) < 6)) { x.visible = false; break; } } } }
     this.blobs.forEach((b, a) => { if (!a.visible) b.visible = false; });
     { const lk = new THREE.Vector3(...cam.look); this.sun.target.position.copy(lk); this.sun.position.copy(lk).add(new THREE.Vector3(40, 70, 30).normalize().multiplyScalar(150)); this.sun.target.updateMatrixWorld(); }
     this.finish();

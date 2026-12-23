@@ -163,3 +163,22 @@ Measured with the same tools:
 | Particles | $1 bills flying in nearly every shot | flying balls only | flying balls from diggers, a pop-up digger, balloons, birds (no money-like particles: our story has none) |
 | Camera | wide lens 55-70 above head height, drone openers, close face punch-ins | mostly right | kept; new places add wide street vistas |
 | Font | small white bold sans with black outline, one word, lower middle | Arial Black 78 px, yellow key words | kept (same family and placement) |
+
+## Action pass v5 (owner: "narration says an action but they only wave")
+- YouTube search and download (yt-dlp) is blocked by the session proxy (403), so a fresh "in this town" top-15 scrape was NOT possible. The findings below come from the refs already measured (HUSS HERO, DgLb6) and the skill's 12-hit vs 5-flop data.
+- Rule: every verb in the voice gets its own readable pose in the same shot (verb-to-pose sync). Hits show the verb within about 0.3 s of the word. Arm-waving idle is never used as a stand-in.
+- New poses in rbxkit: dig, throw, clap, hold, give, dive, cross, pickup.
+- Mapping:
+  - dig: crowd diggers holding nets and rakes; Theo digging with the strainer.
+  - dive: Hobbs leaps into the pit with a ball splash.
+  - hold: Hobbs with the sock; the feeder checking the ball; Theo holding net, rake and blower at the shop.
+  - throw: the feeder throws the ball to the sheep.
+  - coins: real gold coins fly from the sheep to the feeder and from Theo to the counter.
+  - clap / cross: grandpa crosses his arms, then claps.
+  - sit: Ivy sits with the lollipop.
+  - pickup: the mayor bends and lifts the ball, and the ball stays in his hand.
+- Glitch audit:
+  - Automated single-frame-pop scan of v4 found frames 2062 (a camera shake on "Nothing", now removed) and 2138-2139 (the crowd behind the sheep popping from per-frame occluder culling).
+  - Culling now tests against the shot's start and end cameras, so nothing toggles within a shot.
+  - Hobbs and the mayor are exempt from culling in their own shots.
+  - Lamps are hidden in the grandpa shot.
