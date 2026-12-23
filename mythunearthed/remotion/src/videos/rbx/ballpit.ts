@@ -236,7 +236,7 @@ export class BallPitStage extends RbxStage {
       sh(T.houses, [70, 4, 6], 22, 16, 70, 58, 0.9, 20),              // Doris owns four houses
       sh(T.gear, [-81, 3, 3], 16, 20, 60, 56, 0.9),                    // gear
       sh(T.list, [-80.5, 3.4, 3.5], 10, 8, 140, 52, 0.9),                  // net, rake, leaf blower
-      sh(T.gary, [14, 3, -12], 15, 24, 75, 56, 0.9),                   // Gary's bulldozer
+      sh(T.gary, [19, 2.5, -3], 20, 14, 40, 56, 0.9),                   // Gary's bulldozer
       sh(T.monday, [10, 4, -16], 24, 16, 120, 58, 0.9, -15),           // drove it in on Monday
       sh(T.thurs, [7, 7.5, -15], 18, 30, 80, 54, 0.86),                // found the bulldozer on Thursday
       sh(T.never, [7, 8, -15], 22, 30, 100, 54, 0.88),                // empty seat
@@ -345,7 +345,7 @@ export class BallPitStage extends RbxStage {
     const iv = this.ivy; this.crown.visible = f >= T.owns;
     if (f < T.sat) { this.av(iv, IVY0, -0.25, f >= T.ivy ? "sit" : "drink", t * 1.2, f >= T.lolli ? "happy" : "smile"); if (f >= T.ivy) { iv.u.rA.rotation.set(-1.9, 0, -0.2); iv.position.y = 0.55; } }
     else if (f < T.walk) { const u = E(f, T.people, T.one); this.av(iv, [lerp(4.4, 9, u), 0, lerp(20.8, -10, u)], f < T.people ? -0.25 : Math.PI, u > 0 && u < 1 ? "walk" : "drink", t, "smile"); }
-    else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : "idle", t, f >= T.owns ? "grin" : "smirk");
+    else { const u = E(f, T.walk, Math.min(T.walk + 30, T.held - 2)); this.av(iv, [lerp(9, IVY_END[0], u), 0, lerp(-10, IVY_END[2], u)], u < 1 ? Math.atan2(IVY_END[0] - 9, IVY_END[2] + 10) : 0.15, u < 1 ? "walk" : f >= T.held ? "hold" : "idle", t, f >= T.owns ? "grin" : f >= T.held ? "happy" : "smirk"); if (u >= 1 && f >= T.held) iv.position.y = 0.25 * Math.abs(Math.sin((f - T.held) * 0.2)) * Math.exp(-(f - T.held) / 30);
       if (u >= 1) { iv.u.rA.rotation.set(0, 0, 2.7); } }
     // ---- Mr. Hobbs ----
     this.sock.visible = f >= T.sock && f < T.theo;
@@ -360,7 +360,9 @@ export class BallPitStage extends RbxStage {
     // ---- Doris ----
     const g = this.sheep; g.rotation.set(0, 0, 0);
     if (f < T.one) { g.position.set(SHEEP[0], 1.2, SHEEP[2]); g.rotation.y = -0.6; }
-    else { g.position.set(-6, 0, -16.5); g.rotation.y = Math.atan2(6, -3.5); if (f >= T.faint + 4) { const k = E(f, T.faint + 4, T.faint + 14); g.rotation.z = 1.5 * k; g.position.y = 0.95 * k; } }
+    else { g.position.set(-6, 0, -16.5); g.rotation.y = Math.atan2(6, -3.5); if (f >= T.faint) { const st = cl((f - T.faint) / 6), k = E(f, T.faint + 8, T.faint + 18), b = f > T.faint + 18 ? Math.abs(Math.sin((f - T.faint - 18) * 0.35)) * Math.exp(-(f - T.faint - 18) / 8) : 0;
+      g.scale.set(1 + 0.06 * st * (1 - k), 1 + 0.12 * st * (1 - k), 1); if (f < T.faint + 8) g.rotation.x = 0.03 * Math.sin(f * 2.5) * st;
+      g.rotation.z = Math.PI * k; g.position.y = 3.9 * Math.sin(Math.PI * 0.5 * k) + 1.2 * b + (k > 0 && k < 1 ? 1.2 * Math.sin(Math.PI * k) : 0); } else g.scale.set(1, 1, 1); }
     this.coinMs.forEach((c, k) => { c.visible = false; if (f >= T.coins + 6 + 5 * k && f < T.coins + 26 + 5 * k) { const u = (f - T.coins - 6 - 5 * k) / 20; c.visible = true; c.position.set(lerp(SHEEP[0] - 0.5, SHEEP[0] - 6.2, u), 4.5 + 3 * u - 3 * u * u, lerp(SHEEP[2] + 1.6, SHEEP[2] + 0.6, u)); c.rotation.set(f * 0.4, 0, f * 0.3); }
       if (f >= T.gear + 8 + 5 * k && f < T.gear + 26 + 5 * k) { const u = (f - T.gear - 8 - 5 * k) / 18; c.visible = true; c.position.set(lerp(STAND[0] - 1.6, STAND[0], u), 3.4 + 2 * u - 2 * u * u, lerp(STAND[2] + 2.2, STAND[2] + 0.2, u)); c.rotation.set(f * 0.4, 0, f * 0.3); } });
     this.houses4.visible = true;
@@ -368,11 +370,12 @@ export class BallPitStage extends RbxStage {
     this.av(this.feeder, [SHEEP[0] - 6.5, 0, SHEEP[2] + 0.5], 1.2, f >= T.grab && f < T.check ? "dig" : f >= T.check && f < T.throw ? "hold" : f >= T.throw && f < T.doris ? "throw" : f >= T.coins + 10 && f < T.houses ? "hold" : "idle", f >= T.throw && f < T.doris ? (f - T.throw) / 30 : t, f >= T.check && f < T.throw ? "smirk" : "grin"); this.feeder.visible = f < T.sat;
     // ---- Gary + bulldozer ----
     const gy = this.gary; gy.visible = false;
-    if (f < T.monday) { this.dozer.position.set(12, 0, -10); this.dozer.rotation.set(0, 0.6, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); }
-    else if (f < T.thurs) { const u = E(f, T.monday, T.thurs - 6); this.dozer.position.set(lerp(12, 7, u), lerp(0, this.topAt(22) - 1.6, u), lerp(-10, -15, u)); this.dozer.rotation.set(-0.25 * u, 0.6 - 0.2 * u, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); gy.visible = u < 0.85; }
+    if (f < T.monday) { const u = E(f, T.gary - 6, T.monday - 4); this.dozer.position.set(lerp(26, 12, u), 0.12 * Math.abs(Math.sin(f * 0.9)) * (u < 1 ? 1 : 0), lerp(4, -10, u)); this.dozer.rotation.set(0, lerp(-0.9, 0.6, u), 0); this.dozer.add(gy); this.av(gy, [0, 2.0, -0.8], 0, "sit", t, u < 1 ? "grin" : "laugh"); gy.u.lA.rotation.set(-1.3, 0, 0.1); gy.u.rA.rotation.set(-1.3 + 0.15 * Math.sin(f * 0.8), 0, -0.1); gy.visible = true; }
+    else if (f < T.thurs) { const u = E(f, T.monday, T.thurs - 6); this.dozer.position.set(lerp(12, 7, u), lerp(0, this.topAt(22) - 1.6, u), lerp(-10, -15, u)); this.dozer.rotation.set(-0.25 * u, 0.6 - 0.2 * u, 0); this.dozer.add(gy); this.av(gy, [0, 2.0, -0.8], 0, u < 0.6 ? "sit" : "flail", t, u < 0.6 ? "grin" : "shock"); if (u < 0.6) { gy.u.lA.rotation.set(-1.3, 0, 0.1); gy.u.rA.rotation.set(-1.3, 0, -0.1); } gy.visible = u < 0.85; }
     else { this.dozer.position.set(7, Math.max(-1.2, this.topAt(22) - 1.6), -15); this.dozer.rotation.set(-0.3, 0.4, 0.15); if (f >= T.people && f < T.one) { const u = E(f, T.people, T.pool); this.dozer.position.set(lerp(7, 9, u), lerp(-1.2, 0, u), lerp(-15, -24, u)); this.dozer.rotation.set(0, -0.5, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "angry"); gy.visible = false; }
       if (f >= T.one) { this.dozer.position.set(9, 0, -25); this.dozer.rotation.set(0, -0.5, 0); } }
-    if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = E(f, T.garyback, T.garyback + 24); this.av(gy, [0, lerp(9.5, 13.2, u), -23], 0, "wave", t, "grin"); }
+    if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = cl((f - T.garyback) / 12), bk = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.av(gy, [0, lerp(8.2, 13.2, bk), -23], 0, f < T.garyback + 14 ? "jump" : "cheer", t, f < T.garyback + 14 ? "shock" : "laugh"); gy.visible = true;
+      if (f < T.garyback + 22) { const v = cl((f - T.garyback) / 22); for (let i = 0; i < 14; i++) { const an = i * 0.45; fl([Math.cos(an) * 4 * v, 12 + 7 * v - 8 * v * v, -23 + Math.sin(an) * 4 * v]); } this.fly.count = n; this.fly.instanceMatrix.needsUpdate = true; this.fly.visible = true; } }
     if (f >= T.one) { this.root.add(gy); this.av(gy, [5.8, 0, -22.5], Math.atan2(-5.8, 2.5), "idle", t, f >= T.nothing ? "shock" : "smile"); }
     // ---- grandpa ----
     if (f < T.sat) { this.av(this.gran, GRAN, 0, f >= T.gran && f < T.clap ? "cross" : "idle", t * 0.3, "smirk"); if (f >= T.clap && f < T.me) { const k = Math.abs(Math.sin(t * 10)); this.gran.u.lA.rotation.set(-1.4, 0, -0.5 * k); this.gran.u.rA.rotation.set(-1.4, 0, 0.5 * k); setFace(this.gran, "angry"); } }
