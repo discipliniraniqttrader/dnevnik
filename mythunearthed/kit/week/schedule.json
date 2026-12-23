@@ -505,8 +505,8 @@
    "shorts"
   ],
   "pinned_comment": "Would you have trusted a house made of snow at forty below?",
-  "ready": false,
-  "note": "NOT READY: waiting for the WikiBrad voice (voices_b12/hr3/hr_snow_house.mp3) -> psalign -> mix -> render -> QA stills. Stills QA of the stage passed on placeholder timing."
+  "ready": true,
+  "note": "QA passed 23.12: 1321 frames, 44.0 s, -14.0 LUFS, no freeze/black, stills sheet topics/hr_snow_house/stills_qa_final.jpg. Upload file topics/hr_snow_house/out/upload/hr_snow_house.mp4. Not made for kids. Custom thumbnail."
  },
  {
   "slot": "2026-12-24 21:00 Europe/Sofia",
