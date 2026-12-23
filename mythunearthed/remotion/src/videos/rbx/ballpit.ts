@@ -60,6 +60,45 @@ export class BallPitStage extends RbxStage {
     for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1, x = side * (38 + 6 * (i >> 1) + 6 * hash(i)), z = -6 - 46 * hash(i + 4);
       mk(box(9, 7, 9), P(["#f4e0b0", "#b0d8ff", "#ffc8a8", "#d8f0c0"][i % 4], 0.6), [x, 3.5, z], R); mk(box(10, 1.2, 10), P(["#d8342a", "#3a6ad8", "#5a3a2a"][i % 3], 0.5), [x, 7.6, z], R);
       mk(box(2, 3.4, 0.2), P("#5a3a1e"), [x - side * 0, 1.7, z + 4.55], R); for (const dx of [-2.6, 2.6]) mk(box(1.8, 1.6, 0.2), P("#9ad8ff", 0.1, 0.2), [x + dx, 4.4, z + 4.55], R); }
+    // ---- town ring + edge props (owner: more background detail; flat style) ----
+    { const okAt = (x: number, z: number, r = 4) => [OLD, SHEEP, STAND, GRAN, HOME, IVY0, CENTER, [12, 0, -10] as V3, [7, 0, -15] as V3].every((q) => Math.hypot(x - q[0], z - q[2]) > r);
+      const wall = ["#f4e0b0", "#b0d8ff", "#ffc8a8", "#d8f0c0", "#f8f8f0", "#e8c8f0"], roof = ["#d8342a", "#3a6ad8", "#5a3a2a", "#2a8a5a"];
+      for (let i = 0; i < 26; i++) { const a = Math.PI * (0.55 + 0.9 * (i / 25)) * (i % 2 ? 1 : -1) + Math.PI, r = 50 + 8 * hash(i * 1.9); const x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > 0) continue;
+        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = a + Math.PI; R.add(g); const w = 7 + 3 * hash(i), h = 5 + 4 * hash(i + 3), shop = i % 4 === 0;
+        mk(box(w, h, 7), P(wall[i % 6]), [0, h / 2, 0], g); mk(new THREE.ConeGeometry(w * 0.78, 3, 4).rotateY(Math.PI / 4), P(roof[i % 4]), [0, h + 1.5, 0], g).scale.z = 0.75;
+        mk(box(1.6, 2.8, 0.2), P("#6a4022"), [0, 1.4, 3.55], g); for (const dx of [-w * 0.3, w * 0.3]) mk(box(1.4, 1.3, 0.2), P("#9ad8ff", 0.1), [dx, h * 0.62, 3.55], g);
+        if (shop) { mk(box(w, 0.25, 1.8), P(i % 8 ? "#ff5a5a" : "#3ac0ff"), [0, 3.2, 4.4], g); mk(box(w * 0.7, 1.1, 0.25), P("#ffffff"), [0, h - 0.6, 3.6], g); } }
+      // white picket fence segments, trees, lamps
+      for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2, r = 31.5, x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > -3 || !okAt(x, z, 3.2)) continue;
+        const f2 = mk(box(2.6, 0.18, 0.12), P("#ffffff"), [x, 0.9, z], R); f2.rotation.y = a + Math.PI / 2; for (const d of [-1, 0, 1]) { const pst = mk(box(0.22, 1.4, 0.14), P("#ffffff"), [x + d * 0.9 * Math.cos(a), 0.7, z - d * 0.9 * Math.sin(a)], R); pst.rotation.y = a + Math.PI / 2; } }
+      for (let i = 0; i < 40; i++) { const a = hash(i * 4.4) * Math.PI * 2, r = 35 + 12 * hash(i * 2.1), x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > 2 || !okAt(x, z, 5)) continue; const k = 0.8 + 0.6 * hash(i);
+        mk(box(0.6 * k, 2.4 * k, 0.6 * k), P("#7a4a22"), [x, 1.2 * k, z], R); mk(new THREE.IcosahedronGeometry(1.9 * k, 0), P(i % 3 ? "#3aa84a" : "#2a8a3a"), [x, 3.6 * k, z], R); }
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.1, r = 29.5, x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > -4 || !okAt(x, z, 3)) continue;
+        mk(new THREE.CylinderGeometry(0.12, 0.16, 5.5, 8), P("#3a3a44"), [x, 2.75, z], R); mk(box(0.6, 0.5, 0.6), P("#fff6c0", 0.5, 0.6), [x, 5.6, z], R); }
+      // parked cars
+      for (let i = 0; i < 9; i++) { const x = -34 + i * 8.5 + 2 * hash(i), z = 10 + 2 * hash(i + 1); if (!okAt(x, z, 5)) continue; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; R.add(g); const cc = ["#e83a3a", "#3a7ae8", "#f4c21e", "#f4f4f4", "#3ab05a"][i % 5];
+        mk(box(2.2, 1.0, 4.2), P(cc), [0, 0.9, 0], g); mk(box(1.9, 0.9, 2.2), P(cc), [0, 1.85, -0.2], g); mk(box(1.95, 0.7, 2.0), P("#9ad8ff", 0.1), [0, 1.85, -0.2], g); for (const [wx, wz] of [[-1.1, 1.3], [1.1, 1.3], [-1.1, -1.3], [1.1, -1.3]]) mk(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 12).rotateZ(Math.PI / 2), P("#222"), [wx, 0.45, wz], g); }
+      // water tower
+      { const g = new THREE.Group(); g.position.set(-34, 0, -78); R.add(g); for (const [x, z] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]]) mk(box(0.5, 16, 0.5), P("#8a8a90"), [x, 8, z], g);
+        mk(new THREE.CylinderGeometry(4.6, 4.6, 6, 20), P("#7ac0f0"), [0, 19, 0], g); mk(new THREE.ConeGeometry(5, 2.4, 20), P("#e83a3a"), [0, 23.2, 0], g); }
+      // signs (original text only)
+      const sign = (txt: string, bg: string, p: V3, ry: number, w = 6) => { const c2 = document.createElement("canvas"); c2.width = 512; c2.height = 160; const g = c2.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, 512, 160); g.fillStyle = "#fff"; g.font = "900 84px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, 84);
+        const tx = new THREE.CanvasTexture(c2); tx.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.31), new THREE.MeshLambertMaterial({ map: tx })); pl.position.set(...p); pl.rotation.y = ry; R.add(pl);
+        for (const d of [-w * 0.35, w * 0.35]) mk(box(0.2, p[1], 0.2), P("#7a4a22"), [p[0] + d * Math.cos(ry), p[1] / 2, p[2] - d * Math.sin(ry) - 0.1], R); };
+      sign("DIG HERE!", "#e83a3a", [-19, 4.2, -10], 0.6); sign("DORIS BANK", "#d8a01e", [SHEEP[0] - 1, 5.2, SHEEP[2] - 5.5], -0.4); sign("NO DIVING", "#3a6ad8", [14, 3.6, -9], -0.5, 5); sign("GEAR SHOP", "#3ab05a", [STAND[0] + 1, 4.8, STAND[2] - 4.5], -0.4, 5);
+      // edge props: buckets, ladders, ball piles, a lifeguard chair
+      const bc = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 260); let nb = 0; const cc2 = new THREE.Color();
+      for (let i = 0; i < 22; i++) { const a = hash(i * 7.7) * Math.PI * 2, r = 28 + 2.5 * hash(i * 3.1), x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > -2 || !okAt(x, z, 3.5)) continue;
+        if (i % 3 === 0) { mk(new THREE.CylinderGeometry(0.55, 0.42, 0.9, 14), P(COLS[i % 7]), [x, 0.45, z], R); }
+        else if (i % 3 === 1) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.set(0, a, -0.35); R.add(g); for (const d of [-0.5, 0.5]) mk(box(0.14, 4.4, 0.14), P("#c89a5a"), [d, 2.1, 0], g); for (let k = 0; k < 7; k++) mk(box(1.0, 0.1, 0.1), P("#c89a5a"), [0, 0.5 + k * 0.6, 0], g); }
+        else for (let k = 0; k < 10 && nb < 260; k++) { const lay = k < 6 ? 0 : k < 9 ? 1 : 2, an = k * 1.1; this.tmp.position.set(x + (lay < 2 ? Math.cos(an) * (1 - lay * 0.5) : 0), 0.6 + lay * 0.95, z + (lay < 2 ? Math.sin(an) * (1 - lay * 0.5) : 0)); this.tmp.updateMatrix(); bc.setMatrixAt(nb, this.tmp.matrix); bc.setColorAt(nb++, cc2.set(COLS[(k + i) % 7])); } }
+      bc.count = nb; R.add(bc);
+      { const g = new THREE.Group(); g.position.set(-16, 0, -12.5); g.rotation.y = 0.6; R.add(g); for (const [x, z] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) mk(box(0.18, 4.6, 0.18), P("#ffffff"), [x, 2.3, z], g);
+        mk(box(1.9, 0.25, 1.9), P("#e83a3a"), [0, 4.6, 0], g); mk(box(1.9, 1.6, 0.2), P("#e83a3a"), [0, 5.4, -0.9], g); mk(box(2.6, 0.15, 2.6), P("#f4f4f4"), [0, 7.2, 0], g); mk(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), P("#ccc"), [0, 6.6, 0], g); } }
+    // ---- walkers in the distance, balloons and birds (animated in pose) ----
+    for (let i = 0; i < 8; i++) { const a = avatar2(PLAYER2(30 + i)); R.add(a); this.walkers.push(a); }
+    for (let i = 0; i < 9; i++) { const g = new THREE.Group(); mk(new THREE.SphereGeometry(0.9, 14, 10), P(COLS[i % 7]), [0, 0, 0], g).scale.y = 1.2; mk(box(0.04, 3, 0.04), P("#eee"), [0, -2.4, 0], g); R.add(g); this.balloons.push(g); }
+    for (let i = 0; i < 7; i++) { const g = new THREE.Group(); for (const s2 of [-1, 1]) { const w2 = mk(box(1.1, 0.08, 0.35), P("#2a2a30"), [s2 * 0.5, 0, 0], g); w2.name = "w"; } R.add(g); this.birds.push(g); }
     // ---- Doris the sheep: coin pile, four little houses (hers) ----
     mk(new THREE.CylinderGeometry(3.4, 4.2, 1.2, 28), GOLD(), [SHEEP[0], 0.6, SHEEP[2]], R);
     for (let i = 0; i < 24; i++) mk(new THREE.CylinderGeometry(0.35, 0.35, 0.1, 16), GOLD(), [SHEEP[0] + 4.5 * Math.cos(i) * (0.8 + 0.4 * hash(i)), 0.06, SHEEP[2] + 4.5 * Math.sin(i) * (0.8 + 0.4 * hash(i))], R);
@@ -105,7 +144,7 @@ export class BallPitStage extends RbxStage {
       sh(T.nine, [0, 10.5, -16.5], 16, 26, 92, 60, 0.8, 12),               // player camera among the diggers ("9,000,000" sticker)
       sh(T.somewhere, [0, 12.5, -21], 22, 50, 96, 55, 0.65),             // down at the edge of the ocean: "at the bottom"
       sh(T.diamond, [0.3, 13.2, -21], 7.5, 45, 84, 42, 0.8),              // insert: a pink glint between the balls
-      sh(T.fist, [HOME[0], 4.6, HOME[2]], 7, 10, 58, 42, 0.82),          // Theo holds up his fist: "THIS BIG"
+      sh(T.fist, [HOME[0] + 0.9, 6.2, HOME[2]], 13, 6, 84, 42, 0.9),          // Theo holds up his fist: "THIS BIG"
       sh(T.worth, [0, 8, -20], 70, 14, 70, 56, 0.92, 30),              // the whole town around the pit (travel)
       sh(T.bottom, [0, 11, -17], 12, 26, 102, 58, 0.75, -8),           // the diggers, shocked: nobody touched the bottom ("???")
       sh(T.bottomW, [0, 12.6, -17.5], 9.5, 16, 96, 45, 0.85),               // punch-in on "bottom"
@@ -153,7 +192,7 @@ export class BallPitStage extends RbxStage {
       sh(T.owns, [1.5, 3, -16], 16, 22, 90, 58, 0.9, 15),              // Ivy owns the town (crown)
       sh(T.see, [2.6, 3, -14.8], 14, 12, 92, 54, 0.86),                // did you see it?
     ];
-    for (const a of [this.theo, this.ivy, this.old, this.gran, this.mayor, this.gary, this.feeder, ...this.crowd]) { (a.u as any).expr = ""; setFace(a, "smile"); }
+    for (const a of [this.theo, this.ivy, this.old, this.gran, this.mayor, this.gary, this.feeder, ...this.crowd, ...this.walkers]) { (a.u as any).expr = ""; setFace(a, "smile"); }
     // ---- HUSS-style flat matte look: no clearcoat, no gloss, tiled green ground ----
     const seen = new Set<THREE.Material>();
     this.scene.traverse((o) => { const mm = (o as THREE.Mesh).material as any; if (!mm || (o as any).isSprite) return; for (const m of Array.isArray(mm) ? mm : [mm]) { if (seen.has(m)) continue; seen.add(m);
@@ -164,7 +203,7 @@ export class BallPitStage extends RbxStage {
   }
   level(f: number) { const T = this.T; return f < T.pool ? 1 : f < T.puddle ? lerp(1, 0.4, E(f, T.pool, T.puddle)) : f < T.one ? lerp(0.4, 0.1, E(f, T.puddle, T.one)) : lerp(0.1, 0, E(f, T.one, T.one + 8)); }
   av(a: Av, p: V3, ry: number, ps: Pose, t: number, e: Expr) { a.visible = true; a.position.set(...p); a.rotation.set(0, ry, 0); pose(a, ps, t); setFace(a, e); }
-  ground!: THREE.Mesh; tufts!: THREE.Object3D; overlaps = 0; stks = new Map<string, THREE.Sprite>();
+  walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D; overlaps = 0; stks = new Map<string, THREE.Sprite>();
   speaking(f: number) { const t = f / 30; return BPW.some((w) => t >= w.s && t < (w as any).e); }
   stk(txt: string, f: number, f0: number, f1: number, p: V3, h: number, col: string) {
     let sp = this.stks.get(txt);
@@ -205,11 +244,11 @@ export class BallPitStage extends RbxStage {
     if (f >= T.owns) setFace(m, "grin");
     // talking mouth + a raised fist in the opening
     if (f < T.ocean + 4 || (f >= T.fist && f < T.worth)) { const sp = this.speaking(f); setFace(m, sp ? (["talkA", "talkB", "grin", "talkB"] as Expr[])[Math.floor(f / 4) % 4] : f < T.ocean ? "happy" : "grin"); }
-    if (f >= T.fist + 4 && f < T.worth) { const k = E(f, T.fist + 4, T.fist + 10); m.u.rA.rotation.set(-2.2 * k - 0.4 * k * (1 - E(f, T.fist + 10, T.fist + 16)), 0, 0.2); }
+    if (f >= T.fist + 4 && f < T.worth) { const k = E(f, T.fist + 4, T.fist + 10); m.u.rA.rotation.set(0, 0, (3.1 + 0.2 * (1 - E(f, T.fist + 10, T.fist + 16))) * k); }
     // ---- stickers (pop in with overshoot, one at a time, never over a face) ----
     this.stk("9,000,000", f, T.nine + 3, T.somewhere, [0, 15.5, -24], 2.2, "#ffe01e");
     this.stk("!", f, T.diamond + 2, T.fist, [1.4, 14.6, -21], 0.7, "#ff5ab0");
-    this.stk("THIS BIG", f, T.fist + 8, T.worth, [HOME[0] - 2.2, 7.4, HOME[2] + 0.3], 2.6, "#ffffff");
+    this.stk("THIS BIG", f, T.fist + 8, T.worth, [HOME[0] - 0.3, 9.3, HOME[2] + 0.3], 0.6, "#ffffff");
     this.stk("???", f, T.bottomW, T.guy, [0, 14.6, -21], 1.5, "#ffffff");
     if (f >= T.diamond && f < T.fist) { const k = 0.75 + 0.25 * Math.sin(f * 0.9); this.glowP.put([0.3, 13.3, -21], 1.6 * k, "#ff8ad0", 0.9); this.glowP.put([0.3, 13.3, -21], 0.6 * k, "#ffffff", 1); }
     // ---- Ivy: always holding the "lollipop" ----
@@ -255,7 +294,14 @@ export class BallPitStage extends RbxStage {
         this.av(a, u < 1 ? [lerp(-12 + (i % 9) * 3, p[0], u), 0, lerp(4, p[2], u)] : p, Math.atan2(M[0] - p[0], M[2] - p[2]), u < 1 ? "run" : "build", t + i, "angry"); }
       else { const aa = Math.PI * 0.08 + (Math.PI * 0.84 * i) / 17, r = 7.5 + 1.6 * (i % 2); const p: V3 = [CENTER[0] + r * Math.cos(aa), 0, CENTER[2] - r * Math.sin(aa)];
         this.av(a, p, Math.atan2(CENTER[0] - p[0], CENTER[2] - p[2]), f >= T.owns ? "cheer" : "idle", t + i, f >= T.owns ? "laugh" : f >= T.wasnt ? "shock" : f >= T.nothing ? "sad" : "smile"); } });
+    if (f >= T.somewhere && f < T.diamond) { const a = this.crowd[0], u = E(f, T.somewhere + 4, T.somewhere + 14), P0: V3 = [-1.6, 0, -20.5], y = this.topAt(Math.hypot(P0[0] - M[0], P0[2] - M[2]));
+      this.av(a, [P0[0], lerp(y - 5, y - 1.4, u) + 0.3 * Math.sin(f * 0.6) * u, P0[2]], 0.3, "cheer", t * 1.5, u < 1 ? "shock" : "laugh"); a.visible = true;
+      for (let i = 0; i < 14; i++) { const v = cl((f - T.somewhere - 4) / 26 - 0.03 * i); if (v <= 0 || v >= 1) continue; const an = i * 2.4; fl([P0[0] + Math.cos(an) * 5 * v, y + 9 * v - 9 * v * v, P0[2] + Math.sin(an) * 5 * v]); } this.fly.count = n; this.fly.instanceMatrix.needsUpdate = true; this.fly.visible = n > 0; }
     if (f >= T.nine && f < T.guy) this.crowd.forEach((a, i) => { if (i % 3 === 1) a.visible = false; });
+    // ---- distant life ----
+    this.walkers.forEach((a, i) => { const r = 44 + 3 * (i % 3), sp = (i % 2 ? 1 : -1) * 0.035, an = i * 0.8 + t * sp; const p: V3 = [M[0] + r * Math.sin(an), 0, M[2] + r * Math.cos(an)]; if (p[2] > -6) { a.visible = false; return; } this.av(a, p, an + (sp > 0 ? Math.PI / 2 : -Math.PI / 2), "walk", t + i, "smile"); });
+    this.balloons.forEach((g, i) => { const u = ((t * 0.05 + hash(i * 3)) % 1); g.position.set(-40 + 80 * hash(i * 5.5) + 3 * Math.sin(t * 0.7 + i), 14 + 40 * u, -60 + 30 * hash(i * 2.2)); g.rotation.z = 0.1 * Math.sin(t + i); });
+    this.birds.forEach((g, i) => { const an = t * 0.12 + i * 0.9; g.position.set(M[0] + 30 * Math.sin(an), 26 + 4 * Math.sin(i * 2 + t * 0.5), M[2] - 10 + 30 * Math.cos(an)); g.rotation.y = an + Math.PI / 2; const fl2 = 0.5 * Math.sin(t * 12 + i); g.children.forEach((w, k) => (w.rotation.z = (k ? -1 : 1) * fl2)); });
     // ---- overlap check: push apart any two grounded avatars closer than 1.7 ----
     { const L = [this.theo, this.ivy, this.old, this.gran, this.mayor, this.feeder, ...this.crowd].filter((x) => x.visible && x.parent === this.root);
       for (let it = 0; it < 4; it++) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a].position, B = L[b].position, dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
