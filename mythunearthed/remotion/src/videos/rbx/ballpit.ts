@@ -74,7 +74,7 @@ export class BallPitStage extends RbxStage {
       for (let i = 0; i < 40; i++) { const a = hash(i * 4.4) * Math.PI * 2, r = 35 + 12 * hash(i * 2.1), x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > 2 || !okAt(x, z, 5)) continue; const k = 0.8 + 0.6 * hash(i);
         mk(box(0.6 * k, 2.4 * k, 0.6 * k), P("#7a4a22"), [x, 1.2 * k, z], R); mk(new THREE.IcosahedronGeometry(1.9 * k, 0), P(i % 3 ? "#3aa84a" : "#2a8a3a"), [x, 3.6 * k, z], R); }
       for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.1, r = 29.5, x = M[0] + r * Math.sin(a), z = M[2] + r * Math.cos(a); if (z > -4 || !okAt(x, z, 3)) continue;
-        mk(new THREE.CylinderGeometry(0.12, 0.16, 5.5, 8), P("#3a3a44"), [x, 2.75, z], R); mk(box(0.6, 0.5, 0.6), P("#fff6c0", 0.5, 0.6), [x, 5.6, z], R); }
+        this.lamps.push(mk(new THREE.CylinderGeometry(0.12, 0.16, 5.5, 8), P("#3a3a44"), [x, 2.75, z], R), mk(box(0.6, 0.5, 0.6), P("#fff6c0", 0.5, 0.6), [x, 5.6, z], R)); }
       // parked cars
       for (let i = 0; i < 9; i++) { const x = -34 + i * 8.5 + 2 * hash(i), z = 10 + 2 * hash(i + 1); if (!okAt(x, z, 5)) continue; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; R.add(g); const cc = ["#e83a3a", "#3a7ae8", "#f4c21e", "#f4f4f4", "#3ab05a"][i % 5];
         mk(box(2.2, 1.0, 4.2), P(cc), [0, 0.9, 0], g); mk(box(1.9, 0.9, 2.2), P(cc), [0, 1.85, -0.2], g); mk(box(1.95, 0.7, 2.0), P("#9ad8ff", 0.1), [0, 1.85, -0.2], g); for (const [wx, wz] of [[-1.1, 1.3], [1.1, 1.3], [-1.1, -1.3], [1.1, -1.3]]) mk(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 12).rotateZ(Math.PI / 2), P("#222"), [wx, 0.45, wz], g); }
@@ -83,8 +83,8 @@ export class BallPitStage extends RbxStage {
         mk(new THREE.CylinderGeometry(4.6, 4.6, 6, 20), P("#7ac0f0"), [0, 19, 0], g); mk(new THREE.ConeGeometry(5, 2.4, 20), P("#e83a3a"), [0, 23.2, 0], g); }
       // signs (original text only)
       const sign = (txt: string, bg: string, p: V3, ry: number, w = 6) => { const c2 = document.createElement("canvas"); c2.width = 512; c2.height = 160; const g = c2.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, 512, 160); g.fillStyle = "#fff"; g.font = "900 84px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, 84);
-        const tx = new THREE.CanvasTexture(c2); tx.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.31), new THREE.MeshLambertMaterial({ map: tx })); pl.position.set(...p); pl.rotation.y = ry; R.add(pl);
-        for (const d of [-w * 0.35, w * 0.35]) mk(box(0.2, p[1], 0.2), P("#7a4a22"), [p[0] + d * Math.cos(ry), p[1] / 2, p[2] - d * Math.sin(ry) - 0.1], R); };
+        const tx = new THREE.CanvasTexture(c2); tx.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.31), new THREE.MeshLambertMaterial({ map: tx })); pl.position.set(...p); pl.rotation.y = ry; R.add(pl); const grp = [pl as THREE.Object3D];
+        for (const d of [-w * 0.35, w * 0.35]) grp.push(mk(box(0.2, p[1], 0.2), P("#7a4a22"), [p[0] + d * Math.cos(ry), p[1] / 2, p[2] - d * Math.sin(ry) - 0.1], R)); this.signs.set(txt, grp); };
       sign("DIG HERE!", "#e83a3a", [-19, 4.2, -10], 0.6); sign("DORIS BANK", "#d8a01e", [SHEEP[0] - 1, 5.2, SHEEP[2] - 5.5], -0.4); sign("NO DIVING", "#3a6ad8", [14, 3.6, -9], -0.5, 5); sign("GEAR SHOP", "#3ab05a", [STAND[0] + 1, 4.8, STAND[2] - 4.5], -0.4, 5);
       // edge props: buckets, ladders, ball piles, a lifeguard chair
       const bc = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 8), this.ballM, 260); let nb = 0; const cc2 = new THREE.Color();
@@ -92,7 +92,7 @@ export class BallPitStage extends RbxStage {
         if (i % 3 === 0) { mk(new THREE.CylinderGeometry(0.55, 0.42, 0.9, 14), P(COLS[i % 7]), [x, 0.45, z], R); }
         else if (i % 3 === 1) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.set(0, a, -0.35); R.add(g); for (const d of [-0.5, 0.5]) mk(box(0.14, 4.4, 0.14), P("#c89a5a"), [d, 2.1, 0], g); for (let k = 0; k < 7; k++) mk(box(1.0, 0.1, 0.1), P("#c89a5a"), [0, 0.5 + k * 0.6, 0], g); }
         else for (let k = 0; k < 10 && nb < 260; k++) { const lay = k < 6 ? 0 : k < 9 ? 1 : 2, an = k * 1.1; this.tmp.position.set(x + (lay < 2 ? Math.cos(an) * (1 - lay * 0.5) : 0), 0.6 + lay * 0.95, z + (lay < 2 ? Math.sin(an) * (1 - lay * 0.5) : 0)); this.tmp.updateMatrix(); bc.setMatrixAt(nb, this.tmp.matrix); bc.setColorAt(nb++, cc2.set(COLS[(k + i) % 7])); } }
-      bc.count = nb; R.add(bc);
+      bc.count = nb; R.add(bc); this.piles = bc;
       { const g = new THREE.Group(); g.position.set(-16, 0, -12.5); g.rotation.y = 0.6; R.add(g); for (const [x, z] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) mk(box(0.18, 4.6, 0.18), P("#ffffff"), [x, 2.3, z], g);
         mk(box(1.9, 0.25, 1.9), P("#e83a3a"), [0, 4.6, 0], g); mk(box(1.9, 1.6, 0.2), P("#e83a3a"), [0, 5.4, -0.9], g); mk(box(2.6, 0.15, 2.6), P("#f4f4f4"), [0, 7.2, 0], g); mk(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), P("#ccc"), [0, 6.6, 0], g); } }
     // ---- walkers in the distance, balloons and birds (animated in pose) ----
@@ -162,11 +162,11 @@ export class BallPitStage extends RbxStage {
       sh(T.coins, [18, 3.6, -1], 15, 15, 100, 56, 0.9),                // two coins per ball
       sh(T.houses, [20, 4, -8], 22, 16, 70, 58, 0.9, 20),              // Doris owns four houses
       sh(T.gear, [8.5, 3, 4], 16, 20, 60, 56, 0.9),                    // gear
-      sh(T.list, [9.5, 2.6, 3], 7, 22, 85, 46, 0.85),                  // net, rake, leaf blower
+      sh(T.list, [9.5, 2.6, 3], 8, 28, 140, 46, 0.85),                  // net, rake, leaf blower
       sh(T.gary, [14, 3, -12], 15, 24, 75, 56, 0.9),                   // Gary's bulldozer
       sh(T.monday, [10, 4, -16], 24, 16, 120, 58, 0.9, -15),           // drove it in on Monday
-      sh(T.thurs, [8, 2.4, -13], 13, 14, 80, 54, 0.86),                // found the bulldozer on Thursday
-      sh(T.never, [8, 3.5, -12], 9, 20, 100, 50, 0.85),                // empty seat
+      sh(T.thurs, [7, 7.5, -15], 18, 30, 80, 54, 0.86),                // found the bulldozer on Thursday
+      sh(T.never, [7, 9, -15], 12, 32, 100, 50, 0.85),                // empty seat
       sh(T.gran, [-14, 3.4, 5], 16, 15, 30, 56, 0.9),                  // grandpa
       sh(T.clap, [-14, 3.2, 3], 18, 16, 70, 58, 0.9, 12),              // he claps, balls roll away
       sh(T.me, [5, 3.6, 6], 12, 14, 96, 54, 0.9),                      // and me?
@@ -176,8 +176,8 @@ export class BallPitStage extends RbxStage {
       sh(T.sat, [0, 3.3, -2], 22, 14, 95, 58, 0.9),                    // enough
       sh(T.people, [0, 3, -6], 30, 18, 140, 58, 0.92, -20),            // 312 people at once
       sh(T.swarm, [0, 7, -26], 46, 14, 100, 56, 0.9, 20),              // the swarm
-      sh(T.garyback, [0, 13.5, -23], 18, 12, 95, 52, 0.86),               // Gary pops out
-      sh(T.living, [0, 13.5, -23], 12, 10, 80, 50, 0.85),
+      sh(T.garyback, [0, 14, -23], 22, 30, 95, 52, 0.86),               // Gary pops out
+      sh(T.living, [0, 14.5, -23], 15, 28, 80, 50, 0.85),
       sh(T.pool, [0, 6, -32], 52, 12, 90, 56, 0.92, 15),               // pool
       sh(T.puddle, [0, 3, -28], 34, 14, 70, 56, 0.9),                  // puddle
       sh(T.one, [0, 2, -20], 22, 12, 95, 54, 0.88),                    // one ball left
@@ -203,7 +203,7 @@ export class BallPitStage extends RbxStage {
   }
   level(f: number) { const T = this.T; return f < T.pool ? 1 : f < T.puddle ? lerp(1, 0.4, E(f, T.pool, T.puddle)) : f < T.one ? lerp(0.4, 0.1, E(f, T.puddle, T.one)) : lerp(0.1, 0, E(f, T.one, T.one + 8)); }
   av(a: Av, p: V3, ry: number, ps: Pose, t: number, e: Expr) { a.visible = true; a.position.set(...p); a.rotation.set(0, ry, 0); pose(a, ps, t); setFace(a, e); }
-  walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D; overlaps = 0; stks = new Map<string, THREE.Sprite>();
+  piles!: THREE.Object3D; lamps: THREE.Object3D[] = []; signs = new Map<string, THREE.Object3D[]>(); walkers: Av[] = []; balloons: THREE.Group[] = []; birds: THREE.Group[] = []; ground!: THREE.Mesh; tufts!: THREE.Object3D; overlaps = 0; stks = new Map<string, THREE.Sprite>();
   speaking(f: number) { const t = f / 30; return BPW.some((w) => t >= w.s && t < (w as any).e); }
   stk(txt: string, f: number, f0: number, f1: number, p: V3, h: number, col: string) {
     let sp = this.stks.get(txt);
@@ -275,8 +275,8 @@ export class BallPitStage extends RbxStage {
     // ---- Gary + bulldozer ----
     const gy = this.gary; gy.visible = false;
     if (f < T.monday) { this.dozer.position.set(12, 0, -10); this.dozer.rotation.set(0, 0.6, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); }
-    else if (f < T.thurs) { const u = E(f, T.monday, T.thurs - 6); this.dozer.position.set(lerp(12, 7, u), -1.6 * u, lerp(-10, -15, u)); this.dozer.rotation.set(-0.25 * u, 0.6 - 0.2 * u, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); gy.visible = u < 0.85; }
-    else { this.dozer.position.set(7, -1.2, -15); this.dozer.rotation.set(-0.3, 0.4, 0.15); if (f >= T.people && f < T.one) { const u = E(f, T.people, T.pool); this.dozer.position.set(lerp(7, 9, u), lerp(-1.2, 0, u), lerp(-15, -24, u)); this.dozer.rotation.set(0, -0.5, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "angry"); gy.visible = false; }
+    else if (f < T.thurs) { const u = E(f, T.monday, T.thurs - 6); this.dozer.position.set(lerp(12, 7, u), lerp(0, this.topAt(22) - 1.6, u), lerp(-10, -15, u)); this.dozer.rotation.set(-0.25 * u, 0.6 - 0.2 * u, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "grin"); gy.visible = u < 0.85; }
+    else { this.dozer.position.set(7, Math.max(-1.2, this.topAt(22) - 1.6), -15); this.dozer.rotation.set(-0.3, 0.4, 0.15); if (f >= T.people && f < T.one) { const u = E(f, T.people, T.pool); this.dozer.position.set(lerp(7, 9, u), lerp(-1.2, 0, u), lerp(-15, -24, u)); this.dozer.rotation.set(0, -0.5, 0); this.dozer.add(gy); this.av(gy, [0, 2.4, -0.8], 0, "cheer", t, "angry"); gy.visible = false; }
       if (f >= T.one) { this.dozer.position.set(9, 0, -25); this.dozer.rotation.set(0, -0.5, 0); } }
     if (f >= T.garyback && f < T.pool) { this.root.add(gy); const u = E(f, T.garyback, T.garyback + 24); this.av(gy, [0, lerp(9.5, 13.2, u), -23], 0, "wave", t, "grin"); }
     if (f >= T.one) { this.root.add(gy); this.av(gy, [5.8, 0, -22.5], Math.atan2(-5.8, 2.5), "idle", t, f >= T.nothing ? "shock" : "smile"); }
@@ -298,6 +298,10 @@ export class BallPitStage extends RbxStage {
       this.av(a, [P0[0], lerp(y - 5, y - 1.4, u) + 0.3 * Math.sin(f * 0.6) * u, P0[2]], 0.3, "cheer", t * 1.5, u < 1 ? "shock" : "laugh"); a.visible = true;
       for (let i = 0; i < 14; i++) { const v = cl((f - T.somewhere - 4) / 26 - 0.03 * i); if (v <= 0 || v >= 1) continue; const an = i * 2.4; fl([P0[0] + Math.cos(an) * 5 * v, y + 9 * v - 9 * v * v, P0[2] + Math.sin(an) * 5 * v]); } this.fly.count = n; this.fly.instanceMatrix.needsUpdate = true; this.fly.visible = n > 0; }
     if (f >= T.nine && f < T.guy) this.crowd.forEach((a, i) => { if (i % 3 === 1) a.visible = false; });
+    this.signs.get("GEAR SHOP")!.forEach((o) => (o.visible = f >= T.gear && f < T.gary));
+    this.piles.visible = f < T.one;
+    this.lamps.forEach((o) => (o.visible = f < T.one && !(f >= T.gear && f < T.gary)));
+    if (f >= T.list && f < T.gary) this.theo.visible = false;
     // ---- distant life ----
     this.walkers.forEach((a, i) => { const r = 44 + 3 * (i % 3), sp = (i % 2 ? 1 : -1) * 0.035, an = i * 0.8 + t * sp; const p: V3 = [M[0] + r * Math.sin(an), 0, M[2] + r * Math.cos(an)]; if (p[2] > -6) { a.visible = false; return; } this.av(a, p, an + (sp > 0 ? Math.PI / 2 : -Math.PI / 2), "walk", t + i, "smile"); });
     this.balloons.forEach((g, i) => { const u = ((t * 0.05 + hash(i * 3)) % 1); g.position.set(-40 + 80 * hash(i * 5.5) + 3 * Math.sin(t * 0.7 + i), 14 + 40 * u, -60 + 30 * hash(i * 2.2)); g.rotation.z = 0.1 * Math.sin(t + i); });
