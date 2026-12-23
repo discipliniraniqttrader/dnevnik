@@ -28,7 +28,7 @@ export const ffTags = (): { a: number; b: number; text: string; col: string; siz
 
 // ---------------- layout ----------------
 const PIT: V3 = [0, 0, 0], HERO: V3 = [0, 0, -1.0], BIRCH: V3 = [-2.6, 0, -2.3], ANVIL: V3 = [0.75, 0.2, -0.55], CRACKT: V3 = [2.7, 0, -3.4];
-const FUN: V3 = [BIRCH[0] - 0.19, 1.35, BIRCH[2] + 0.1];
+const FUN: V3 = [BIRCH[0] - 0.14, 1.35, BIRCH[2] + 0.1];
 
 // ---------------- camera ----------------
 type Shot = { t: number; a: O; b: O };
@@ -42,8 +42,9 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.knife, [0.9, 1.25, 1.4], [0, 0.85, -0.85], 46),                                      // 2. a knife and a stone, held up
   sh(T.strike, [1.7, 1.25, 1.6], [0, 0.45, -0.4], 46),                                      // 3. strike: sparks
   sh(T.die, [0.25, 0.65, 1.75], [0, 0.12, 0.75], 44),                                           // 4. sparks die in the dry grass
-  sh(T.shav, [-0.8, 0.95, 1.95], [0, 0.15, 0.6], 46),                                         // 5. wood shavings; sparks bounce off
-  sh(T.fungus, [-4.3, 1.7, 0.3], [-2.5, 1.25, -2.0], 46),                                   // 6. the hoof-shaped mushroom on the birch
+  sh(T.shav, [0.3, 0.6, 1.75], [0, 0.12, 0.8], 44),                                         // 5. wood shavings; sparks bounce off
+  sh(T.fungus, [-3.75, 1.7, -1.15], [-2.6, 1.3, -2.1], 48),
+  sh(T.fungus + 44, [-0.2, 1.6, 0.25], [-2.3, 1.15, -1.7], 44),                       // 6b. the mushroom in his hand                                   // 6. the hoof-shaped mushroom on the birch
   sh(T.scrape, [1.6, 1.5, -0.05], [0.75, 0.25, -0.55], 44),                                   // 7. scraping the soft brown layer
   sh(T.pound, [1.75, 1.6, 0.05], [0.72, 0.28, -0.58], 46),                                      // 8. pounding it flat
   sh(T.lands, [1.35, 0.75, 0.05], [0.75, 0.25, -0.55], 40, [1.2, 0.65, -0.05], [0.75, 0.25, -0.55], 38), // 9. one spark lands, glows red
@@ -73,7 +74,7 @@ export class FireStage extends HRStage {
   fireL = new THREE.PointLight("#ff9a30", 0, 9, 1.3); emberL = new THREE.PointLight("#ff6a20", 0, 2.5, 1.5);
   stones: THREE.Mesh[] = []; logs: THREE.Mesh[] = []; frostM: THREE.MeshStandardMaterial[] = []; grass!: THREE.Group; shav!: THREE.Group; fungusT!: THREE.Group; fungusH!: THREE.Group;
   anvil!: THREE.Group; disc!: THREE.Mesh; glowSpot!: THREE.Mesh; nest!: THREE.Group; flames: THREE.Mesh[] = []; stars!: THREE.Points; crackLine!: THREE.Mesh; frostDisc!: THREE.Mesh;
-  knife?: THREE.Object3D; flint?: THREE.Object3D; hammer?: THREE.Object3D; held2: Record<string, THREE.Object3D> = {};
+  seat!: THREE.Mesh; knife?: THREE.Object3D; flint?: THREE.Object3D; hammer?: THREE.Object3D; held2: Record<string, THREE.Object3D> = {};
 
   constructor() {
     super({ skyTop: "#4a7ac8", skyHor: "#ffc890", sun: [-20, 8, -10], shadow: 18, sunI: 2.4 });
@@ -109,11 +110,11 @@ export class FireStage extends HRStage {
     { const g = new THREE.Group(); g.position.set(0, 0.02, 0.8); Rt.add(g); this.grass = g; const gm = M("#d8b860", 1);
       for (let k = 0; k < 26; k++) { const b = mesh(new THREE.ConeGeometry(0.012, 0.22 + 0.1 * hash(k), 3), gm, [0.08 * (hash(k) - 0.5), 0.12, 0.08 * (hash(k * 3) - 0.5)]); b.rotation.set(0.5 * (hash(k * 5) - 0.5), 0, 0.5 * (hash(k * 7) - 0.5)); g.add(b); } }
     { const g = new THREE.Group(); g.position.set(0, 0.03, 0.8); Rt.add(g); this.shav = g; const sm = M("#f0d8a8", 0.8);
-      for (let k = 0; k < 14; k++) { const c = mesh(new THREE.TorusGeometry(0.035, 0.008, 4, 10, 4.5), sm, [0.12 * (hash(k) - 0.5), 0.02 + 0.015 * (k % 3), 0.12 * (hash(k * 3) - 0.5)]); c.rotation.set(hash(k) * 3, hash(k * 2) * 3, 0); g.add(c); } }
+      for (let k = 0; k < 26; k++) { const c = mesh(new THREE.TorusGeometry(0.06, 0.014, 5, 12, 4.8), sm, [0.26 * (hash(k) - 0.5), 0.03 + 0.03 * (k % 4), 0.22 * (hash(k * 3) - 0.5)]); c.rotation.set(hash(k) * 3, hash(k * 2) * 3, 0); g.add(c); } }
     // ---- the tinder fungus on the birch (hoof shape: grey ridged top, brown pore band) ----
     const mkFungus = () => { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const r = mesh(new THREE.CylinderGeometry(0.17 - 0.03 * k, 0.2 - 0.03 * k, 0.06, 16, 1, false, -Math.PI / 2, Math.PI), M(k % 2 ? "#8a8278" : "#a8a096", 0.9), [0, 0.05 * k, 0]); g.add(r); }
       const u = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16, 1, false, -Math.PI / 2, Math.PI), M("#8a5a30", 1), [0, -0.035, 0]); g.add(u); return g; };
-    this.fungusT = mkFungus(); this.fungusT.scale.setScalar(1.5); this.fungusT.position.set(...FUN); this.fungusT.rotation.y = Math.PI - 0.5; Rt.add(this.fungusT);
+    this.fungusT = mkFungus(); this.fungusT.scale.setScalar(2.0); this.fungusT.position.set(...FUN); this.fungusT.rotation.y = -0.93; Rt.add(this.fungusT);
     this.fungusH = mkFungus(); this.fungusH.scale.setScalar(0.8); Rt.add(this.fungusH);
     // ---- the anvil stone, the brown felt disc, the glowing spot ----
     { const g = new THREE.Group(); g.position.set(...ANVIL); Rt.add(g); this.anvil = g; const st = mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.12, 9), M("#7a7a80", 1), [0, -0.06, 0]); g.add(st);
@@ -130,6 +131,7 @@ export class FireStage extends HRStage {
     { const g = new THREE.BufferGeometry(), P: number[] = []; for (let i = 0; i < 500; i++) { const a = hash(i) * Math.PI * 2, e = 0.15 + 1.3 * hash(i * 3); P.push(800 * Math.cos(e) * Math.cos(a), 800 * Math.sin(e), 800 * Math.cos(e) * Math.sin(a)); }
       g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: "#ffffff", size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); this.scene.add(this.stars); }
     this.crackLine = mesh(new THREE.BoxGeometry(0.1, 1, 0.1), new THREE.MeshBasicMaterial({ color: "#140a06" }), [CRACKT[0] - 0.12, 2.4, CRACKT[2] + 0.12], false); this.crackLine.userData.toon = true; Rt.add(this.crackLine);
+    this.seat = mesh(cyl(0.16, 0.18, 1.1, 10), M("#6a4426", 1), [-1.12, 0.3, -0.35]); this.seat.rotation.x = Math.PI / 2; Rt.add(this.seat);
     this.toon.apply(this.scene);
   }
 
@@ -143,7 +145,7 @@ export class FireStage extends HRStage {
     fig.updateMatrixWorld(true); return fig; }
 
   pose(f: number): Cam {
-    this.reset(); this.frameF = f; const PI = Math.PI;
+    this.reset(); this.frameF = f; const PI = Math.PI; this.seat.visible = false;
     const cam = this.cam(camAt(f));
     if (f < OPEN) { const k = 0.02; cam.pos = [cam.pos[0] + k * Math.sin(f * 2.3), cam.pos[1] + k * Math.sin(f * 3.1 + 1), cam.pos[2]]; }
     // light: low golden sun -> night from the 'frost' beat
@@ -163,7 +165,8 @@ export class FireStage extends HRStage {
     const strikes = (a: number, b: number, every: number) => { for (let t = a; t <= Math.min(f, b); t += every) if (f - t < 14) this.glowP.column(f, { at: [0.0, 0.55, -0.55], t0: t, t1: t + 2, k: 16, life: 12, rise: -0.45, spread: 0.35, size: [0.05, 0.015], col: "#ffd060", op: 1, seed: t }); };
     strikes(T.strike + 10, T.die + 20, 11); strikes(T.shav + 20, T.fungus - 8, 13);
     // sparks dying in the grass / bouncing off the shavings
-    this.grass.visible = f >= T.strike - 10 && f < T.shav + 4; this.shav.visible = f >= T.shav && f < T.fungus;
+    this.grass.visible = f >= T.strike - 10 && f < T.shav + 4; this.shav.visible = f >= T.shav && f < T.fungus; { const g = E(f, T.shav, T.shav + 30); this.shav.scale.set(1, Math.max(1e-3, g), 1); this.shav.children.forEach((c, k) => (c.visible = k < 4 + 22 * g)); }
+    if (f >= T.shav && f < T.shav + 34) this.puffs.column(f, { at: [0, 0.55, 0.8], t0: T.shav, k: 10, life: 14, rise: -0.5, spread: 0.2, size: [0.05, 0.04], col: "#f0d8a8", op: 1, seed: 62 });
     if (f >= T.die && f < T.shav) this.glowP.column(f, { at: [0, 0.2, 0.8], t0: T.die, k: 10, life: 10, rise: -0.15, spread: 0.12, size: [0.03, 0.005], col: "#ff8a30", op: 1 - E(f, T.die + 20, T.die + 40), seed: 11 });
     if (f >= T.bounce && f < T.fungus) for (let t = T.bounce; t <= f; t += 9) if (f - t < 12) this.glowP.column(f, { at: [0, 0.12, 0.8], t0: t, t1: t + 2, k: 10, life: 12, rise: 0.4, spread: 0.6, size: [0.04, 0.01], col: "#ffd060", op: 1, seed: t + 5 });
     // ---- the fungus: on the tree, cut off, in his hand; then opened on the anvil ----
@@ -207,17 +210,17 @@ export class FireStage extends HRStage {
     if (f < T.strike) { this.person("h", VIK, hp, 0, "kneel", f * 0.3, { face: "frown", armR: -1.6, armL: -1.5 }); return; }
     if (f < T.fungus) { const ph = ((f - T.strike) % 11) / 11, sw = Math.sin(ph * PI * 2); this.person("h", VIK, hp, 0, "kneel", f * 0.3, { face: f >= T.die && f < T.shav || f >= T.bounce ? "frown" : "grin", armR: -1.15 + 0.35 * sw, armL: -0.95, pitch: 0.3 });
       if (f >= T.shav && f < T.shav + 30) this.puffs.column(f, { at: [0.05, 0.35, -0.4], t0: T.shav, k: 8, life: 10, rise: -0.3, spread: 0.15, size: [0.03, 0.02], col: "#f0d8a8", op: 1, seed: 61 }); return; }
-    if (f < T.scrape) { const cutAt = T.fungus + 40, u = E(f, T.fungus, T.fungus + 24), back = E(f, cutAt + 20, T.scrape - 4);
+    if (f < T.scrape) { const cutAt = T.fungus + 40, u = E(f, T.fungus, T.fungus + 24), back = 0 * E(f, cutAt, T.scrape);
       const p: V3 = [lerp(lerp(HERO[0], BIRCH[0] + 0.3, u), HERO[0] + 0.3, back), 0, lerp(lerp(HERO[2], BIRCH[2] + 0.62, u), HERO[2] + 0.4, back)];
-      const walking = (u > 0 && u < 1) || (back > 0 && back < 1); const fig = this.person("h", VIK, p, walking ? (back > 0 ? PI * 0.3 : -PI * 0.75) : -PI * 0.8, walking ? "walk" : "stand", f * 0.5, { face: f >= cutAt ? "grin" : "frown", armR: walking ? undefined : f < cutAt ? -2.2 + 0.6 * Math.sin(f * 0.6) : -1.3 });
+      const walking = (u > 0 && u < 1) || (back > 0 && back < 1); const fig = this.person("h", VIK, p, walking ? (back > 0 ? PI * 0.3 : -PI * 0.75) : f >= cutAt + 8 ? 0.83 : -PI * 0.8, walking ? "walk" : "stand", f * 0.5, { face: f >= cutAt ? "grin" : "frown", armR: walking ? undefined : f < cutAt ? -2.2 + 0.6 * Math.sin(f * 0.6) : -1.3 });
       if (f >= cutAt) { const h = (fig.userData.parts as { hand: THREE.Object3D }).hand; const w = new THREE.Vector3(); h.getWorldPosition(w); this.fungusH.position.set(w.x, w.y + 0.02, w.z); this.fungusH.rotation.y = fig.rotation.y; } return; }
     if (f < T.nest) { const ph = f < T.lands - 30 && f >= T.pound ? Math.sin(((f - T.pound - 6) / 11) * PI * 2) : 0;
       this.person("h", VIK, [HERO[0] + 0.32, 0, HERO[2] + 0.05], 0.15, "kneel", f * 0.3, { face: f >= T.glows && f < T.notfire ? "grin" : f >= T.notfire ? "frown" : "frown", armR: f < T.pound ? -0.9 + 0.15 * Math.sin(f * 0.8) : f < T.lands - 30 ? -1.0 - 0.5 * ph : -1.4, armL: -0.9, pitch: 0.45 }); return; }
     if (f < T.smoke) { this.person("h", VIK, hp, 0, "kneel", f * 0.3, { face: f >= T.nest + 50 ? "o" : "frown", armR: -1.75, armL: -1.75, pitch: 0.05 }); return; }
     if (f < T.sleep) { this.person("h", VIK, hp, 0, f >= T.flames ? "sit" : "kneel", f * 0.3, { face: f >= T.flames ? "grin" : "o", armR: f >= T.flames && f < T.frost ? -1.2 : undefined, armL: f >= T.flames && f < T.frost ? -1.2 : undefined }); return; }
-    const fig = this.person("h", VIK, [-0.95, 0.22, -0.55], -PI / 2, "stand", 0, { face: "calm" }); fig.rotation.set(-PI / 2, 0, 0); fig.position.set(-1.0, -0.08, -0.1);
-    (fig.userData.parts as { eyes: THREE.Object3D[] }).eyes.forEach((e) => (e.scale.y = 0.15));
-    if ((f - T.sleep) % 70 < 40) this.puffs.column(f, { at: [-1.0, 0.45, -1.9], t0: T.sleep + Math.floor((f - T.sleep) / 70) * 70, t1: T.sleep + Math.floor((f - T.sleep) / 70) * 70 + 6, k: 5, life: 34, rise: 0.4, spread: 0.2, size: [0.04, 0.2], col: "#ffffff", op: 0.35, seed: 71 });
+    this.seat.visible = true; const fig = this.person("h", VIK, [-1.05, 0, -0.35], PI / 2 - 0.25, "sit", 0, { face: "calm" });
+    const P2 = fig.userData.parts as { eyes: THREE.Object3D[]; head: THREE.Object3D }; P2.eyes.forEach((e) => (e.scale.y = 0.15)); P2.head.rotation.x = 0.35 + 0.08 * Math.sin(f * 0.06);
+    if ((f - T.sleep) % 70 < 40) this.puffs.column(f, { at: [-0.75, 1.3, -0.3], t0: T.sleep + Math.floor((f - T.sleep) / 70) * 70, t1: T.sleep + Math.floor((f - T.sleep) / 70) * 70 + 6, k: 5, life: 34, rise: 0.4, spread: 0.2, size: [0.04, 0.2], col: "#ffffff", op: 0.35, seed: 71 });
   }
 
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
