@@ -145,3 +145,21 @@ Measured with the same tools:
 - Do more face close-ups with expression swaps.
 - Open with a drone fly-down.
 - End on a loop.
+
+## Gap audit v3 against HUSS (DgS3ZOtJrJS) and DgLb6, with fixes (23.12.2026)
+| Area | References | Ball pit v2 | Fix in v3 |
+|---|---|---|---|
+| World size and places | 5-8 distinct places (street, bedroom, school, bus, bank), wide street vistas | one place: circling the pit | 5 places: Theo's street (16 houses, road, lamps, cars, his house with a mailbox and fence), the town square (plaza, fountain, golden sheep statue, bunting), Doris's columned bank, the gear shop interior, and the pit |
+| Landmark scale | the money/straw rises to the roofs, a huge mass | pit 26 units, reads as a toy | a ball "sea" backdrop 340 units wide and 38 high behind the pit, visible from the street |
+| Depth | distant hills and skyline | flat horizon | ring of 14 hills (r 330) plus 40 skyline blocks (r 230) |
+| Lighting | hard sun, clear lit side and shadow side | pale, soft, almost no shadow | 3-step cel (toon) shading on every material; hemisphere 1.15 -> 0.6; sun 3.0; shadow map 4096 over a 90-unit box that follows the camera |
+| Contact shadows | dark patch under feet | none | soft blob under every grounded character |
+| Colour | strong red, blue and purple clothes | washed out | shirt and pant saturation x1.3 (skin tones untouched) |
+| Ambient occlusion | baked darkening in corners | none | not done (cel shading plus contact shadows cover most of the look) |
+| Sky | deep blue to pale horizon, flat cartoon clouds | same | kept |
+| Buildings | varied houses with trims, two storeys, chimneys | identical boxes | 8 wall and 5 roof colours, 1-2 storeys, window sills, trims, chimneys, a shop awning |
+| Props | mailboxes, cars, signs, money piles | few | cars, mailbox, fence, lamps, trees, signs, buckets, ladders, ball piles, lifeguard chair, a full gear shelf wall |
+| Hero object | the money reads as $1 bills | the diamond read as a light | a brilliant-cut faceted mesh in 4 pinks with white facets, unlit so it never blooms; a sparkle-star sticker |
+| Particles | $1 bills flying in nearly every shot | flying balls only | flying balls from diggers, a pop-up digger, balloons, birds (no money-like particles: our story has none) |
+| Camera | wide lens 55-70 above head height, drone openers, close face punch-ins | mostly right | kept; new places add wide street vistas |
+| Font | small white bold sans with black outline, one word, lower middle | Arial Black 78 px, yellow key words | kept (same family and placement) |
