@@ -15,8 +15,9 @@ export const FF_FRAMES = Math.ceil(words.duration * 30);
 const { s } = sents(FFW, FF_FRAMES);
 export const T = {
   knife: s(1), strike: s(2), sparks: s(3), die: s(4), shav: s(5), bounce: s(6), fungus: s(7), pound: s(8), lands: s(9), glows: s(10), notfire: s(11), nest: s(12),
-  smoke: s(13), more: s(14), flames: s(15), frost: s(16), crack: s(17), sleep: s(18), end: FF_FRAMES, scrape: 0,
+  smoke: s(13), more: 0, flames: s(14), frost: s(15), crack: s(16), sleep: s(17), end: FF_FRAMES, scrape: 0,
 };
+T.more = T.smoke + Math.round((T.flames - T.smoke) * 0.45);
 T.scrape = T.fungus + Math.round((T.pound - T.fungus) * 0.5);
 const OPEN = 45;
 export const FF_FAILS = () => [T.die + 8, T.bounce + 8, T.notfire + 6];
