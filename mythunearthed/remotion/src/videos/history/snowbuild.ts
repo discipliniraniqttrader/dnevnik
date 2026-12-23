@@ -40,22 +40,22 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.hole, [-1.2, H + 1.7, 5.4], [-4.0, H + 0.6, 0.6], 46),                                       // 2. dig a hole in a snowbank
   sh(T.wall, [1.6, H + 1.4, 7.2], [-2.6, H + 0.6, 2.6], 46),                                        // 3. loose snow wall
   sh(T.blocks, [8.8, H + 2.0, 7.2], [4.4, H + 0.5, 1.8], 44),                                       // 4. cutting blocks with the bone knife
-  sh(T.flat, [HUT[0] + 4.2, H + 3.6, HUT[2] + 2.8], [HUT[0], H + 0.6, HUT[2]], 46),   // 5. the flat roof falls in
-  sh(T.spiral, [8.6, H + 1.7, 0.4], [0, H + 1.1, 0.1], 50, [9.6, H + 2.4, 0.8], [0, H + 1.1, 0.3], 52), // 6. the spiral dome rises
-  sh(T.cold, [10.0, H + 0.9, 1.3], [0, H + 0.4, 1.3], 52),   // 7. x-ray: the cold pours in at the door
+  sh(T.flat, [HUT[0] + 6.0, H + 4.4, HUT[2] + 5.0], [HUT[0], H + 0.6, HUT[2]], 46),   // 5. the flat roof falls in
+  sh(T.spiral, [7.6, H + 3.4, 4.6], [0, H + 0.6, 0], 46, [8.2, H + 4.4, 5.0], [0, H + 1.2, 0], 46), // 6. the spiral dome rises
+  sh(T.cold, [6.0, H + 0.9, R + 0.4], [0, H + 0.5, R - 0.2], 48),   // 7. x-ray: the cold pours in at the door
   sh(T.down, [7.0, H + 1.0, 3.4], [0, H - 0.1, 3.3], 48),   // 8. digging the doorway down
-  sh(T.sinks, [12.0, H + 0.6, 2.0], [0, H * 0.5, 2.0], 54),   // 9. x-ray: cold air pools in the tunnel
-  sh(T.lamp, [5.6, H + 1.2, -0.2], [0, H + 0.9, -0.6], 48),   // 10. the seal-oil lamp
-  sh(T.ice, [6.6, H + 1.4, 0.2], [0, H + 1.3, -0.4], 50),   // 11. the walls glaze into ice
+  sh(T.sinks, [4.6, 0.75, R + 1.6], [0, 0.55, R + 1.4], 50),   // 9. x-ray: cold air pools in the tunnel
+  sh(T.lamp, [7.4, H + 1.5, -0.3], [0, H + 1.2, -0.5], 46),   // 10. the seal-oil lamp
+  sh(T.ice, [8.4, H + 1.8, 0.0], [0, H + 1.3, -0.4], 46),   // 11. the walls glaze into ice
   sh(T.hits, [5.2, H + 1.4, 9.6], [0, H + 1.2, 0], 48),                                             // 12. the blizzard hits
   sh(T.screams, [2.4, H + 0.35, 5.0], [0, H + 1.6, 0], 52),                                         // 13. the wind screams
   sh(T.forty, [0.6, H + 5.4, 15], [0, H + 0.6, 0], 44),                                             // 14. forty below outside
-  sh(T.inside, [13.5, H + 1.2, 0.9], [0, H + 0.6, 0.9], 56, [12.5, H + 1.1, 0.8], [0, H + 0.6, 0.8], 54), // 15. gloves off inside
+  sh(T.inside, [7.6, H + 1.4, -0.4], [0, H + 1.0, -0.7], 46, [7.0, H + 1.3, -0.4], [0, H + 1.0, -0.7], 46), // 15. gloves off inside
 ]);
 export const SH_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;
   const q = S[i], t1 = i + 1 < S.length ? S[i + 1].t : SH_FRAMES, u = cl((f - q.t) / Math.max(1, t1 - q.t)); return mixO(q.a, q.b, u * u * (3 - 2 * u)); };
-const cutaway = (f: number) => (f >= T.spiral && f < T.hits) || f >= T.inside;
+const cutaway = (f: number) => (f >= T.cold && f < T.hits) || f >= T.inside;
 const hutCut = (f: number) => f >= T.flat - 4 && f < T.spiral;
 
 // ---------------- people ----------------
@@ -77,7 +77,7 @@ export class SnowStage extends HRStage {
   blocks: Blk[] = []; dome!: THREE.InstancedMesh; domeM!: THREE.MeshStandardMaterial; keyB!: THREE.Mesh;
   hut!: THREE.Group; hutRoof: THREE.Mesh[] = []; wallLoose!: THREE.Mesh; bank!: THREE.Mesh; hole!: THREE.Mesh; quarry: THREE.Mesh[] = []; stack: THREE.Mesh[] = [];
   trenchFill!: THREE.Mesh; trench!: THREE.Group; platform!: THREE.Group; lamp!: THREE.Group; lampL = new THREE.PointLight("#ffa040", 0, 9, 1.4); coldBox!: THREE.Mesh; warmBox!: THREE.Mesh;
-  storm: THREE.Mesh[] = []; knife?: THREE.Mesh; mitts: THREE.Mesh[] = []; mittDrop: THREE.Mesh[] = []; blockM!: THREE.MeshStandardMaterial; blockGeo = new THREE.BoxGeometry(0.86, 0.44, 0.34);
+  storm: THREE.Mesh[] = []; knife?: THREE.Mesh; mitts: THREE.Mesh[] = []; mittDrop: THREE.Mesh[] = []; blockM!: THREE.MeshStandardMaterial; blockGeo = new THREE.BoxGeometry(0.86, 0.44, 0.34); keyTop = 1.2;
 
   constructor() {
     super({ skyTop: "#5a8ad0", skyHor: "#ffd8b0", sun: [-20, 10, 10], shadow: 34, sunI: 2.4 });
@@ -122,44 +122,47 @@ export class SnowStage extends HRStage {
     for (let k = 0; k < 4; k++) { const b = mesh(this.blockGeo, this.blockM, [0, 0, 0]); Rt.add(b); this.stack.push(b); }
     // ---- the square hut with a flat roof (fails) ----
     { const g = new THREE.Group(); g.position.set(...HUT); Rt.add(g); this.hut = g;
-      for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 3; k++) { const b = mesh(this.blockGeo, this.blockM, [0, 0, 0]); const along = -0.9 + 0.9 * k + (row % 2 ? 0.2 : 0);
-        const p: V3 = side === 0 ? [along, 0.22 + 0.44 * row, -1.3] : side === 1 ? [along, 0.22 + 0.44 * row, 1.3] : side === 2 ? [-1.3, 0.22 + 0.44 * row, along] : [1.3, 0.22 + 0.44 * row, along];
-        if (side === 1 && k === 1 && row < 2) continue; b.position.set(...p); if (side >= 2) b.rotation.y = Math.PI / 2; g.add(b); }
-      for (let k = 0; k < 4; k++) { const b = mesh(new THREE.BoxGeometry(3.0, 0.3, 0.72), this.blockM, [0, 1.47, -1.08 + 0.72 * k]); g.add(b); this.hutRoof.push(b); } }
+      for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 3; k++) { if (side === 1 && k === 1 && row < 2) continue; const b = mesh(this.blockGeo, this.blockM, [0, 0, 0]); const along = -0.88 + 0.88 * k, y = 0.22 + 0.44 * row;
+        const p: V3 = side === 0 ? [along, y, -1.3] : side === 1 ? [along, y, 1.3] : side === 2 ? [-1.5, y, along] : [1.5, y, along]; b.scale.set(0.97, 0.95, 1); b.position.set(...p); if (side >= 2) b.rotation.y = Math.PI / 2; g.add(b); }
+      for (const sd of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(sd * 1.33, 1.32, 0); g.add(pv); const b = mesh(new THREE.BoxGeometry(1.67, 0.28, 2.2), this.blockM, [-sd * 0.5, 0.14, 0]); pv.add(b); pv.userData.sd = sd; this.hutRoof.push(pv as unknown as THREE.Mesh); } }
     // ---- the dome: rising spiral of blocks on a sphere of radius R (front-half blocks hide for the x-ray) ----
-    { const L = 0.86, HB = 0.44; let ring = 0; const DOOR = Math.PI / 2;
-      for (let phi = HB / 2 / R; phi < 1.36; phi += HB / R, ring++) { const n = Math.max(3, Math.floor((2 * Math.PI * R * Math.cos(phi)) / L)), sc = (2 * Math.PI * R * Math.cos(phi)) / n / L;
-        for (let j = 0; j < n; j++) { const th = (j / n) * Math.PI * 2 + ring * 0.37, ph = phi + (ring === 0 ? (j / n) * 0.9 * (HB / R) : 0);
-          let dth = Math.abs(((th - DOOR + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (ring <= 1 && dth < 0.22) continue; dth = 0;
-          const nrm = new THREE.Vector3(Math.cos(ph) * Math.cos(th), Math.sin(ph), Math.cos(ph) * Math.sin(th)), tan = new THREE.Vector3(-Math.sin(th), 0, Math.cos(th)), up = new THREE.Vector3().crossVectors(nrm, tan).negate();
-          const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tan, up, nrm));
-          this.blocks.push({ p: [R * nrm.x, H + R * nrm.y, R * nrm.z], q, s: [sc * (1 - 0.15 * ring / 8), 1, 1], ring, z: R * nrm.z }); } }
-      this.domeM = this.blockM.clone(); this.domeM.emissive = new THREE.Color("#000000");
+    { const RI = R - 0.17, step = 0.2, DOOR = Math.PI / 2; let top = 0;
+      const put = (ph: number, th: number, h: number, len: number, ring: number) => { const nrm = new THREE.Vector3(Math.cos(ph) * Math.cos(th), Math.sin(ph), Math.cos(ph) * Math.sin(th)), tan = new THREE.Vector3(-Math.sin(th), 0, Math.cos(th)), up = new THREE.Vector3().crossVectors(nrm, tan);
+        const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tan, up, nrm)); this.blocks.push({ p: [R * nrm.x, H + R * nrm.y, R * nrm.z], q, s: [len / 0.86, h / 0.44, 1], ring, z: R * nrm.z }); };
+      // course 0: the ramp cut into the first ring (heights climb 0 -> one course); then every block sits on the one below, climbing continuously
+      for (let ring = 0; ring < 7; ring++) { const phC = ring === 0 ? step * 0.5 : step * (ring - 0.5) + step * 0.5; if (phC + step > 1.32) break; const n = Math.max(4, Math.floor((2 * Math.PI * RI * Math.cos(phC + step / 2)) / 0.95));
+        for (let j = 0; j < n; j++) { const fr = j / n, th = DOOR + 0.5 + fr * Math.PI * 2, len = 2 * RI * Math.cos(Math.min(1.3, (ring === 0 ? 0 : step * (ring - 1 + fr)) + step)) * Math.sin(Math.PI / n) * 0.9;
+          const dth = Math.abs(((th - DOOR + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (ring <= 1 && dth < 0.42) continue;
+          if (ring === 0) { const h = step * Math.max(0.3, fr); put(h / 2, th, RI * h * 0.9, len, 0); }
+          else { const ph0 = step * (ring - 1 + fr); put(ph0 + step / 2, th, RI * step * 0.88, len, ring); top = Math.max(top, ph0 + step); } } }
+      this.keyTop = top;       this.domeM = this.blockM.clone(); this.domeM.emissive = new THREE.Color("#000000");
       this.dome = new THREE.InstancedMesh(this.blockGeo, this.domeM, this.blocks.length); this.dome.castShadow = true; this.dome.receiveShadow = true; this.dome.frustumCulled = false; Rt.add(this.dome);
-      this.keyB = mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.34, 8), this.domeM, [0, H + R - 0.08, 0]); Rt.add(this.keyB); }
+      this.keyB = mesh(new THREE.CylinderGeometry(R * Math.cos(this.keyTop) * 0.92, R * Math.cos(this.keyTop) * 0.86, 0.34, 10), this.domeM, [0, H + R * Math.sin(this.keyTop) + 0.1, 0]); Rt.add(this.keyB); }
     // ---- the tunnel roof arch over the dug channel (appears with the dig) ----
     { const g = new THREE.Group(); Rt.add(g); this.trench = g; const tm = this.blockM;
-      for (let k = 0; k < 5; k++) for (const sd of [-1, 1]) { const b = mesh(new THREE.BoxGeometry(0.3, 0.6, 0.8), tm, [sd * 0.62, H + 0.3, R + 0.5 + 0.85 * k]); b.rotation.z = -sd * 0.25; g.add(b); } }
+      for (let k = 0; k < 5; k++) for (const sd of [-1, 1]) { const b = mesh(new THREE.BoxGeometry(0.3, 0.6, 0.8), tm, [sd * 0.66, H + 0.3, R + 0.45 + 0.85 * k]); b.scale.set(1, 1, 0.95); g.add(b); } }
     // ---- interior: sleeping platform, skins, the qulliq lamp; thermal x-ray volumes ----
     { const g = new THREE.Group(); Rt.add(g); this.platform = g;
-      const pf = mesh(new THREE.CylinderGeometry(R - 0.25, R - 0.25, 0.55, 30, 1, false, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ map: bk.map, roughness: 1 }), [0, H + 0.275, -0.25]); pf.userData.noInk = true; g.add(pf);
+      const pf = mesh(new THREE.CylinderGeometry(1.95, 1.95, 0.55, 30, 1, false, Math.PI, Math.PI / 2), new THREE.MeshStandardMaterial({ map: bk.map, roughness: 1 }), [0, H + 0.275, -0.2]); g.add(pf);
+      g.add(mesh(new THREE.BoxGeometry(0.5, 0.55, 1.95), (pf.material as THREE.Material), [0.25, H + 0.275, -0.2 - 0.975]));
       const skin = canvasTex(256, 256, (c) => { c.fillStyle = "#c8a070"; c.fillRect(0, 0, 256, 256); hatch(c, 256, 256, 77, 1.4, "rgba(90,50,20,0.8)"); });
-      for (let k = 0; k < 3; k++) { const s2 = mesh(new THREE.CircleGeometry(0.75, 16), new THREE.MeshStandardMaterial({ map: skin, roughness: 1, side: THREE.DoubleSide }), [-1.1 + 1.1 * k, H + 0.56, -1.3], false); s2.rotation.x = -Math.PI / 2; s2.scale.y = 1.3; g.add(s2); } }
+      for (let k = 0; k < 3; k++) { const s2 = mesh(new THREE.CircleGeometry(0.75, 16), new THREE.MeshStandardMaterial({ map: skin, roughness: 1, side: THREE.DoubleSide }), [-1.3 + 0.55 * k, H + 0.56, -1.1], false); s2.rotation.x = -Math.PI / 2; s2.scale.setScalar(0.6); g.add(s2); } }
     { const g = new THREE.Group(); g.position.set(-0.15, H + 0.56, -0.45); g.rotation.y = Math.PI / 2; Rt.add(g); this.lamp = g;
       const st = mesh(new THREE.CylinderGeometry(0.32, 0.2, 0.14, 20, 1, false, 0, Math.PI), M("#6a6660", 0.8), [0, 0.07, 0]); g.add(st); g.add(mesh(new THREE.BoxGeometry(0.64, 0.14, 0.03), M("#5a5650", 0.8), [0, 0.07, 0]));
       const oil = mesh(new THREE.CircleGeometry(0.28, 20, 0, Math.PI), M("#c8a030", 0.3), [0, 0.135, 0], false); oil.rotation.x = -Math.PI / 2; g.add(oil);
       for (let k = 0; k < 7; k++) { const fl = mesh(new THREE.ConeGeometry(0.035, 0.12, 6), new THREE.MeshStandardMaterial({ color: "#ffd060", emissive: "#ff9a20", emissiveIntensity: 2.5 }), [-0.26 + 0.087 * k, 0.2, 0.02], false); fl.userData.noInk = true; fl.userData.flame = k; g.add(fl); } }
     this.coldBox = mesh(new THREE.BoxGeometry(0.98, 0.7, 9 - R), new THREE.MeshBasicMaterial({ color: "#2a7aff", transparent: true, opacity: 0, depthWrite: false }), [0, 0.55, (R + 9) / 2], false); this.coldBox.userData.toon = true; Rt.add(this.coldBox);
     this.warmBox = mesh(new THREE.SphereGeometry(R - 0.3, 24, 12, -Math.PI / 2, Math.PI, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ff8a30", transparent: true, opacity: 0, depthWrite: false }), [0, H, 0], false);  this.warmBox.userData.toon = true; Rt.add(this.warmBox);
-    { const cm = new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (g) => { g.fillStyle = "#a8c4ea"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(40,70,140,0.55)"; g.lineWidth = 5; for (let i = -256; i < 512; i += 22) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke(); } }, [4, 1]) });
-      const sec = (z0: number, z1: number, y0: number, y1: number) => { const m = mesh(new THREE.PlaneGeometry(z1 - z0, y1 - y0), cm, [0.52, (y0 + y1) / 2, (z0 + z1) / 2], false); m.rotation.y = Math.PI / 2; m.userData.toon = true; Rt.add(m); this.secs.push(m); return m; };
+    { const cm = new THREE.MeshBasicMaterial({ color: "#dcecfb" }), lm = new THREE.LineBasicMaterial({ color: "#1a2030" });
+      const sec = (z0: number, z1: number, y0: number, y1: number) => { const m = mesh(new THREE.PlaneGeometry(z1 - z0, y1 - y0), cm, [0.52, (y0 + y1) / 2, (z0 + z1) / 2], false); m.rotation.y = Math.PI / 2; m.userData.toon = true; m.userData.noInk = true;
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), lm); e.position.x = 0.002; m.add(e); Rt.add(m); this.secs.push(m); return m; };
       sec(-9, R - 0.4, 0, H); sec(R - 0.4, 9, 0, 0.2); this.secFill = sec(R - 0.4, 9, 0.2, H); }
     this.iceShell = mesh(new THREE.SphereGeometry(R - 0.2, 32, 14, -Math.PI / 2, Math.PI, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#d4f4ff", roughness: 0.04, metalness: 0.3, transparent: true, opacity: 0, side: THREE.DoubleSide, emissive: "#5aa8e0", emissiveIntensity: 0.25, depthWrite: false }), [0, H, 0], false);
     this.iceShell.userData.toon = true; Rt.add(this.iceShell);
-    const arrow = (col: string, len: number) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: col, transparent: true, depthTest: false }), k = new THREE.MeshBasicMaterial({ color: "#0a0606", depthTest: false });
+    const arrow = (col: string, len: number) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: col, transparent: true }), k = new THREE.MeshBasicMaterial({ color: "#0a0606", side: THREE.BackSide, transparent: true });
       const sh2 = mesh(cyl(0.07, 0.07, len * 0.75, 10), m, [0, len * 0.375, 0], false), hd = mesh(new THREE.ConeGeometry(0.17, len * 0.3, 14), m, [0, len * 0.85, 0], false);
       const sk = mesh(cyl(0.1, 0.1, len * 0.75, 10), k, [0, len * 0.375, 0], false), hk = mesh(new THREE.ConeGeometry(0.22, len * 0.36, 14), k, [0, len * 0.84, 0], false);
-      [sk, hk, sh2, hd].forEach((x, i) => { x.userData.toon = true; x.renderOrder = 20 + (i > 1 ? 1 : 0); g.add(x); }); g.userData.mat = m; Rt.add(g); this.arrows.push(g); return g; };
+      [sk, hk, sh2, hd].forEach((x, i) => { x.userData.toon = true; x.renderOrder = 20 + (i > 1 ? 1 : 0); g.add(x); }); g.userData.mat = m; g.userData.mk = k; Rt.add(g); this.arrows.push(g); return g; };
     // 0: cold pours in at the door (before the dig); 1-3: cold sinks into the tunnel and pools; 4-6: warm air rises from the lamp to the dome
     arrow("#3a9aff", 1.3); arrow("#3a9aff", 1.0); arrow("#3a9aff", 1.1); arrow("#3a9aff", 1.1); arrow("#ff6a1a", 1.1); arrow("#ff6a1a", 1.1); arrow("#ff3a1a", 1.0);
     this.toon.apply(this.scene);
@@ -168,7 +171,7 @@ export class SnowStage extends HRStage {
   /** place arrow i from p along dir (flowing: slides forward and fades in a loop) */
   arrowAt(i: number, f: number, p: V3, dir: V3, k: number) { const g = this.arrows[i]; g.visible = k > 0.01; if (!g.visible) return;
     const d = new THREE.Vector3(...dir).normalize(), u = ((f + 13 * i) % 40) / 40; g.scale.setScalar(0.7); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-    g.position.set(p[0] + d.x * 0.35 * u, p[1] + d.y * 0.35 * u, p[2] + d.z * 0.35 * u); (g.userData.mat as THREE.MeshBasicMaterial).opacity = k * (0.75 + 0.25 * Math.sin(u * Math.PI)); }
+    g.position.set(p[0] + d.x * 0.35 * u, p[1] + d.y * 0.35 * u, p[2] + d.z * 0.35 * u); const o = k * Math.min(1, 4 * Math.sin(u * Math.PI)); (g.userData.mat as THREE.MeshBasicMaterial).opacity = o; (g.userData.mk as THREE.MeshBasicMaterial).opacity = o; }
 
   person(key: string, o: PersonOpts, p: V3, ry: number, pose: string, ph: number, a: { armR?: number; armL?: number; face?: string; held?: string; pitch?: number } = {}) {
     const fig = this.act(key, o, p, ry, pose, ph, a); fig.rotation.z = 0;
@@ -212,37 +215,38 @@ export class SnowStage extends HRStage {
         b.position.set(lerp(from[0], to[0], u), lerp(from[1], to[1], u) + 0.6 * Math.sin(PI * u), lerp(from[2], to[2], u)); b.rotation.set(0, 0.1 * k, 0);
         if (f >= t0 && f < t0 + 10) this.impact(f, "q" + k, t0, [from[0], H + 0.1, from[2]], "#cfe8ff", 0.6); }); }
     // ---- the flat-roof hut: walls, roof, collapse ----
-    { this.hut.visible = f >= T.flat - 4 && f < T.spiral + 4; this.hut.children.forEach((c) => { if (c.position.x > 1.0 && !this.hutRoof.includes(c as THREE.Mesh)) c.visible = !hutCut(f); }); const fall = E(f, T.flat + 10, T.flat + 22);
-      this.hutRoof.forEach((b, k) => { const kk = E(f, T.flat + 10 + 2 * k, T.flat + 22 + 2 * k); b.position.y = 1.47 - 1.25 * kk * kk; b.rotation.x = (k % 2 ? 1 : -1) * 0.5 * kk; b.rotation.z = 0.3 * kk * (k - 1.5); });
+    { this.hut.visible = f >= T.flat - 4 && f < T.spiral + 4; this.hut.children.forEach((c) => { if (c.position.x > 1.4 && !this.hutRoof.includes(c as THREE.Mesh)) c.visible = !hutCut(f); }); const fall = E(f, T.flat + 10, T.flat + 22);
+      this.hutRoof.forEach((pv) => { const kk = E(f, T.flat + 10, T.flat + 22); pv.rotation.z = (pv.userData.sd as number) * 0.95 * kk * kk; });
       if (fall > 0.5) for (let k = 0; k < 3; k++) this.dust(f, T.flat + 20 + 2 * k, [HUT[0] - 0.6 + 0.6 * k, H + 0.6, HUT[2]], 1.0, 40 + k, 40); }
     // ---- the dome ----
     const xr = cutaway(f); { const m4 = new THREE.Matrix4(), N = this.blocks.length, t0 = T.spiral + 8, t1 = T.key - 6, ice = E(f, T.ice + 4, T.ice + 40);
-      this.blocks.forEach((b, i) => { const ti = t0 + (i / N) * (t1 - t0), u = E(f, ti, ti + 8); const hide = xr && b.p[0] > 0.12; const sc = hide ? 1e-3 : Math.max(1e-3, u);
-        m4.compose(new THREE.Vector3(b.p[0] * (1 + 0.3 * (1 - u)), b.p[1] + 0.8 * (1 - u), b.p[2] * (1 + 0.3 * (1 - u))), b.q, new THREE.Vector3(b.s[0] * sc, b.s[1] * sc, b.s[2] * sc)); this.dome.setMatrixAt(i, m4); });
+      this.blocks.forEach((b, i) => { const ti = t0 + Math.pow(i / N, 0.8) * (t1 - t0), u = E(f, ti, ti + 6); const hide = xr && b.p[0] > -0.05; const sc = hide ? 1e-3 : Math.max(1e-3, u);
+        m4.compose(new THREE.Vector3(b.p[0], b.p[1] + 0.6 * (1 - u), b.p[2]), b.q, new THREE.Vector3(b.s[0] * sc, b.s[1] * sc, b.s[2] * sc)); this.dome.setMatrixAt(i, m4); });
       this.dome.instanceMatrix.needsUpdate = true; this.dome.visible = f >= t0;
-      const kb = E(f, T.key, T.key + 8); this.keyB.visible = f >= T.key; this.keyB.position.y = H + R - 0.08 + 1.2 * (1 - kb);
-      if (f >= T.key + 6 && f < T.key + 30) { this.impact(f, "key", T.key + 6, [0, H + R + 0.1, 0], "#ffe8a0", 1.6); this.dust(f, T.key + 6, [0, H + R, 0], 0.8, 61, 26); }
+      const kb = E(f, T.key, T.key + 8); this.keyB.visible = f >= T.key && !xr; this.keyB.position.y = H + R * Math.sin(this.keyTop) + 0.1 + 1.2 * (1 - kb);
+      if (f >= T.key + 6 && f < T.key + 30) { this.impact(f, "key", T.key + 6, [0, H + R * Math.sin(this.keyTop) + 0.3, 0], "#ffe8a0", 1.6); this.dust(f, T.key + 6, [0, H + R, 0], 0.8, 61, 26); }
       this.domeM.color.set(new THREE.Color("#ffffff").lerp(new THREE.Color("#bfe6ff"), ice)); this.domeM.roughness = lerp(0.9, 0.15, ice); this.domeM.emissive.set("#ff9a40"); this.domeM.emissiveIntensity = xr && f >= T.lamp ? 0.03 + 0.05 * ice : 0; }
     // ---- the tunnel: channel dug down below the floor (fill sinks away), arch blocks, the cold pools ----
     { const dug = E(f, T.down + 10, T.sinks - 6); this.trenchFill.visible = dug < 0.99; this.trenchFill.scale.y = Math.max(1e-3, 1 - dug); this.trenchFill.position.y = 0.2 + (H - 0.2) * (1 - dug) / 2;
       this.trench.visible = f >= T.sinks - 4; this.trench.children.forEach((c, k) => (c.visible = f >= T.sinks - 4 + Math.floor(k / 2) * 2 && (!xr || c.position.x < 0)));
       if (f >= T.down + 10 && f < T.sinks) this.dust(f, T.down + 10, [0, H + 0.3, R + 1.6], 0.6, 70, 22);
-      const cold = f >= T.sinks && f < T.hits ? E(f, T.sinks + 4, T.sinks + 24) : f >= T.inside ? 0.6 : 0; (this.coldBox.material as THREE.MeshBasicMaterial).opacity = 0.42 * cold; this.coldBox.visible = cold > 0.01;
-      const warm = xr && f >= T.sinks ? (f >= T.lamp ? 0.07 : 0.04) * E(f, T.sinks + 10, T.sinks + 30) : 0; (this.warmBox.material as THREE.MeshBasicMaterial).opacity = warm; this.warmBox.visible = warm > 0.01;
+      const cold = f >= T.sinks && f < T.hits ? E(f, T.sinks + 4, T.sinks + 24) : f >= T.inside ? 0.6 : 0; void cold; this.coldBox.visible = false;
+      const warm = xr && f >= T.sinks ? (f >= T.lamp ? 0.07 : 0.04) * E(f, T.sinks + 10, T.sinks + 30) : 0; void warm; this.warmBox.visible = false;
       // the cold air: before the dig it pours across the floor at the door; after, it sinks and stays low in the tunnel
       if (f >= T.cold && f < T.down) this.puffs.column(f, { at: [0, H + 0.3, R + 2.5], t0: T.cold, k: 70, life: 40, rise: -0.1, spread: 0.7, size: [0.12, 0.35], col: "#5ab0ff", op: 0.9, seed: 81, drift: [0, 0, -4.4] });
       if (f >= T.sinks && f < T.lamp + 30) this.puffs.column(f, { at: [0, 0.6, R + 3.6], t0: T.sinks, k: 60, life: 46, rise: -0.4, spread: 0.6, size: [0.12, 0.3], col: "#5ab0ff", op: 0.85, seed: 83, drift: [0, 0, -2.4] }); }
     // ---- side cross-section: the near half of the bank, drifts and lumps go away; ice shell, flow arrows, temperature labels ----
     this.rightBox.visible = !xr; this.secs.forEach((m) => (m.visible = xr)); { const dug = E(f, T.down + 10, T.sinks - 6); this.secFill.visible = xr && dug < 0.99; this.secFill.scale.y = Math.max(1e-3, 1 - dug); this.secFill.position.y = 0.2 + (H - 0.2) * (1 - dug) / 2; } this.drifts.forEach((d) => (d.visible = !xr)); this.lumps.visible = !xr;
-    { const ice = E(f, T.ice + 4, T.ice + 40); const sm = this.iceShell.material as THREE.MeshStandardMaterial; sm.opacity = xr && f >= T.ice ? 0.5 * ice : 0; this.iceShell.visible = sm.opacity > 0.01;
+    { const ice = E(f, T.ice + 4, T.ice + 40); const sm = this.iceShell.material as THREE.MeshStandardMaterial; sm.opacity = xr && f >= T.ice ? 0.5 * ice : 0; this.iceShell.visible = false;
       if (xr && f >= T.ice + 4 && f < T.hits) this.glowP.column(f, { at: [0.2, H + 1.6, -0.8], t0: T.ice + 4, k: 8, life: 24, rise: 0.3, spread: 2.6, size: [0.07, 0.05], col: "#e8fbff", op: 0.9, seed: 99 }); }
     this.arrows.forEach((g) => (g.visible = false));
     { const X = 0.35, coldIn = f >= T.cold + 6 && f < T.down ? E(f, T.cold + 6, T.cold + 16) : 0, sinkK = xr && f >= T.sinks + 6 ? E(f, T.sinks + 6, T.sinks + 18) : 0, warmK = xr && f >= T.lamp + 16 ? E(f, T.lamp + 16, T.lamp + 28) : 0;
       this.arrowAt(0, f, [X, H + 0.3, R + 1.1], [0, 0, -1], coldIn);
-      this.arrowAt(1, f, [X, H + 0.15, R + 0.35], [0, -1, 0.35], sinkK); this.arrowAt(2, f, [X, 0.45, R + 1.0], [0, 0, 1], sinkK); this.arrowAt(3, f, [X, 0.45, R + 2.6], [0, 0, 1], sinkK);
-      this.arrowAt(4, f, [X, H + 0.85, -0.45], [0, 1, 0.1], warmK); this.arrowAt(5, f, [X, H + 1.5, -1.3], [0, 1, 0.25], warmK); this.arrowAt(6, f, [X, H + 1.5, 0.5], [0, 1, -0.25], warmK);
-      const lab = xr && (f >= T.lamp + 24) ? E(f, T.lamp + 24, T.lamp + 34) : 0;
-      if (lab > 0) { this.labels.push({ t: "-40°", col: "#2a7aff", p: [X, H + 1.3, R + 0.7], a: lab }); this.labels.push({ t: "+5°", col: "#ff5a1a", p: [X, H + 1.5, -0.4], a: lab }); } }
+      this.arrowAt(1, f, [X, H + 0.2, R + 0.55], [0, -1, 0.15], sinkK); this.arrowAt(2, f, [X, 0.55, R + 1.3], [0, -0.25, 1], sinkK); this.arrowAt(3, f, [X, 0.55, R + 2.6], [0, -0.1, 1], sinkK);
+      this.arrowAt(4, f, [X, H + 0.85, -0.45], [0, 1, 0.05], warmK); this.arrowAt(5, f, [X, H + 1.3, -1.0], [0, 1, 0.3], warmK); this.arrowAt(6, f, [X, H + 1.3, 0.15], [0, 1, -0.3], warmK);
+      const labC = xr && f >= T.sinks + 14 && f < T.lamp ? E(f, T.sinks + 14, T.sinks + 24) : 0, labW = xr && f >= T.lamp + 24 && f < T.hits ? E(f, T.lamp + 24, T.lamp + 34) : 0;
+      if (labC > 0) this.labels.push({ t: "-40°", col: "#2a7aff", p: [X, H + 0.7, R + 2.0], a: labC });
+      if (labW > 0) this.labels.push({ t: "+5°", col: "#ff5a1a", p: [X, H + 2.0, -0.4], a: labW }); }
     // ---- interior + lamp ----
     this.platform.visible = xr && f >= T.sinks - 0; this.lamp.visible = xr && f >= T.lamp;
     { const lit = E(f, T.lamp + 12, T.lamp + 26); this.lamp.children.forEach((c) => { const k = c.userData.flame; if (k === undefined) return; c.visible = lit > 0.01; c.scale.set(1, lit * (0.8 + 0.3 * Math.sin(f * 0.7 + k)), 1); });
@@ -265,9 +269,9 @@ export class SnowStage extends HRStage {
     if (f < T.blocks) { const fail = f >= T.blows; this.person("h", HERO, [LOOSE[0] + (fail ? 0.2 : 0.5), H, LOOSE[2] + 1.1], fail ? PI * 0.15 : PI, fail ? "shock" : "dig", f * 0.35, { face: fail ? "o" : "frown" }); return; }
     if (f < T.flat) { const held = f >= T.hold; this.person("h", HERO, held ? [QUARRY[0] + 0.1, H, QUARRY[2] + 1.6] : [QUARRY[0] - 0.4, H, QUARRY[2] + 0.4], held ? PI * 0.6 : -0.3, held ? "cheer" : "kneel", f * 0.3, { face: held ? "grin" : "frown", pitch: held ? 0 : 0.5 });
       if (!held && (f - T.blocks) % 12 < 2) this.impact(f, "cut", T.blocks + Math.floor((f - T.blocks) / 12) * 12, [QUARRY[0] - 0.4, H + 0.05, QUARRY[2] - 0.2], "#cfe8ff", 0.5); return; }
-    if (f < T.spiral) { const fail = f >= T.flat + 12; this.person("h", HERO, [HUT[0] - 0.5, H, HUT[2] + 0.2], PI / 2, fail ? "shock" : "point", f * 0.3, { face: fail ? "o" : "grin" }); return; }
+    if (f < T.spiral) { const fail = f >= T.flat + 12; this.person("h", HERO, [HUT[0] + 0.6, H, HUT[2] + 2.5], PI * 0.85, fail ? "shock" : "point", f * 0.3, { face: fail ? "o" : "grin" }); return; }
     if (f < T.cold) { // the builder stands inside the rising ring and sets each block
-      const N = this.blocks.length, t0 = T.spiral + 8, t1 = T.key - 6, i = Math.min(N - 1, Math.max(0, Math.floor(((f - t0) / (t1 - t0)) * N))), b = this.blocks[i];
+      const N = this.blocks.length, t0 = T.spiral + 8, t1 = T.key - 6, i = Math.min(N - 1, Math.max(0, Math.floor(Math.pow(Math.max(0, (f - t0) / (t1 - t0)), 1 / 0.8) * N))), b = this.blocks[i];
       this.person("h", HERO, [0, H, 0], Math.atan2(b.p[0], b.p[2]), f < T.key ? "carry" : "cheer", f * 0.3, { face: "grin", held: f < T.key ? "ice" : undefined });
       this.person("w", WIFE, [0, H, R + 1.4 + 0.6 * Math.sin(f * 0.03)], PI, "carry", f * 0.35, { face: "calm", held: "ice" }); return; }
     if (f < T.down) { this.person("h", HERO, [0.05, H, 0.9], PI / 2, "shock", f * 0.3, { face: "o" }); this.person("k", KID, [-0.5, H + 0.55, -1.2], PI / 2, "sit", f * 0.3, { face: "o" }); return; }
