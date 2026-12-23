@@ -40,9 +40,9 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.hole, [-1.2, H + 1.7, 5.4], [-4.0, H + 0.6, 0.6], 46),                                       // 2. dig a hole in a snowbank
   sh(T.wall, [1.6, H + 1.4, 7.2], [-2.6, H + 0.6, 2.6], 46),                                        // 3. loose snow wall
   sh(T.blocks, [8.8, H + 2.0, 7.2], [4.4, H + 0.5, 1.8], 44),                                       // 4. cutting blocks with the bone knife
-  sh(T.flat, [HUT[0] + 6.0, H + 4.4, HUT[2] + 5.0], [HUT[0], H + 0.6, HUT[2]], 46),   // 5. the flat roof falls in
+  sh(T.flat, [HUT[0] + 2.4, H + 3.4, HUT[2] + 7.0], [HUT[0] + 0.3, H + 0.5, HUT[2] + 1.0], 46),   // 5. the flat roof falls in
   sh(T.spiral, [7.6, H + 3.4, 4.6], [0, H + 0.6, 0], 46, [8.2, H + 4.4, 5.0], [0, H + 1.2, 0], 46), // 6. the spiral dome rises
-  sh(T.cold, [6.0, H + 0.9, R + 0.4], [0, H + 0.5, R - 0.2], 48),   // 7. x-ray: the cold pours in at the door
+  sh(T.cold, [7.6, H + 1.3, 1.8], [0, H + 0.8, 1.6], 48),   // 7. x-ray: the cold pours in at the door
   sh(T.down, [7.0, H + 1.0, 3.4], [0, H - 0.1, 3.3], 48),   // 8. digging the doorway down
   sh(T.sinks, [4.6, 0.75, R + 1.6], [0, 0.55, R + 1.4], 50),   // 9. x-ray: cold air pools in the tunnel
   sh(T.lamp, [7.4, H + 1.5, -0.3], [0, H + 1.2, -0.5], 46),   // 10. the seal-oil lamp
@@ -236,7 +236,7 @@ export class SnowStage extends HRStage {
       if (f >= T.cold && f < T.down) this.puffs.column(f, { at: [0, H + 0.3, R + 2.5], t0: T.cold, k: 70, life: 40, rise: -0.1, spread: 0.7, size: [0.12, 0.35], col: "#5ab0ff", op: 0.9, seed: 81, drift: [0, 0, -4.4] });
       if (f >= T.sinks && f < T.lamp + 30) this.puffs.column(f, { at: [0, 0.6, R + 3.6], t0: T.sinks, k: 60, life: 46, rise: -0.4, spread: 0.6, size: [0.12, 0.3], col: "#5ab0ff", op: 0.85, seed: 83, drift: [0, 0, -2.4] }); }
     // ---- side cross-section: the near half of the bank, drifts and lumps go away; ice shell, flow arrows, temperature labels ----
-    this.rightBox.visible = !xr; this.secs.forEach((m) => (m.visible = xr)); { const dug = E(f, T.down + 10, T.sinks - 6); this.secFill.visible = xr && dug < 0.99; this.secFill.scale.y = Math.max(1e-3, 1 - dug); this.secFill.position.y = 0.2 + (H - 0.2) * (1 - dug) / 2; } this.drifts.forEach((d) => (d.visible = !xr)); this.lumps.visible = !xr;
+    this.rightBox.visible = !xr; this.secs.forEach((m) => (m.visible = xr)); { const dug = E(f, T.down + 10, T.sinks - 6); this.secFill.visible = xr && dug < 0.99; this.secFill.scale.y = Math.max(1e-3, 1 - dug); this.secFill.position.y = 0.2 + (H - 0.2) * (1 - dug) / 2; } this.drifts.forEach((d) => (d.visible = !xr)); this.lumps.visible = !xr && !hutCut(f);
     { const ice = E(f, T.ice + 4, T.ice + 40); const sm = this.iceShell.material as THREE.MeshStandardMaterial; sm.opacity = xr && f >= T.ice ? 0.5 * ice : 0; this.iceShell.visible = false;
       if (xr && f >= T.ice + 4 && f < T.hits) this.glowP.column(f, { at: [0.2, H + 1.6, -0.8], t0: T.ice + 4, k: 8, life: 24, rise: 0.3, spread: 2.6, size: [0.07, 0.05], col: "#e8fbff", op: 0.9, seed: 99 }); }
     this.arrows.forEach((g) => (g.visible = false));
