@@ -506,7 +506,7 @@
     ],
     "pinned_comment": "Would you have trusted a house made of snow at forty below?",
     "ready": true,
-    "note": "CUTAWAY RE-RENDER 23.12 (side cross-section, cold/warm arrows, -40°/+5° labels). QA passed: 1321 frames, 44.0 s, -14.0 LUFS, no freeze/black; stills topics/hr_snow_house/stills_qa_final.jpg. Upload file topics/hr_snow_house/out/upload/hr_snow_house.mp4. Not made for kids. Custom thumbnail."
+    "note": "REBUILD 24.12 (clean block spiral, close cutaways). QA passed: 1321 frames, 44.0 s, -14.0 LUFS; stills topics/hr_snow_house/stills_qa_final.jpg. Upload file topics/hr_snow_house/out/upload/hr_snow_house.mp4. Not made for kids. Custom thumbnail."
   },
   {
     "slot": "2026-12-24 21:00 Europe/Sofia",
@@ -537,5 +537,125 @@
     "pinned_comment": "Have you ever seen this mushroom on a birch tree?",
     "ready": true,
     "note": "QA passed 23.12: 1118 frames, 37.3 s, -14.1 LUFS, no freeze/black, stills sheet topics/hr_fire_fungus/stills_qa_final.jpg. Upload file topics/hr_fire_fungus/out/upload/hr_fire_fungus.mp4. Not made for kids. Custom thumbnail."
+  },
+  {
+    "slot": "2026-12-25 18:00 Europe/Sofia",
+    "channels": [
+      "History Reloaded"
+    ],
+    "file": "media/hr_fish_weir.mp4",
+    "upload_dir": "topics/hr_fish_weir/out/upload/",
+    "thumbnail": "thumbs/thumb_hr_fish_weir.jpg",
+    "cover": "topics/hr_fish_weir/out/upload/cover_hr_fish_weir.jpg",
+    "title": "How Stone Age Fishers Caught Hundreds of Fish With Only Sticks #shorts",
+    "description": "Winter is a week away and you have no food stored. Spears miss, hands slip. So you build what people have built for 8,000 years: a fish weir. Two fences of sticks in a V, a woven basket trap at the tip with a narrow mouth, and the river does the rest.\n#history #survival #fishing #bushcraft #shorts",
+    "tags": [
+      "fish weir",
+      "fish trap",
+      "basket trap",
+      "stone age",
+      "mesolithic",
+      "survival",
+      "bushcraft",
+      "primitive technology",
+      "ancient technology",
+      "how to catch fish",
+      "history",
+      "history reloaded",
+      "shorts"
+    ],
+    "pinned_comment": "Would you rather spear fish or build a weir?",
+    "ready": false,
+    "note": "Script locked 24.12; waiting for voice recording (WikiBrad). Scenes in progress."
+  },
+  {
+    "slot": "2026-12-25 21:00 Europe/Sofia",
+    "channels": [
+      "History Reloaded"
+    ],
+    "file": "media/hr_clay_cooler.mp4",
+    "upload_dir": "topics/hr_clay_cooler/out/upload/",
+    "thumbnail": "thumbs/thumb_hr_clay_cooler.jpg",
+    "cover": "topics/hr_clay_cooler/out/upload/cover_hr_clay_cooler.jpg",
+    "title": "How People Kept Food Cold in 40° Heat With No Fridge #shorts",
+    "description": "Forty degrees and your food will rot by tonight. Shade fails, a wet cloth dries in minutes. So you build a pot-in-pot cooler: two unglazed clay pots, wet sand between them. Evaporation pulls the heat out. It works the same way porous water jars have kept water cool along the Nile for thousands of years.\n#history #survival #egypt #nofridge #shorts",
+    "tags": [
+      "zeer pot",
+      "pot in pot cooler",
+      "evaporative cooling",
+      "clay pot fridge",
+      "ancient egypt",
+      "no electricity",
+      "survival",
+      "off grid",
+      "ancient technology",
+      "how to keep food cold",
+      "history",
+      "history reloaded",
+      "shorts"
+    ],
+    "pinned_comment": "Would you trust a clay fridge in a heatwave?",
+    "ready": false,
+    "note": "Script locked 24.12; waiting for voice recording (WikiBrad). Scenes in progress."
+  },
+  {
+    "slot": "2026-12-26 18:00 Europe/Sofia",
+    "channels": [
+      "History Reloaded"
+    ],
+    "file": "media/hr_sand_filter.mp4",
+    "upload_dir": "topics/hr_sand_filter/out/upload/",
+    "thumbnail": "thumbs/thumb_hr_sand_filter.jpg",
+    "cover": "topics/hr_sand_filter/out/upload/cover_hr_sand_filter.jpg",
+    "title": "How Ancient India Made Muddy Water Safe With Sand #shorts",
+    "description": "The only water is a muddy pond and people are falling sick. Settling isn't enough. So you build a layered filter in a pot: stones, pebbles, charcoal, fine sand. Then you boil it. Ancient Sanskrit medical texts already described filtering water through sand and gravel and boiling it.\n#history #survival #india #cleanwater #shorts",
+    "tags": [
+      "sand filter",
+      "water filter",
+      "charcoal filter",
+      "clean water",
+      "sushruta",
+      "ancient india",
+      "survival",
+      "bushcraft",
+      "ancient technology",
+      "how to purify water",
+      "history",
+      "history reloaded",
+      "shorts"
+    ],
+    "pinned_comment": "Would you drink water from this filter?",
+    "ready": false,
+    "note": "Script locked 24.12; waiting for voice recording (WikiBrad). Scenes in progress."
+  },
+  {
+    "slot": "2026-12-26 21:00 Europe/Sofia",
+    "channels": [
+      "History Reloaded"
+    ],
+    "file": "media/hr_dew_cloth.mp4",
+    "upload_dir": "topics/hr_dew_cloth/out/upload/",
+    "thumbnail": "thumbs/thumb_hr_dew_cloth.jpg",
+    "cover": "topics/hr_dew_cloth/out/upload/cover_hr_dew_cloth.jpg",
+    "title": "How Desert Travellers Drank Water From Thin Air #shorts",
+    "description": "Lost in the desert, two days to live without water. Digging finds dry sand, the sky stays empty. But the cold desert night leaves dew on grass and stones. Drag a cloth through it before dawn, wring it out, repeat: a technique desert travellers and survival manuals still teach.\n#history #survival #desert #water #shorts",
+    "tags": [
+      "dew collection",
+      "desert survival",
+      "how to find water",
+      "survival water",
+      "bedouin",
+      "nomads",
+      "survival",
+      "bushcraft",
+      "ancient technology",
+      "survival skills",
+      "history",
+      "history reloaded",
+      "shorts"
+    ],
+    "pinned_comment": "Did you know you could drink dew to survive?",
+    "ready": false,
+    "note": "Script locked 24.12; waiting for voice recording (WikiBrad). Scenes in progress."
   }
 ]
