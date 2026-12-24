@@ -70,7 +70,7 @@ export class DewStage extends HRStage {
     super({ skyTop: "#4a8ad8", skyHor: "#ffe0b0", sun: [-6, 18, 4], shadow: 14, sunI: 2.8 });
     this.sun.color.set("#fff0d0"); this.hemi.intensity = 1.25; this.base.hemi = 1.25;
     const Rt = this.root;
-    const ds = texPair("dcdesert", 512, desertFn, [40, 40], 2.5); { const c = ds.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 512, 512, 123, 0.6, "rgba(110,60,20,0.4)"); } ds.map.needsUpdate = true; }
+    const ds = texPair("dcdesert", 512, desertFn, [40, 40], 2.5); { const c = ds.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; void hatch; void c; /* no ink hatch on the ground: read as moire */ } ds.map.needsUpdate = true; }
     { const g = new THREE.PlaneGeometry(400, 400, 100, 100); g.rotateX(-Math.PI / 2); const p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(124);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, 3 * (b(x * 0.03, z * 0.03) - 0.5) * cl((r - 8) / 20)); }
       g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: ds.map, normalMap: ds.normal, roughness: 1 }), [0, 0, 0], false); m.receiveShadow = true; m.userData.noInk = true; Rt.add(m); }

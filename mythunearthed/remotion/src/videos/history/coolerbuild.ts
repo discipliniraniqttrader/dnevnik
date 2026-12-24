@@ -83,7 +83,7 @@ export class CoolerStage extends HRStage {
     super({ skyTop: "#3a8ae0", skyHor: "#fff0d0", sun: [-6, 20, 4], shadow: 14, sunI: 2.9 });
     this.sun.color.set("#fff2d8"); this.hemi.intensity = 1.25; this.base.hemi = 1.25;
     const Rt = this.root;
-    const sd = texPair("ccsand", 512, sandFn, [40, 40], 2.5); { const c = sd.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 512, 512, 103, 0.6, "rgba(120,70,20,0.4)"); } sd.map.needsUpdate = true; }
+    const sd = texPair("ccsand", 512, sandFn, [40, 40], 2.5); { const c = sd.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; void hatch; void c; /* no ink hatch on the ground: read as moire */ } sd.map.needsUpdate = true; }
     { const g = new THREE.PlaneGeometry(300, 300, 60, 60); g.rotateX(-Math.PI / 2); const p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(104);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, 1.2 * (b(x * 0.05, z * 0.05) - 0.5) * cl((r - 12) / 10)); }
       g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: sd.map, normalMap: sd.normal, roughness: 1 }), [0, 0, 0], false); m.receiveShadow = true; m.userData.noInk = true; Rt.add(m); }

@@ -62,7 +62,7 @@ export class IceStage extends HRStage {
     super({ skyTop: "#6a9ae0", skyHor: "#e8f0ff", sun: [-20, 10, -10], shadow: 14, sunI: 2.2 });
     this.sun.color.set("#fff4e8"); this.hemi.color.set("#d8e4ff"); this.hemi.intensity = 1.25; this.base.hemi = 1.25;
     const Rt = this.root;
-    const ic = texPair("icclaw", 512, iceFn, [24, 24], 2); { const c = ic.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 512, 512, 143, 0.7, "rgba(60,100,170,0.4)"); } ic.map.needsUpdate = true; }
+    const ic = texPair("icclaw", 512, iceFn, [24, 24], 2); { const c = ic.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; void hatch; void c; /* no ink hatch on the ground: read as moire */ } ic.map.needsUpdate = true; }
     const iceM = new THREE.MeshStandardMaterial({ map: ic.map, normalMap: ic.normal, roughness: 0.25, metalness: 0.05 });
     { const g = new THREE.RingGeometry(R, 120, 64, 8); g.rotateX(-Math.PI / 2); const m = mesh(g, iceM, [0, 0, 0], false); m.receiveShadow = true; m.userData.noInk = true; Rt.add(m); }
     { const w = mesh(new THREE.CylinderGeometry(R, R, 0.14, 40, 1, true), new THREE.MeshStandardMaterial({ color: "#9ad0f0", roughness: 0.2, side: THREE.BackSide }), [0, -0.07, 0], false); Rt.add(w); }
@@ -147,7 +147,7 @@ export class IceStage extends HRStage {
 
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
     const c = oo.c, pos: V3 = [c[0] - oo.d * Math.cos(el) * Math.cos(az), c[1] + oo.d * Math.sin(el), c[2] + oo.d * Math.cos(el) * Math.sin(az)];
-    this.sun.position.set(c[0] - 14, 10, c[2] - 10); this.sun.target.position.set(c[0], 0, c[2]); this.sun.target.updateMatrixWorld();
+    this.sun.position.set(c[0] - 10, 18, c[2] - 8); this.sun.target.position.set(c[0], 0, c[2]); this.sun.target.updateMatrixWorld();
     this.focus = Math.min(oo.d, 60); return { pos, look: c, fov: oo.fov ?? 46 }; }
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) { this.dof.render(r, this.scene, cam, this.focus, 0.002); }
 }

@@ -4,7 +4,7 @@ import * as THREE from "three";
 export class DofPass {
   rt?: THREE.WebGLRenderTarget; post?: THREE.ShaderMaterial; pScene = new THREE.Scene(); pCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, focus: number, blur = 0.0028) {
-    if (r.shadowMap.type !== THREE.BasicShadowMap) { r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.needsUpdate = true; }
+    if (r.shadowMap.type !== THREE.PCFSoftShadowMap) { r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.needsUpdate = true; }
     const sz = r.getDrawingBufferSize(new THREE.Vector2());
     if (!this.rt || this.rt.width !== sz.x || this.rt.height !== sz.y) {
       this.rt?.dispose(); const dt = new THREE.DepthTexture(sz.x, sz.y); dt.type = THREE.UnsignedIntType;

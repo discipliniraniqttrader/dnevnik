@@ -75,7 +75,7 @@ export class SnowshoeStage extends HRStage {
     super({ skyTop: "#5a8ad0", skyHor: "#ffd8b8", sun: [-20, 8, -10], shadow: 18, sunI: 2.3 });
     this.sun.color.set("#ffe0c0"); this.hemi.color.set("#d0dcff"); this.hemi.intensity = 1.2; this.base.hemi = 1.2; this.scene.add(this.fireL);
     const Rt = this.root;
-    const sn = texPair("sssnow", 512, snowFn, [30, 30], 2.5); { const c = sn.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; hatch(c.getContext("2d")!, 512, 512, 133, 0.8, "rgba(70,100,160,0.45)"); } sn.map.needsUpdate = true; }
+    const sn = texPair("sssnow", 512, snowFn, [30, 30], 2.5); { const c = sn.map.image as HTMLCanvasElement; if (!c.dataset.ink) { c.dataset.ink = "1"; void hatch; void c; /* no ink hatch on the ground: read as moire */ } sn.map.needsUpdate = true; }
     { const g = new THREE.PlaneGeometry(300, 300, 80, 80); g.rotateX(-Math.PI / 2); const p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(134);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, 0.6 * (b(x * 0.1, z * 0.1) - 0.5) * cl((r - 10) / 10) + Math.max(0, (r - 40) * 0.15)); }
       g.computeVertexNormals(); const m = mesh(g, new THREE.MeshStandardMaterial({ map: sn.map, normalMap: sn.normal, roughness: 1 }), [0, 0, 0], false); m.receiveShadow = true; m.userData.noInk = true; Rt.add(m); }
@@ -189,7 +189,7 @@ export class SnowshoeStage extends HRStage {
 
   cam(oo: O): Cam { const el = (oo.el * Math.PI) / 180, az = (oo.az * Math.PI) / 180;
     const c = oo.c, pos: V3 = [c[0] - oo.d * Math.cos(el) * Math.cos(az), c[1] + oo.d * Math.sin(el), c[2] + oo.d * Math.cos(el) * Math.sin(az)];
-    this.sun.position.set(c[0] - 14, 8, c[2] - 10); this.sun.target.position.set(c[0], 0, c[2]); this.sun.target.updateMatrixWorld();
+    this.sun.position.set(c[0] - 10, 18, c[2] - 8); this.sun.target.position.set(c[0], 0, c[2]); this.sun.target.updateMatrixWorld();
     this.focus = Math.min(oo.d, 60); return { pos, look: c, fov: oo.fov ?? 46 }; }
   render(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) { this.dof.render(r, this.scene, cam, this.focus, 0.002); }
 }

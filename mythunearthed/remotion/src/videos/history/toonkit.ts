@@ -27,7 +27,7 @@ export class Toon {
       side: s.side, vertexColors: s.vertexColors, gradientMap: ramp(), clippingPlanes: s.clippingPlanes ?? undefined, depthWrite: s.depthWrite, alphaMap: s.alphaMap });
     t.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `
       { float lo = dot(outgoingLight, vec3(0.299, 0.587, 0.114)), ba = max(1e-3, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))); float sh2 = 1.0 - smoothstep(0.32, 0.42, lo / ba);
-        float h = step(0.62, fract((gl_FragCoord.x - gl_FragCoord.y) / 9.0)); outgoingLight *= mix(vec3(1.0), vec3(0.30, 0.26, 0.38), sh2 * h); }
+        outgoingLight *= mix(vec3(1.0), vec3(0.80, 0.78, 0.90), sh2); }  // flat cool shadow tint (the screen-space hatch read as moire on phones)
       #include <opaque_fragment>`); };
     t.color = s.color; t.emissive = s.emissive; // shared colour objects: animating the source animates the toon
     this.pairs.push({ src: m, dst: t }); this.byMat.set(m, t); return t;
