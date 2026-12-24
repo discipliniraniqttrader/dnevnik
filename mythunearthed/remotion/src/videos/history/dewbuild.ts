@@ -38,10 +38,10 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.cloth, [0.8, 1.4, 2.8], [0.0, 1.1, 0.0], 44),                                      // 2. only a cloth
   sh(T.dig, [2.4, 1.8, 4.4], [0.2, 0.6, 0.1], 44),                                        // 3. digging
   sh(T.dry, [1.8, 1.5, 3.4], [0.3, 0.4, 0.3], 44),                                        // 4. just dry sand
-  sh(T.rain, [0.4, 0.5, 2.6], [0.0, 1.6, 0.0], 50),                                       // 5. waiting for rain (low, sky)
+  sh(T.rain, [0.6, 1.1, 3.4], [0.0, 1.9, 0.0], 50),                                       // 5. waiting for rain (low, sky)
   sh(T.dew, [-1.6, 0.35, 1.4], [-2.2, 0.15, 0.3], 40, [-1.7, 0.3, 1.2], [-2.2, 0.12, 0.3], 36), // 6. night: dew on the grass (close)
   sh(T.dew + 90, [0.6, 0.7, 0.6], [1.7, 0.2, -0.9], 42),                                // 6b. dew on the stones
-  sh(T.tie, [-2.2, 1.1, 3.8], [-3.2, 0.5, 0.35], 48, [-0.4, 1.1, 3.8], [-1.0, 0.5, 0.35], 48),                                      // 7. cloth round the legs, walking the grass
+  sh(T.tie, [-2.2, 1.4, 4.6], [-3.2, 0.8, 0.35], 48, [-0.4, 1.4, 4.6], [-1.0, 0.8, 0.35], 48),                                      // 7. cloth round the legs, walking the grass
   sh(T.soaks, [0.1, 0.7, 2.0], [-0.6, 0.4, 0.35], 44),                                   // 8. it soaks up the dew
   sh(T.wring, [0.5, 1.6, 2.4], [0.0, 1.5, 0.0], 44),                                     // 9. wring it into the mouth
   sh(T.sip, [0.3, 1.6, 1.9], [0.0, 1.55, 0.0], 42),                                     // 10. a sip

@@ -38,8 +38,8 @@ let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [2.4, 1.3, 3.9], [1.6, 0.8, 0.2], 46, [2.3, 1.25, 3.6], [1.6, 0.8, 0.2], 46),       // 1. the sun beats down, the food wilts
   sh(T.clay, [0.4, 1.6, 4.2], [0.2, 0.7, 0.4], 46),                                       // 2. all you have is clay
-  sh(T.bury, [-0.6, 1.4, 1.6], [-2.2, 0.3, -1.0], 46),                                    // 3. bury it in the shade
-  sh(T.warm, [-1.6, 0.8, 0.2], [-2.2, 0.0, -1.1], 42),                                    // 4. still warm
+  sh(T.bury, [-4.8, 2.3, 1.8], [-1.7, 0.6, -0.8], 46),                                    // 3. bury it in the shade
+  sh(T.warm, [-3.9, 1.9, 0.9], [-2.0, 0.2, -1.0], 44),                                    // 4. still warm
   sh(T.wrap, [0.0, 1.3, 2.9], [1.3, 0.3, 0.6], 44),                                       // 5. a wet cloth
   sh(T.dry, [2.2, 0.75, 2.2], [1.3, 0.3, 0.6], 42),                                       // 6. dry in minutes
   sh(T.pots, [0.9, 1.3, 3.0], [0.0, 0.5, 0.0], 46),                                       // 7. two unglazed pots
@@ -51,7 +51,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.water, [1.9, 1.6, 3.6], [0.4, 0.8, -0.2], 46),                                      // 12. water twice a day
   sh(T.outside, [0.5, 1.0, 3.4], [0.3, 0.65, 0.0], 44),                                    // 13. 40° outside
   sh(T.inside, [0.3, 0.85, 4.2], [0.2, 0.6, 0.0], 40),                                  // 14. cool inside, fresh vegetables
-  sh(T.fridge, [1.6, 1.6, 4.2], [0.3, 0.7, 0.0], 46, [1.9, 1.8, 4.8], [0.3, 0.75, 0.0], 46), // 15. a fridge made of mud
+  sh(T.fridge, [1.0, 1.6, 4.4], [-0.1, 0.8, 0.0], 48, [1.2, 1.8, 5.0], [-0.1, 0.85, 0.0], 48), // 15. a fridge made of mud
 ]);
 export const CC_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;

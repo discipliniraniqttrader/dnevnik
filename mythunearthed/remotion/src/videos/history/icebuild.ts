@@ -35,14 +35,14 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.breaks, [1.0, 0.8, -2.1], [0, 0.05, -0.6], 42),                            // 4. it breaks off
   sh(T.kick, [2.7, 1.0, -0.6], [0, 0.2, -0.4], 46),                               // 5. kicks up
   sh(T.slip, [1.2, 0.7, -2.0], [0, 0.1, -0.6], 44),                               // 6. too slippery
-  sh(T.carved, [0.4, 0.6, -1.3], [0, 0.2, 0], 38),                                // 7. the claws, close
+  sh(T.carved, [0.7, 0.9, -1.9], [0, 0.3, 0], 40),                                // 7. the claws, close
   sh(T.claws, [0.9, 0.9, -1.9], [0, 0.25, 0], 44),                                // 8. one in each hand
   sh(T.turn, [0.2, 4.8, -4.0], [0, 0, 2.0], 50),                                  // 9. aerial: the way he came, the shore
   sh(T.flat, [2.9, 1.0, 0.6], [0, 0, 0.2], 46),                                   // 10. kicks flat
-  sh(T.stab, [1.3, 1.3, 3.6], [0, 0.1, 0.6], 44),                                 // 11. stabs the nails in (front)
-  sh(T.lrl, [0.9, 1.0, 2.8], [0, 0.1, 0.8], 42),                                // 12. left, right, left (close)
-  sh(T.slide, [3.0, 1.1, 1.4], [0, 0.1, 0.9], 46),                                // 13. slides out
-  sh(T.roll, [2.2, 3.2, 3.8], [0.9, 0, 1.2], 46),                                 // 14. rolls away (high)
+  sh(T.stab, [2.4, 1.6, 3.4], [0, 0.1, 0.6], 44),                                 // 11. stabs the nails in (front)
+  sh(T.lrl, [2.0, 1.4, 3.0], [0, 0.1, 0.8], 42),                                // 12. left, right, left (close)
+  sh(T.slide, [3.6, 2.0, 3.6], [0, 0.1, 1.2], 46),                                // 13. slides out
+  sh(T.roll, [2.8, 4.2, 5.0], [0.9, 0, 1.8], 50),                                 // 14. rolls away (high)
   sh(T.alive, [3.4, 1.5, 3.8], [1.4, 0.5, 1.2], 46, [3.9, 1.8, 4.6], [1.2, 0.4, 1.0], 46), // 15. alive
 ]);
 export const IC_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);

@@ -24,7 +24,7 @@ export const ssTags = (): { a: number; b: number; text: string; col: string; siz
 ];
 
 // ---------------- layout: camp at +z, the moose trail along x at z=-5 ----------------
-const CAMP: V3 = [0, 0, 4], WORK: V3 = [1.6, 0, 3.0];
+const CAMP: V3 = [0, 0, 4], WORK: V3 = [-3.5, 0, -1.5];
 const MZ = -5;
 
 type Shot = { t: number; a: O; b: O };
@@ -36,18 +36,18 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [1.6, 1.5, 8.4], [0.0, 1.0, 4.0], 46, [1.5, 1.45, 7.8], [0.0, 1.0, 4.0], 46),          // 1. the family, an empty rack, deep snow
   sh(T.moose, [-0.5, 1.4, -0.8], [3.0, 1.0, MZ], 44),                                          // 2. the moose out there; snow to the waist
   sh(T.wade, [1.5, 1.6, -3.2], [0.0, 0.8, -0.2], 46),                                         // 3. wading
-  sh(T.sink, [0.9, 1.5, -2.8], [0.0, 0.9, -0.6], 44),                                          // 4. sinking
+  sh(T.sink, [1.4, 1.9, -3.8], [0.0, 0.9, -0.6], 46),                                          // 4. sinking
   sh(T.crust, [1.8, 1.3, -4.2], [0.0, 0.6, -1.4], 46),                                         // 5. on the crust
-  sh(T.breaks, [1.2, 1.5, -4.0], [0.0, 0.8, -1.6], 44),                                        // 6. it breaks
-  sh(T.bend, [WORK[0] + 1.0, 1.5, WORK[2] + 1.8], [WORK[0], 0.4, WORK[2] - 0.3], 46),              // 7. bend two branches into loops
+  sh(T.breaks, [1.6, 1.9, -4.8], [0.0, 0.8, -1.5], 46),                                        // 6. it breaks
+  sh(T.bend, [WORK[0] + 1.6, 2.0, WORK[2] + 2.6], [WORK[0], 0.5, WORK[2] - 0.3], 46),              // 7. bend two branches into loops
   sh(T.lace, [WORK[0] + 0.3, 2.0, WORK[2] + 1.0], [WORK[0], 0.0, WORK[2]], 42),        // 8. lace with rawhide (close, from above)
   sh(T.strap, [WORK[0] + 1.2, 1.1, WORK[2] + 2.6], [WORK[0], 0.6, WORK[2] - 0.2], 46),             // 9. strapped under the boots
   sh(T.spread, [WORK[0] + 2.2, 0.7, WORK[2] + 0.8], [WORK[0], 0.3, WORK[2] - 0.2], 44),       // 10. the weight spreads (low, at the snow)
   sh(T.top, [1.6, 1.2, -2.8], [0.1, 0.5, 0.2], 46),                                           // 11. he stays on top
   sh(T.chest, [-1.2, 1.6, -1.6], [3.4, 0.8, MZ], 46),                                          // 12. the moose sinks to its chest
-  sh(T.tires, [5.6, 1.3, -2.2], [3.6, 0.9, MZ], 42),                                          // 13. it tires
-  sh(T.dont, [0.4, 1.6, -0.6], [2.4, 0.9, MZ + 0.8], 46),                                     // 14. you don't
-  sh(T.evening, [0.6, 1.6, 4.8], [-0.2, 0.7, 0.6], 46),                                       // 15. dragging home the meat
+  sh(T.tires, [6.6, 1.8, -1.4], [3.4, 0.9, MZ], 44),                                          // 13. it tires
+  sh(T.dont, [-0.8, 2.1, 0.6], [2.2, 0.9, MZ + 0.8], 46),                                     // 14. you don't
+  sh(T.evening, [-2.2, 2.1, 6.4], [-0.2, 0.8, 0.6], 46),                                       // 15. dragging home the meat
   sh(T.eats, [1.8, 1.5, 7.8], [0.0, 0.8, 4.0], 46, [2.1, 1.7, 8.4], [0.0, 0.8, 4.0], 46),     // 16. the family eats
 ]);
 export const SS_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
@@ -83,7 +83,7 @@ export class SnowshoeStage extends HRStage {
     const pineM = M("#2a5a3a", 0.9), pineS = M("#f4f8ff", 1);
     const pine = (x: number, z: number, h: number) => { Rt.add(mesh(cyl(0.12, 0.16, h * 0.3, 8), M("#5a3a22"), [x, h * 0.15, z]));
       for (let k = 0; k < 4; k++) { const r = (1.3 - 0.27 * k) * h / 6, y = h * (0.25 + 0.18 * k); Rt.add(mesh(new THREE.ConeGeometry(r, h * 0.3, 9), pineM, [x, y + h * 0.15, z])); Rt.add(mesh(new THREE.ConeGeometry(r * 0.75, h * 0.12, 9), pineS, [x, y + h * 0.27, z])); } };
-    for (let i = 0; i < 90; i++) { const a = hash(i * 3.3) * Math.PI * 2, r = 6 + 26 * hash(i * 7.1) ** 1.2, x = r * Math.cos(a), z = r * Math.sin(a); if (Math.abs(z - MZ) < 2.2 && Math.abs(x) < 14) continue; if (Math.hypot(x - CAMP[0], z - CAMP[2]) < 4) continue; pine(x, z, 5 + 4 * hash(i)); }
+    for (let i = 0; i < 90; i++) { const a = hash(i * 3.3) * Math.PI * 2, r = 6 + 26 * hash(i * 7.1) ** 1.2, x = r * Math.cos(a), z = r * Math.sin(a); if (Math.abs(z - MZ) < 2.2 && Math.abs(x) < 14) continue; if (Math.hypot(x - CAMP[0], z - CAMP[2]) < 4 || Math.hypot(x - WORK[0], z - WORK[2]) < 5) continue; pine(x, z, 5 + 4 * hash(i)); }
     for (let i = 0; i < 6; i++) { const c = mesh(new THREE.PlaneGeometry(90, 45), new THREE.MeshBasicMaterial({ map: cloudTex(i + 131), transparent: true, depthWrite: false, fog: false, color: "#ffe0d0" }), [-150 + 60 * i, 40 + 20 * hash(i), -160], false); c.userData.toon = true; Rt.add(c); }
     // camp: lean-to of poles + hide, fire ring, meat rack
     { const g = new THREE.Group(); g.position.set(CAMP[0] - 1.6, 0, CAMP[2] - 0.6); Rt.add(g); const pm = M("#6a4a2e", 1);
@@ -123,7 +123,7 @@ export class SnowshoeStage extends HRStage {
   }
 
   /** moose: walk along x, sinking by `sink` (0..1 -> chest deep) */
-  mooseAt(f: number, x: number, sink: number, walk: number, headDown = 0) { const g = this.moose; g.position.set(x, -0.4 * sink, MZ); g.rotation.y = 0;
+  mooseAt(f: number, x: number, sink: number, walk: number, headDown = 0) { const g = this.moose; g.position.set(x, -0.7 * sink, MZ); g.rotation.y = 0;
     this.mLegs.forEach((l, k) => (l.rotation.z = walk * 0.4 * Math.sin(f * 0.25 + (k % 2 ? Math.PI : 0) + (k > 1 ? Math.PI / 2 : 0)))); g.children[0].rotation.z = 0; g.rotation.z = -headDown * 0.15; }
 
   pose(f: number): Cam {
@@ -138,7 +138,7 @@ export class SnowshoeStage extends HRStage {
     { let x = 3.0, sink = 0.45, walk = 1, hd = 0; if (f < T.moose) { this.moose.visible = false; this.mdrift.visible = false; } else { this.moose.visible = true;
         if (f < T.chest) { x = 2.6 + 0.0015 * (f - T.moose); sink = 0.45; walk = 0.6; } else if (f < T.tires) { x = 2.6 + 0.0015 * (T.chest - T.moose) + 0.004 * (f - T.chest); sink = 0.7 + 0.1 * Math.sin(f * 0.2); walk = 1; }
         else if (f < T.evening) { x = 2.6 + 0.0015 * (T.chest - T.moose) + 0.004 * (T.tires - T.chest); sink = 0.78; walk = 0.1; hd = 1; } else { this.moose.visible = false; this.mdrift.visible = false; }
-        this.mooseAt(f, x, sink, walk, hd); this.mdrift.visible = true; this.mdrift.position.set(x + 0.1, 0, MZ); this.mdrift.scale.set(3.6, 0.8 + 2.4 * sink, 1.4); if (f >= T.chest && f < T.evening) { this.puffs.column(f, { at: [x, 0.3, MZ], t0: T.chest, k: 16, life: 24, rise: 0.6, spread: 1.2, size: [0.1, 0.35], col: "#ffffff", op: 0.7, seed: 21 }); }
+        this.mooseAt(f, x, sink, walk, hd); this.mdrift.visible = true; this.mdrift.position.set(x + 0.1, 0, MZ); this.mdrift.scale.set(4.4, 0.5 + 1.2 * sink, 1.5); if (f >= T.chest && f < T.evening) { this.puffs.column(f, { at: [x, 0.3, MZ], t0: T.chest, k: 16, life: 24, rise: 0.6, spread: 1.2, size: [0.1, 0.35], col: "#ffffff", op: 0.7, seed: 21 }); }
         if (f >= T.tires && f < T.evening) for (let t0 = T.tires; t0 < f; t0 += 28) if (f - t0 < 20) this.puffs.column(f, { at: [x + 1.55, 1.75 - 0.78 - 0.15, MZ], t0, t1: t0 + 6, k: 8, life: 20, rise: 0.2, spread: 0.2, size: [0.05, 0.3], col: "#ffffff", op: 0.7, seed: t0 }); } }
     // ---- the crust slab breaks ----
     this.crust.visible = f >= T.crust && f < T.bend; if (this.crust.visible) { const br = E(f, T.breaks + 4, T.breaks + 14); this.crust.position.y = -0.04 - 0.25 * br; this.crust.rotation.z = 0.5 * br; }

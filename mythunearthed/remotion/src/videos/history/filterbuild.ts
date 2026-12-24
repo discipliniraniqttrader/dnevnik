@@ -35,8 +35,8 @@ let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [-1.4, 1.4, 3.4], [-2.6, 0.6, -1.4], 46, [-1.5, 1.3, 3.0], [-2.6, 0.6, -1.4], 44),   // 1. the sick village by the muddy pond
   sh(T.pot0, [0.8, 1.4, 3.4], [0.0, 0.6, 0.2], 46),                                         // 2. sand, stones and a pot
-  sh(T.drink, [-1.4, 1.4, 2.4], [-2.4, 1.0, -0.1], 44),                                     // 3. drink it
-  sh(T.cramps, [-1.2, 1.3, 2.6], [-2.4, 0.8, -0.1], 44),                                    // 4. cramps
+  sh(T.drink, [-1.0, 1.7, 3.4], [-2.4, 1.2, -0.1], 46),                                     // 3. drink it
+  sh(T.cramps, [-0.9, 1.6, 3.5], [-2.4, 1.0, -0.1], 46),                                    // 4. cramps
   sh(T.settle, [-0.9, 1.6, 2.5], [-1.8, 0.5, -0.05], 44),                                     // 5. let the mud settle (a bowl)
   sh(T.hole, [0.9, 1.6, 2.2], [0.0, 0.9, 0.0], 44),                                         // 6. punch a hole
   sh(T.layers, [0.0, 1.15, 3.6], [0.0, 1.05, 0.0], 38),                                     // 7. cutaway: the layers go in
@@ -44,7 +44,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.trickle, [0.0, 0.95, 3.9], [0.0, 0.85, 0.0], 40),                                    // 9. cutaway: down through the layers, clear drips out
   sh(T.trickle + 120, [0.7, 0.6, 1.6], [0.0, 0.2, 0.0], 42),                                // 9b. the clear water in the bowl
   sh(T.boil, [3.2, 1.3, 2.2], [1.9, 0.5, -0.6], 44),                                        // 10. boil it
-  sh(T.clean, [-1.2, 1.2, 2.6], [-1.6, 0.8, -0.2], 44),                                     // 11. the muddy pond becomes clean water
+  sh(T.clean, [-1.0, 1.6, 3.6], [-1.6, 1.1, -0.2], 46),                                     // 11. the muddy pond becomes clean water
   sh(T.well, [0.2, 1.8, 5.4], [-1.0, 0.8, -1.4], 46, [0.4, 2.0, 6.0], [-1.0, 0.8, -1.4], 46), // 12. the village stops getting sick
 ]);
 export const SF_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
@@ -169,7 +169,7 @@ export class FilterStage extends HRStage {
       this.act("k", VK, [-1.25, 0, -1.5], 0.1, sick ? "sit" : "cheer", f * 0.3 + 2, { face }); };
     if (f < T.pot0) { vil("frown"); this.act("h", HERO, [-2.0, 0, 0.2], -PI * 0.25, "stand", f * 0.3, { face: "frown" }); return; }
     if (f < T.drink) { this.act("h", HERO, [0.7, 0, -0.5], -0.3, "point", f * 0.3, { face: "frown" }); return; }
-    if (f < T.settle) { const fig = this.act("h", HERO, [-2.4, 0, -0.1], -0.2, f < T.cramps ? "stand" : "shock", f * 0.3, { face: f < T.cramps ? "frown" : "o", armR: f < T.cramps ? -2.0 : undefined, pitch: f >= T.cramps ? 0.5 : 0 });
+    if (f < T.settle) { const fig = this.act("h", HERO, [-2.4, 0, -0.1], -0.2, "stand", f * 0.3, { face: f < T.cramps ? "frown" : "o", armR: f < T.cramps ? -2.0 : -0.5, armL: f < T.cramps ? undefined : -0.5, pitch: f >= T.cramps ? 0.5 : 0 });
       const hp = this.handPos(fig); this.cup.position.set(hp[0], hp[1] - 0.05, hp[2]); if (f >= T.cramps) this.cup.position.set(-2.2, 0.0, 0.35); return; }
     if (f < T.hole) { this.act("h", HERO, [-2.25, 0, -0.35], PI * 0.25, "kneel", f * 0.3, { face: f >= T.cloudy ? "frown" : "calm", pitch: 0.4 }); return; }
     if (f < T.trickle) { this.act("h", HERO, [-0.85, 0, -0.55], PI * 0.4, f < T.layers ? "dig" : "stand", f * 0.5, { face: "grin", armR: f >= T.hole && f < T.layers ? -1.4 + 0.5 * Math.sin(f * 0.9) : undefined }); return; }
