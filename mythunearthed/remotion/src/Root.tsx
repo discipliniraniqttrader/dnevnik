@@ -19,10 +19,11 @@ import { HistoryBisonShort, HR_BISON_TOTAL } from "./videos/history/HistoryBison
 import { HistorySnowShort, HR_SNOW_TOTAL } from "./videos/history/HistorySnowShort";
 import { HistoryFireShort, HR_FIRE_TOTAL } from "./videos/history/HistoryFireShort";
 import { HistoryFishShort, HR_FISH_TOTAL } from "./videos/history/HistoryFishShort";
+import { HistoryCoolerShort, HR_COOLER_TOTAL } from "./videos/history/HistoryCoolerShort";
 import { HistoryMulberryShort, HR_MULBERRY_TOTAL } from "./videos/history/HistoryMulberryShort";
 import { HistorySubmarineShort, HR_SUBMARINE_TOTAL } from "./videos/history/HistorySubmarineShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
-import { RbxTinyHouse, RbxLavaFloor, RbxBoxMountain, RbxBallPit, RbxBallPitClean, RBX_TINY_TOTAL, RBX_LAVA_TOTAL, RBX_BOX_TOTAL, RBX_BALL_TOTAL } from "./videos/rbx/RbxShorts";
+import { RbxTinyHouse, RbxLavaFloor, RbxBoxMountain, RbxBallPit, RbxBallPitClean, RbxWishSheep, RbxWishSheepClean, RBX_WISH_TOTAL, RBX_TINY_TOTAL, RBX_LAVA_TOTAL, RBX_BOX_TOTAL, RBX_BALL_TOTAL } from "./videos/rbx/RbxShorts";
 
 const V = { width: 1080, height: 1920, fps: 30 } as const;
 export const RemotionRoot: React.FC = () => (
@@ -45,6 +46,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HistorySnowShort" component={HistorySnowShort} durationInFrames={HR_SNOW_TOTAL} {...V} />
     <Composition id="HistoryFireShort" component={HistoryFireShort} durationInFrames={HR_FIRE_TOTAL} {...V} />
     <Composition id="HistoryFishShort" component={HistoryFishShort} durationInFrames={HR_FISH_TOTAL} {...V} />
+    <Composition id="HistoryCoolerShort" component={HistoryCoolerShort} durationInFrames={HR_COOLER_TOTAL} {...V} />
     <Composition id="HistoryMulberryShort" component={HistoryMulberryShort} durationInFrames={HR_MULBERRY_TOTAL} {...V} />
     <Composition id="HistorySubmarineShort" component={HistorySubmarineShort} durationInFrames={HR_SUBMARINE_TOTAL} {...V} />
     <Composition id="HRElephantTest" component={HRElephantTest} durationInFrames={10} {...V} />
@@ -54,5 +56,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="RbxBoxMountain" component={RbxBoxMountain} durationInFrames={RBX_BOX_TOTAL} {...V} />
     <Composition id="RbxBallPit" component={RbxBallPit} durationInFrames={RBX_BALL_TOTAL} {...V} />
     <Composition id="RbxBallPitClean" component={RbxBallPitClean} durationInFrames={RBX_BALL_TOTAL} {...V} />
+    <Composition id="RbxWishSheep" component={RbxWishSheep} durationInFrames={RBX_WISH_TOTAL} {...V} />
+    <Composition id="RbxWishSheepClean" component={RbxWishSheepClean} durationInFrames={RBX_WISH_TOTAL} {...V} />
   </>
 );
