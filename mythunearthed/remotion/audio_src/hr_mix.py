@@ -29,6 +29,10 @@ CFG = {  # bpm, chord roots (midi) per bar, minor?, reveal frame key in T
     "hr_bison_jump": dict(bpm=100, roots=[40, 40, 36, 38], reveal="jump"),
     "hr_snow_house": dict(bpm=96, roots=[38, 38, 34, 36], reveal="key"),
     "hr_fire_fungus": dict(bpm=98, roots=[40, 40, 43, 38], reveal="flames"),
+    "hr_fish_weir": dict(bpm=98, roots=[38, 38, 41, 36], reveal="follow"),
+    "hr_clay_cooler": dict(bpm=96, roots=[40, 40, 36, 38], reveal="seeps"),
+    "hr_sand_filter": dict(bpm=96, roots=[36, 36, 40, 38], reveal="trickle"),
+    "hr_dew_cloth": dict(bpm=94, roots=[38, 38, 34, 36], reveal="dew"),
     "hr_wolf_palisade": dict(bpm=100, roots=[45, 45, 41, 43], reveal="nogaps"),
 }[NAME]
 CJ = json.load(open(os.path.join(R, "tools/hr/work/cuts.json")))[NAME]; T = {k: v / 30 for k, v in CJ["T"].items()}; CUTS = CJ["cuts"]

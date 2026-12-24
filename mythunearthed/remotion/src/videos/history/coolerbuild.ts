@@ -36,7 +36,7 @@ const sh = (t: number, pos: V3, look: V3, fov = 46, pos2?: V3, look2?: V3, fov2 
   return { t, a: PO(pos, look, fov), b: PO(p2, look2 ?? look, fov2) }; };
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
-  sh(0, [2.6, 1.0, 3.4], [1.3, 0.5, 0.5], 46, [2.4, 0.9, 3.0], [1.3, 0.45, 0.5], 44),       // 1. the sun beats down, the food wilts
+  sh(0, [2.4, 1.3, 3.9], [1.6, 0.8, 0.2], 46, [2.3, 1.25, 3.6], [1.6, 0.8, 0.2], 46),       // 1. the sun beats down, the food wilts
   sh(T.clay, [0.4, 1.6, 4.2], [0.2, 0.7, 0.4], 46),                                       // 2. all you have is clay
   sh(T.bury, [-0.6, 1.4, 1.6], [-2.2, 0.3, -1.0], 46),                                    // 3. bury it in the shade
   sh(T.warm, [-1.6, 0.8, 0.2], [-2.2, 0.0, -1.1], 42),                                    // 4. still warm
@@ -48,7 +48,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.cover, [0.9, 1.1, 2.4], [0.0, 0.55, 0.0], 44),                                     // 9. the wet cloth on top
   sh(T.seeps, [0.2, 0.85, 4.4], [0.0, 0.55, 0.0], 40),                                    // 10. cutaway: water seeps out and dries
   sh(T.heat, [0.2, 0.9, 4.5], [0.0, 0.6, 0.0], 42),                                    // 11. heat carried away
-  sh(T.water, [1.2, 1.4, 2.4], [0.0, 0.6, 0.0], 44),                                      // 12. water twice a day
+  sh(T.water, [1.9, 1.6, 3.6], [0.4, 0.8, -0.2], 46),                                      // 12. water twice a day
   sh(T.outside, [0.5, 1.0, 3.4], [0.3, 0.65, 0.0], 44),                                    // 13. 40° outside
   sh(T.inside, [0.3, 0.85, 4.2], [0.2, 0.6, 0.0], 40),                                  // 14. cool inside, fresh vegetables
   sh(T.fridge, [1.6, 1.6, 4.2], [0.3, 0.7, 0.0], 46, [1.9, 1.8, 4.8], [0.3, 0.75, 0.0], 46), // 15. a fridge made of mud
@@ -77,7 +77,7 @@ export class CoolerStage extends HRStage {
   focus = 3; toon = new Toon(3.5); dof = new DofPass(); frameF = 0;
   full!: THREE.Group; cut!: THREE.Group; big!: THREE.Object3D; small!: THREE.Object3D; sandF!: THREE.Mesh; sandC!: THREE.Group; smallC!: THREE.Group; clothTop!: THREE.Mesh;
   vegIn: THREE.Mesh[] = []; vegOut!: THREE.Group; vegOutM: THREE.MeshStandardMaterial[] = []; hole!: THREE.Group; wrap!: THREE.Mesh; lump!: THREE.Mesh; potsL: THREE.Group[] = [];
-  arrows: THREE.Group[] = []; sandMats: THREE.Material[] = []; jug!: THREE.Group; sandFace!: THREE.MeshBasicMaterial;
+  arrows: THREE.Group[] = []; sandMats: THREE.Material[] = []; jug!: THREE.Group; handW = new THREE.Vector3(); sandFace!: THREE.MeshBasicMaterial;
 
   constructor() {
     super({ skyTop: "#3a8ae0", skyHor: "#fff0d0", sun: [-6, 20, 4], shadow: 14, sunI: 2.9 });
@@ -166,9 +166,9 @@ export class CoolerStage extends HRStage {
     // ---- labels: 40° outside, cool inside ----
     if (f >= T.outside + 4 && f < T.fridge) this.labels.push({ t: "40°", col: "#ff3a1a", p: [0.6, 1.05, 0.3], a: E(f, T.outside + 4, T.outside + 12) });
     if (f >= T.inside + 4 && f < T.fridge) this.labels.push({ t: "20°", col: "#2a7aff", p: [0.0, 0.55, 0.06], a: E(f, T.inside + 4, T.inside + 12) });
-    // ---- the jug: pours water over the cloth and into the sand ----
-    { const on = f >= T.water && f < T.outside; this.jug.visible = on; if (on) { this.jug.position.set(0.45, 1.15, 0.05); this.jug.rotation.z = 1.9 * E(f, T.water + 6, T.water + 16); if (f >= T.water + 14) this.glowP.column(f, { at: [0.25, 1.05, 0.05], t0: T.water + 14, k: 18, life: 10, rise: -0.35, spread: 0.05, size: [0.03, 0.03], col: "#5ab0ff", op: 1, seed: 51 }); } }
     this.people(f);
+    // ---- the jug: pours water over the cloth and into the sand ----
+    { const on = f >= T.water && f < T.outside; this.jug.visible = on; if (on) { this.jug.position.copy(this.handW); this.jug.position.y -= 0.05; this.jug.rotation.z = 1.9 * E(f, T.water + 6, T.water + 16); if (f >= T.water + 14) this.glowP.column(f, { at: [this.handW.x - 0.15, this.handW.y - 0.05, this.handW.z], t0: T.water + 14, k: 18, life: 10, rise: -0.35, spread: 0.05, size: [0.03, 0.03], col: "#5ab0ff", op: 1, seed: 51 }); } }
     this.toon.apply(this.root);
     this.finish();
     return cam;
@@ -182,7 +182,7 @@ export class CoolerStage extends HRStage {
     if (f < T.pots) { this.act("h", HERO, [VEG0[0] - 0.75, 0, VEG0[2] - 0.1], PI / 2, f >= T.dry ? "shock" : "kneel", f * 0.3, { face: f >= T.dry ? "o" : "frown" }); return; }
     if (f < T.set) { this.act("h", HERO, [0, 0, -0.95], 0, "kneel", f * 0.4, { face: "grin", armR: -1.0 + 0.2 * Math.sin(f * 0.5), armL: -1.0 + 0.2 * Math.cos(f * 0.5), pitch: 0.3 }); return; }
     if (f < T.water) { this.act("h", HERO, [-1.5, 0, -0.9], PI * 0.3, "stand", f * 0.3, { face: "grin" }); return; }
-    if (f < T.outside) { this.act("h", HERO, [0.95, 0, -0.35], -PI * 0.35, "stand", f * 0.3, { face: "grin", armR: -1.4 }); return; }
+    if (f < T.outside) { const fig = this.act("h", HERO, [0.85, 0, -0.45], -PI * 0.35, "stand", f * 0.3, { face: "grin", armR: -1.9 }); (fig.userData.parts as { hand: THREE.Object3D }).hand.getWorldPosition(this.handW); return; }
     if (f < T.fridge) { this.act("h", HERO, [1.6, 0, -1.1], -PI * 0.15, "stand", f * 0.3, { face: "grin" }); return; }
     this.act("h", HERO, [-0.9, 0, 0.1], PI * 0.25, "cheer", f * 0.3, { face: "grin" });
   }

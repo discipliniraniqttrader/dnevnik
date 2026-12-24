@@ -36,8 +36,8 @@ let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [0.6, 1.5, 3.4], [0.0, 1.2, 0.0], 46, [0.5, 1.4, 3.0], [0.0, 1.2, 0.0], 44),       // 1. lost under the sun
   sh(T.cloth, [0.8, 1.4, 2.8], [0.0, 1.1, 0.0], 44),                                      // 2. only a cloth
-  sh(T.dig, [2.0, 1.5, 3.2], [0.2, 0.5, 0.2], 44),                                        // 3. digging
-  sh(T.dry, [1.4, 1.1, 2.4], [0.3, 0.3, 0.4], 42),                                        // 4. just dry sand
+  sh(T.dig, [2.4, 1.8, 4.4], [0.2, 0.6, 0.1], 44),                                        // 3. digging
+  sh(T.dry, [1.8, 1.5, 3.4], [0.3, 0.4, 0.3], 44),                                        // 4. just dry sand
   sh(T.rain, [0.4, 0.5, 2.6], [0.0, 1.6, 0.0], 50),                                       // 5. waiting for rain (low, sky)
   sh(T.dew, [-1.6, 0.35, 1.4], [-2.2, 0.15, 0.3], 40, [-1.7, 0.3, 1.2], [-2.2, 0.12, 0.3], 36), // 6. night: dew on the grass (close)
   sh(T.dew + 90, [0.6, 0.7, 0.6], [1.7, 0.2, -0.9], 42),                                // 6b. dew on the stones
@@ -47,7 +47,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.sip, [0.3, 1.6, 1.9], [0.0, 1.55, 0.0], 42),                                     // 10. a sip
   sh(T.again, [-0.7, 1.5, 2.1], [0.0, 1.5, 0.0], 44),                                    // 11. again
   sh(T.again2, [0.9, 1.7, 2.6], [0.0, 1.45, 0.0], 44),                                    // 12. and again
-  sh(T.stones, [3.2, 1.2, 1.0], [1.7, 0.3, -0.9], 44),                                    // 13. a heap of cold stones
+  sh(T.stones, [3.5, 1.5, 1.6], [1.5, 0.55, -1.1], 46),                                    // 13. a heap of cold stones
   sh(T.sun, [-1.5, 1.3, 3.4], [0.6, 0.8, -1.0], 46),                                      // 14. the sun burns it away; a full cup
   sh(T.walk, [-1.0, 1.4, 4.0], [1.0, 1.0, -4.0], 46),                                     // 15. one more day
   sh(T.well, [1.0, 1.8, -6.0], [3.0, 0.8, -15.0], 46, [1.4, 1.7, -7.5], [3.0, 0.8, -15.5], 44), // 16. the well
@@ -145,7 +145,7 @@ export class DewStage extends HRStage {
       [P.kneeL, P.kneeR].forEach((kn, k) => { const w = this.wraps[k]; if (w.parent !== kn) kn.add(w); w.position.set(0, -0.2, 0); w.visible = true; }); return; }
     if (f < T.stones) { const ph = f >= T.sip ? Math.sin(((f - T.wring) % 22) / 22 * PI * 2) : 0; const fig = this.act("h", HERO, [-0.1, 0, 0], 0.1, "stand", f * 0.3, { face: "grin", armR: -2.3, armL: -2.3, pitch: -0.3 });
       holdCloth(fig, 0.6 + 0.4 * ph); const c = this.cloth.position; for (let t = T.wring + 10; t <= f; t += 7) if (f - t < 10) this.glowP.put([c.x, c.y - 0.06 - 0.3 * ((f - t) / 10), c.z + 0.04], 0.03, "#7ad0ff", 1); return; }
-    if (f < T.sun) { this.act("h", HERO, [HEAP[0] - 0.75, 0, HEAP[2] + 0.4], PI * 0.4, "kneel", f * 0.3, { face: "grin", pitch: 0.3 }); this.cloth.visible = false; return; }
+    if (f < T.sun) { this.act("h", HERO, [HEAP[0] - 0.4, 0, HEAP[2] - 0.75], PI * 0.15, "kneel", f * 0.3, { face: "grin", pitch: 0.3 }); this.cloth.visible = false; return; }
     if (f < T.walk) { const fig = this.act("h", HERO, [0.2, 0, -0.2], 0.4, "stand", f * 0.3, { face: "grin", armR: -1.8 }); this.cloth.visible = false; void fig;
  return; }
     const u = E(f, T.walk, DC_FRAMES), p: V3 = [lerp(0.4, 2.6, u), 0, lerp(-2, -13.8, u)];

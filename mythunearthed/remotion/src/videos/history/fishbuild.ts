@@ -42,7 +42,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [1.6, 1.5, 8.6], [2.4, 1.0, 4.0], 48, [1.7, 1.4, 8.0], [2.4, 1.0, 4.0], 46),      // 1. the family, the empty drying rack, first snow
   sh(T.river, [-4.2, 0.9, 3.4], [-1.2, -0.1, 0.2], 46),                                   // 2. the river full of fish, a bundle of sticks
   sh(T.jab, [-0.6, 1.0, -2.4], [-2.0, 0.3, 1.3], 46),                                      // 3. jab
-  sh(T.gone, [-1.2, 0.8, -1.4], [-2.1, 0.0, 1.0], 44),                                   // 4. splash, the fish is gone
+  sh(T.gone, [-0.7, 1.1, -2.7], [-2.0, 0.4, 1.2], 44),                                   // 4. splash, the fish is gone
   sh(T.grab, [-0.7, 1.0, -2.2], [-2.0, 0.2, 1.3], 46),                                     // 5. grab with the hands
   sh(T.think, [-0.9, 1.5, -0.8], [-1.4, 1.1, 2.7], 46),                                    // 6. think like the fish
   sh(T.down, [-0.5, 10.5, 2.2], [-0.5, 0, 0], 44),                                        // 7. top view: they all swim downstream
@@ -98,8 +98,8 @@ export class FishStage extends HRStage {
     for (let i = 0; i < 6; i++) { const c = mesh(new THREE.PlaneGeometry(90, 45), new THREE.MeshBasicMaterial({ map: cloudTex(i + 91), transparent: true, depthWrite: false, fog: false, color: "#f0e0d0" }), [-150 + 60 * i, 40 + 20 * hash(i), -160], false); c.userData.toon = true; Rt.add(c); }
     // fish: silver-grey body, darker back, pink stripe, tail
     for (let i = 0; i < NF; i++) { const g = new THREE.Group(); const body = mesh(new THREE.SphereGeometry(0.1, 12, 8), M("#d8e2ea", 0.4), [0, 0, 0]); body.scale.set(2.4, 0.8, 0.6); g.add(body);
-      const back = mesh(new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.4), M("#4a5a5e", 0.6), [0, 0.012, 0]); back.scale.set(2.3, 0.8, 0.62); g.add(back);
-      const tail = mesh(new THREE.ConeGeometry(0.07, 0.12, 4), M("#5a6a6e", 0.6), [-0.27, 0, 0]); tail.rotation.z = Math.PI / 2; tail.scale.z = 0.3; g.add(tail);
+      const back = mesh(new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.4), M("#7a8a90", 0.6), [0, 0.012, 0]); back.scale.set(2.3, 0.8, 0.62); g.add(back);
+      const tail = mesh(new THREE.ConeGeometry(0.07, 0.12, 4), M("#8a9aa0", 0.6), [-0.27, 0, 0]); tail.rotation.z = Math.PI / 2; tail.scale.z = 0.3; g.add(tail);
       const eye = mesh(new THREE.SphereGeometry(0.014, 6, 6), M("#101010"), [0.17, 0.02, 0.045], false); g.add(eye); g.scale.setScalar(1.1); Rt.add(g); this.fish.push(g); }
     // the stakes: two fences in a V (tip pointing downstream), driven one by one
     { const sm = M("#6a4a2e", 1), N = 15;
@@ -203,12 +203,12 @@ export class FishStage extends HRStage {
     if (f < T.grab) { const ph = ((f - T.jab) % 22) / 22, jab = f < T.splash + 6 ? Math.max(0, Math.sin(ph * PI * 2)) : 0;
       this.act("h", HERO, [-2.0, BED + 0.02, 1.55], PI, "stand", f * 0.3, { face: f >= T.gone ? "o" : "frown", held: "spear", armR: -0.9 + 0.9 * jab, pitch: 0.25 + 0.2 * jab }); return; }
     if (f < T.think) { this.act("h", HERO, [-2.0, BED + 0.02, 1.55], PI, "stir", f * 0.4, { face: f >= T.slips ? "o" : "frown", pitch: 0.45, armR: f >= T.slips - 14 && f < T.slips + 4 ? -1.6 : undefined, armL: f >= T.slips - 14 && f < T.slips + 4 ? -1.6 : undefined }); return; }
-    if (f < T.drive) { this.act("h", HERO, [-1.4, BANK, 2.7], PI, f < T.down ? "point" : "stand", f * 0.3, { face: "grin" }); return; }
+    if (f < T.drive) { this.act("h", HERO, [-1.4, BANK, f < T.down ? 2.7 : 4.2], PI, f < T.down ? "point" : "stand", f * 0.3, { face: "grin" }); return; }
     if (f < T.tip) { // wading along the growing fence, hammering the stakes in
       const t0 = T.drive + 12, span = T.tip - 8 - t0, n = this.stakes.length / 2, k = cl((f - t0) / span) * (n - 1), x = lerp(XS, XT, k / (n - 1)) - 0.3, z = fenceHalf(x) + 0.45, ph = Math.sin(f * 0.9);
       this.act("h", HERO, [x, BED + 0.02, z], PI * 0.9, "dig", f * 0.45, { face: "grin", held: "axe", armR: -2.0 + 0.8 * ph }); return; }
     if (f < T.follow) { this.act("h", HERO, [XT + 0.9, BED + 0.02, -0.85], 0.2, "stir", f * 0.4, { face: "grin", pitch: 0.4 }); return; }
-    if (f < T.dawn) { this.act("h", HERO, [0.6, BANK, 2.7], PI, f >= T.noout ? "point" : "stand", f * 0.3, { face: "grin" }); return; }
+    if (f < T.dawn) { this.act("h", HERO, [0.6, BANK, f < T.noout ? 4.2 : 2.7], PI, f >= T.noout ? "point" : "stand", f * 0.3, { face: "grin" }); return; }
     if (f < T.smoked) { this.act("h", HERO, [XT + 0.9, BED + 0.02, 0.85], PI * 0.95, f >= T.dawn + 20 ? "dig" : "stand", f * 0.6, { face: f >= T.dawn + 20 ? "o" : "grin", pitch: 0.3, armR: -1.3, armL: -1.3 }); return; }
     if (f < T.eat) { fam("grin"); this.act("h", HERO, [RACK[0] - 1.4, BANK, RACK[2] + 0.8], 0.6, "point", f * 0.3, { face: "grin" }); return; }
     fam("grin", true); this.act("h", HERO, [CAMP[0] + 0.7, BANK, CAMP[2] + 0.5], -0.5, "sit", f * 0.3, { face: "grin", held: "basket" });
