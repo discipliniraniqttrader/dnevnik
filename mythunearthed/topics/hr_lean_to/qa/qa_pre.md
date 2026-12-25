@@ -18,4 +18,6 @@ Round-4 changes, as asked:
 | P payoff | 27.3–30.9 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C warm face | 30.9–31.8 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
+Shovel shot re-framed after the first round-4 render showed him cut at the right edge; now he is centered with his whole body, the shovel and the roof cap in frame (stills 780, 800, 815).
+
 Result: 0 FAIL. The "-30° OUTSIDE" tag was moved onto the snow so it no longer covers him.

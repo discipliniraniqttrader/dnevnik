@@ -36,7 +36,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.bed, [3.3, 1.35, 3.0], [-0.25, 0.45, -0.4], 50, [3.0, 1.25, 2.7], [-0.25, 0.4, -0.4], 50),                 // B. one low energetic beat: bed, then wind
   sh(T.poles, [4.6, 3.1, 5.8], [-0.3, 0.6, 0.0], 50, [4.3, 3.0, 5.4], [-0.3, 0.6, 0.1], 50),             // M. master build
   sh(T.roof, [3.5, 1.5, 2.8], [-0.3, 0.6, -0.5], 50, [3.3, 1.45, 2.65], [-0.1, 0.6, -0.5], 52),           // U. under the roof: cold hits him
-  sh(T.shovel, [6.0, 2.3, -5.4], [1.3, 1.0, -1.9], 50, [5.7, 2.2, -5.1], [1.3, 1.0, -1.9], 50),          // S. shovelling snow on
+  sh(T.shovel, [6.6, 2.6, -6.4], [1.4, 0.9, -2.0], 50, [6.3, 2.5, -6.1], [1.4, 0.9, -2.0], 50),          // S. shovelling snow on
   sh(T.traps, [4.6, 3.1, 5.8], [-0.3, 0.6, 0.0], 50),                                                     // M. warm air stays in
   sh(T.plus, [4.9, 3.2, 6.2], [-0.3, 0.6, 0.1], 50),                                                      // P. payoff, both tags
   sh(T.sleep + 16, [-2.0, 2.4, 2.4], [-0.6, 0.45, -0.35], 46, [-1.9, 2.3, 2.25], [-0.6, 0.45, -0.35], 44), // C. warm smiling face
@@ -127,7 +127,7 @@ export class LeanToStage extends HRStage {
     // wind before the roof: streaks blowing across the bed
     if (f >= T.wind && f < T.cover + 20) this.puffs.column(f, { at: [-3.5, 0.5, BED[2]], t0: T.wind, k: 30, life: 30, rise: 0, spread: 1.0, size: [0.04, 0.04], col: "#ffffff", op: 0.9, seed: 61, drift: [7, 0, 0.2] });
     if (f < T.bed + 10) this.puffs.column(f, { at: [0.8, 3, -0.3], t0: 0, k: 260, life: 40, rise: -3.0, spread: 4.5, size: [0.05, 0.05], col: "#ffffff", op: 0.95, seed: 81, drift: [3.5, 0, 0.6] });
-    if (f >= T.shovel && f < T.traps) this.puffs.column(f, { at: [1.4, 1.3, -2.3], t0: T.shovel, k: 260, life: 26, rise: 4.6, spread: 0.3, size: [0.2, 0.2], col: "#e4ecff", op: 1, seed: 91, drift: [-3.0, -2.8, 1.2] }); if (f >= T.shovel + 8 && f < T.traps) this.puffs.column(f, { at: [0.4, 1.1, -0.9], t0: T.shovel + 8, k: 60, life: 18, rise: 0.8, spread: 1.4, size: [0.14, 0.14], col: "#ffffff", op: 0.9, seed: 93 });
+    if (f >= T.shovel && f < T.traps) this.puffs.column(f, { at: [1.4, 1.3, -2.3], t0: T.shovel, k: 260, life: 24, rise: 3.0, spread: 0.6, size: [0.2, 0.2], col: "#e4ecff", op: 1, seed: 91, drift: [-3.8, -1.6, 1.6] }); if (f >= T.shovel + 8 && f < T.traps) this.puffs.column(f, { at: [0.4, 1.1, -0.9], t0: T.shovel + 8, k: 60, life: 18, rise: 0.8, spread: 1.4, size: [0.14, 0.14], col: "#ffffff", op: 0.9, seed: 93 });
     // frost breath while cold
     const cold = f < T.back || (f >= T.roof && f < T.traps);
     if (cold) for (let t = 0; t < f; t += f < T.bed ? 18 : 40) if (f - t < 22) this.puffs.column(f, { at: [-0.75, 0.42, BED[2] + 0.2], t0: t, t1: t + 6, k: 6, life: 22, rise: 0.25, spread: 0.15, size: [0.04, 0.2], col: "#ffffff", op: 0.6, seed: t });
