@@ -1,0 +1,7 @@
+#!/bin/bash
+# shadow_vid.sh OUT.mp4 [chunk starts to redo] : full-size silent render of NightShadow in 100-frame chunks, 3 at a time, joined
+S=/tmp/claude-0/s/673309961611/scratchpad/shadow; O=$1; shift; cd /home/user/zenit/remotion; mkdir -p $S/parts; K=100; N=$(python3 -c "import json,math;print(math.ceil(json.load(open('data/rbx_night_shadow_words.json'))['duration']*30))")
+npx remotion bundle src/videos/rbx/shadow/entry.tsx --out-dir $S/vbundle > $S/vb.log 2>&1 || exit 1
+[ $# -eq 0 ] && { rm -f $S/parts/*; set -- $(seq 0 $K $((N-1))); }
+printf '%s\n' "$@" | xargs -P3 -I{} sh -c 'a={}; b=$((a+'$K'-1)); [ $b -ge '$N' ] && b=$(('$N'-1)); npx remotion render '$S'/vbundle NightShadow '$S'/parts/$(printf %04d $a).mp4 --frames=$a-$b --gl=swangle --browser-executable=/usr/bin/google-chrome --concurrency=1 --codec=h264 --crf=16 --image-format=jpeg --jpeg-quality=95 --muted --timeout=120000 --log=error; echo done $a'
+ls $S/parts/*.mp4 | sed "s/^/file '/;s/$/'/" > $S/parts/l.txt; ffmpeg -v error -y -f concat -safe 0 -i $S/parts/l.txt -c copy $O; ffprobe -v error -show_entries stream=nb_frames,width,height -of csv $O
