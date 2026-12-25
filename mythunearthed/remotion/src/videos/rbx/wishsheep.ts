@@ -82,10 +82,10 @@ export class WishSheepStage extends BallPitStage {
       sh(W.gary, [-27, 2.5, 22], 22, 16, 270, 56, 0.9, 10),                   // Gary drives the bulldozer in
       sh(W.parks, [-14, 3, 22], 17, 16, 100, 54),                            // parks it on the fountain
       sh(W.doris, [-5.5, 2.5, 13.2], 12, 12, 80, 52),                        // Doris hands out coins
-      sh(W.promise, [-5, 3.4, 15.2], 6.5, 8, 60, 44),                        // promise: a nod, a coin in the hand
+      sh(W.promise, [-5, 3.4, 15.2], 7, 8, 210, 44),                        // promise: a nod, a coin in the hand
       sh(W.mayor, [LAD[0] + 1, 3, LAD[2]], 15, 12, 70, 56),                     // the mayor builds a ladder (it grows)
       sh(W.clouds, [LAD[0], 20, LAD[2]], 30, -24, 100, 64, 0.9),             // ...to the clouds (low angle)
-      sh(W.scared, [LAD[0], 2.4, LAD[2] + 0.8], 7, 10, 70, 46),              // scared of heights: clings to the first rung
+      sh(W.scared, [LAD[0], 2.6, LAD[2] - 0.6], 9, 12, 70, 48),              // scared of heights: clings to the first rung
       sh(W.gran, [GRAN0[0], 3, GRAN0[2]], 9, 10, 95, 48),                    // grandpa: arms crossed
       sh(W.stretch, [GRAN0[0], 2.6, GRAN0[2]], 12, 12, 70, 52),              // stretches
       sh(W.push, [GRAN0[0], 1, GRAN0[2]], 9, 20, 30, 50),                    // push-ups
@@ -95,7 +95,7 @@ export class WishSheepStage extends BallPitStage {
       sh(W.fast, [THEO0[0], 2.6, THEO0[2]], 14, 10, 110, 56),                // be fast: runs in place, FAST
       sh(W.ivy, [IVY0[0], 2, IVY0[2]], 7, 10, 90, 46),                       // Ivy, no plan
       sh(W.wants, [IVY0[0], 2, IVY0[2]], 7, 8, 100, 46),                     // wants a lollipop
-      sh(W.asks, [-9, 2.5, 11.5], 16, 12, 75, 54),                           // she asks everybody
+      sh(W.asks, [-9, 2.5, 11.5], 14, 30, 90, 56),                           // she asks everybody
       sh(W.nobody, [-9, 2.6, 11.5], 10, 8, 110, 50),                         // nobody has one
       sh(W.run, [2, 3, 18], 52, 28, 92, 58, 0.85, 12),                       // 11:58: the whole town runs (wide)
       sh(W.trip, [TRIP[0], 1.2, TRIP[2]], 10, 14, 80, 50),                   // Hobbs trips over his socks
@@ -110,7 +110,7 @@ export class WishSheepStage extends BallPitStage {
       sh(W.falls, [0, 9, 20], 46, 8, 80, 60),                                // the ladder falls
       sh(W.onto, [-14, 3, 21], 16, 14, 70, 54),                              // onto the bulldozer
       sh(W.honk, [0, 3, 62], 46, 28, 90, 58, 0.85, 8),                       // HONK: the whole street wakes up
-      sh(W.dust, [15, 4, 23], 13, 12, 95, 50),                               // dust clears: one hand on the sheep
+      sh(W.dust, [15, 4, 23], 13, 12, 70, 50),                               // dust clears: one hand on the sheep
       sh(W.ivys, [IVYTOP[0], 4.5, IVYTOP[2]], 7, 10, 60, 44),               // Ivy's.
       sh(W.whole, [IVYTOP[0], 4.3, IVYTOP[2]], 9, 14, 50, 48),             // sitting there the whole time, licking a lollipop
       sh(W.breath, [9, 3, 22], 24, 12, 100, 56),                             // the town holds its breath
@@ -176,7 +176,7 @@ export class WishSheepStage extends BallPitStage {
     this.ladder.rotation.y = 0;
     if (f < W.mayor) this.av(my, [LAD[0] + 2.2, 0, LAD[2] + 1.2], -1.2, "idle", t, "smile");
     else if (f < W.scared) this.av(my, [LAD[0] + 1.6, 0, LAD[2] + 0.9], -1.0, "hammer", t, "grit");
-    else if (!after) { this.av(my, [LAD[0], 0, LAD[2] + 0.9], Math.PI, "cling", t, f >= W.scared ? "worried" : "grit"); my.position.y = 0.8; if (f >= W.falls) { this.av(my, [LAD[0] - 1.5, 0, LAD[2] + 2.5], 0.6, "flail", t, "shock"); } }
+    else if (!after) { this.av(my, [LAD[0], 0, LAD[2] - 0.9], 0, "cling", t, f >= W.scared ? "worried" : "grit"); my.position.y = 0.8; if (f >= W.falls) { this.av(my, [LAD[0] - 1.5, 0, LAD[2] + 2.5], 0.6, "flail", t, "shock"); } }
     else if (f < W.faint) this.av(my, [2, 0, 22.5], Math.atan2(STAT[0] - 2, STAT[2] - 22.5), f >= W.rain ? "cheer" : "idle", t, f >= W.rain ? "laugh" : "shock");
     else { const k = E(f, W.faint + 2, W.faint + 12); this.av(my, [2, 0, 22.5], 2.4, "idle", t, "shock"); my.rotation.x = -1.5 * k; my.position.y = 0.6 * k + 0.4 * Math.abs(Math.sin((f - W.faint - 12) * 0.4)) * (f > W.faint + 12 ? Math.exp(-(f - W.faint - 12) / 8) : 0); setFace(my, k > 0.5 ? "bored" : "shock"); }
     // ---- grandpa: crossed arms, stretches, push-ups, shoes, sprint, nine lollipops ----
@@ -249,7 +249,7 @@ export class WishSheepStage extends BallPitStage {
     // ---- camera + stable culling (start and end camera of the shot) ----
     const cam = this.cam(f);
     { const S = this.cams; let si = 0; while (si < S.length - 1 && f >= S[si + 1].t) si++; const t1 = si + 1 < S.length ? S[si + 1].t : this.end; const tests = [this.cam(S[si].t), this.cam(Math.max(S[si].t, t1 - 1)), cam];
-      for (const x of [...this.crowd, this.gran, this.old, this.mayor, this.ivy, this.theo]) if (x.visible && x.parent === this.root) { const p = x.position.clone(); p.y += 3;
+      for (const x of [...this.crowd, this.gran, this.old, this.mayor, this.ivy, this.theo]) if (x.visible && x.parent === this.root && (this.crowd.includes(x) || Math.hypot(x.position.x - cam.look[0], x.position.z - cam.look[2]) > 3)) { const p = x.position.clone(); p.y += 3;
         for (const c of tests) { const cp = new THREE.Vector3(...c.pos), lk = new THREE.Vector3(...c.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize(), t0 = p.clone().sub(cp).dot(dir);
           const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.85 && off < 3.2) || (this.crowd.includes(x) && p.distanceTo(cp) < 5)) { x.visible = false; break; } } } }
     this.blobs.forEach((b, a) => { if (!a.visible || a.position.y > 0.6 || a.rotation.x !== 0) b.visible = false; });

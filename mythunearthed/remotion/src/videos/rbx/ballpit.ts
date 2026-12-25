@@ -297,7 +297,7 @@ export class BallPitStage extends RbxStage {
   speaking(f: number) { const t = f / 30; return BPW.some((w) => t >= w.s && t < (w as any).e); }
   stk(txt: string, f: number, f0: number, f1: number, p: V3, h: number, col: string) {
     let sp = this.stks.get(txt);
-    if (!sp) { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const g = c.getContext("2d")!; g.font = "900 170px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+    if (!sp) { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const g = c.getContext("2d")!; g.font = `900 ${Math.min(170, Math.floor(1750 / Math.max(1, txt.length)))}px Arial Black, Arial`; g.textAlign = "center"; g.textBaseline = "middle";
       g.lineJoin = "round"; g.lineWidth = 34; g.strokeStyle = "#111"; g.strokeText(txt, 512, 132); g.fillStyle = col; g.fillText(txt, 512, 128);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.renderOrder = 30; this.root.add(sp); this.stks.set(txt, sp); }
     sp.visible = f >= f0 && f < f1; if (!sp.visible) return; const u = cl((f - f0) / 6), k = u < 1 ? 1.25 * Math.sin(u * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) : 1 + 0.03 * Math.sin(f * 0.6);

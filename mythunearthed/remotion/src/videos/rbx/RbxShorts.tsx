@@ -24,3 +24,7 @@ const mkW = () => new WishSheepStage();
 export const RbxWishSheep: React.FC = () => <RbxShell make={mkW} words={WSW} keys={WS_KEYS} v2 />;
 export const RbxWishSheepNV: React.FC = () => <RbxShell make={mkW} words={WSW} keys={WS_KEYS} v2 nv />;
 export const RbxWishSheepClean: React.FC = () => <RbxShell make={mkW} words={[]} keys={WS_KEYS} v2 />;
+import { BalloonBoyStage, BBW, BB_FRAMES, BB_KEYS } from "./balloonboy";
+export const RBX_BALLOON_TOTAL = BB_FRAMES;
+const mkBB = () => new BalloonBoyStage();
+export const RbxBalloonBoyNV: React.FC = () => <RbxShell make={mkBB} words={BBW} keys={BB_KEYS} v2 nv />;
