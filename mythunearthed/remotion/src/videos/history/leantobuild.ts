@@ -58,12 +58,12 @@ const snowFn = (x: number, y: number): [number, number, number, number] => { con
 
 export class LeanToStage extends HRStage {
   focus = 4; toon = new Toon(3.5); dof = new DofPass(); frameF = 0;
-  fireL = new THREE.PointLight("#ff8a30", 0, 9, 1.2);
+  fireL = new THREE.PointLight("#ff8a30", 0, 9, 1.2); fillL = new THREE.PointLight("#9ab4ff", 0, 8, 1.2);
   bed: THREE.Mesh[] = []; poles: THREE.Group[] = []; flames: THREE.Mesh[] = []; fireLogs!: THREE.Group; wallLogs: THREE.Mesh[] = []; stakes: THREE.Mesh[] = []; snowRoof!: THREE.Mesh; arrows: THREE.Group[] = [];
 
   constructor() {
     super({ skyTop: "#141c3c", skyHor: "#3a4272", sun: [-12, 14, -8], shadow: 14, sunI: 1.5 });
-    this.sun.color.set("#a8c0ff"); this.hemi.color.set("#7a90d0"); this.hemi.intensity = 1.9; this.base.hemi = 1.9; this.scene.add(this.fireL);
+    this.sun.color.set("#a8c0ff"); this.hemi.color.set("#7a90d0"); this.hemi.intensity = 1.9; this.base.hemi = 1.9; this.scene.add(this.fireL); this.scene.add(this.fillL);
     const Rt = this.root;
     const sn = texPair("ltsnow", 512, snowFn, [30, 30], 2.5);
     { const g = new THREE.PlaneGeometry(300, 300, 60, 60); g.rotateX(-Math.PI / 2); const p = g.getAttribute("position") as THREE.BufferAttribute, b = vn(154);
@@ -117,6 +117,7 @@ export class LeanToStage extends HRStage {
     const wallU = (k: number) => E(f, T.wall + 10 + k * 14, T.wall + 18 + k * 14);
     this.stakes.forEach((s0) => (s0.visible = f >= T.wall + 4)); this.wallLogs.forEach((l, k) => { const u = wallU(k); l.visible = u > 0.01; l.position.y = 0.12 + 0.22 * k + 0.8 * (1 - u); });
     const wallOn = f >= T.back;
+    this.fillL.position.set(0.4, 0.9, 1.4); this.fillL.intensity = f >= T.poles + 60 ? 6 : 2;
     this.fireL.position.set(FIRE[0], 0.9, FIRE[2] - 0.2); this.fireL.intensity = fireOn * (5 + Math.sin(f * 0.7)) * (wallOn ? 1.6 : 1);
     if (fireOn > 0.05) { this.puffs.column(f, { at: [FIRE[0], 0.9, FIRE[2]], t0: T.fire + 10, k: 12, life: 60, rise: 1.6, spread: 0.5, size: [0.15, 0.7], col: "#8a8a98", op: 0.4, seed: 53 });
       this.glowP.column(f, { at: [FIRE[0], 0.4, FIRE[2]], t0: T.fire + 10, k: 10, life: 22, rise: 1.2, spread: 0.3, size: [0.04, 0.015], col: "#ffb040", op: 1, seed: 51 }); }
@@ -158,7 +159,7 @@ export class LeanToStage extends HRStage {
     if (f < T.wall) { this.lie(f, "frown", 0.5); return; }
     if (f < T.back) { const k = cl(Math.floor((f - T.wall - 10) / 14), 0, 4), x = f < T.wall + 10 ? -2.5 : 1.4; this.act("h", HERO, [x, 0, WALLZ + 0.5], -PI / 2, "carry", f * 0.4, { face: "grin", held: "log" }); void k; return; }
     if (f < T.shovel) { this.lie(f, f < T.roof ? "grin" : "o", f < T.roof ? 0 : 1); return; }
-    if (f < T.traps) { this.act("h", HERO, [3.0, 0, BZ - 1.0], -PI / 2, "dig", f * 0.45, { face: "grin", held: "shovel" }); return; }
+    if (f < T.traps) { this.act("h", HERO, [2.4, 0, -0.5], -PI / 2, "dig", f * 0.45, { face: "grin", held: "shovel" }); return; }
     this.lie(f, "grin", 0);
   }
 
