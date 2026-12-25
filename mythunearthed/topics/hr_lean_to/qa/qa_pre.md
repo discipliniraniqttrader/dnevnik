@@ -1,26 +1,15 @@
-# hr_lean_to: pre-render QA (2 fps stills, sheets remotion/tmp/qa/lt_0..2.jpg, frames 0–1035)
+# hr_lean_to: pre-render QA, round 2 (coordinator strict bar)
 
-Rules: S1 no face fill · S2 no waist/chest crop · S3 no camera in or behind geometry, no occluders · S4 readable in 0.3 s · S5 caption shown · S6 readable light · S7 no floating or clipping props · S8 mechanism centered, hero consistent
+2 fps stills: remotion/tmp/qa/lu_0..2.jpg. Opening re-check after the final A2/A3 camera fix: frames 140/240/280/310.
 
-| Shot | Frames | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | Note |
+| Shot | Seconds | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | Strict-bar item |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A hook (snow, -30) | 0–135 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Full body in frame. The trunk sits as a thin band at the top, not over the subject. |
-| A bed | 135–255 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | The bed grows under him; "NO HEAT LOST TO SNOW" tag. |
-| A wind | 255–325 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Blue wind arrows cross the body. |
-| M poles/cover | 330–460 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Poles and panels build on the trunk. |
-| M open/fire | 465–560 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Kneeling hero in full, fire lit. |
-| M flies/wall/back | 570–770 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Heat escapes, then the wall is stacked; arrows bounce back. |
-| R roof cold | 780–835 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Whole roof plus blue COLD arrows. |
-| S shovel | 840–895 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Hero from behind at frame left with shovel; snow thrown, roof turns white. The slab is flat (noted as a retention risk, not a rule fail). |
-| P traps/payoff | 900–1035 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Shelter, bed, wall, fire; "-30° OUTSIDE", "+10° IN BED", final tag. |
-
-Fixed in this round:
-- hook camera (head was cut off, trunk occluded the frame);
-- carry and dig hero positions (were hidden behind geometry);
-- roof shot widened;
-- shovel shot moved to the back-high angle;
-- wind and cold arrows added;
-- floating frost dots removed;
-- fire ring hidden until the fire beat.
+| A1 hook | 0–4.3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | (1) Opens on motion: a fast push-in from wide to medium with snow blasting sideways and the man shivering hard. |
+| A2 bed | 4.3–8.7 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | (1) A second angle, back three-quarter, with the whole body in frame. |
+| A3 wind | 8.7–10.8 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | (1) A third angle, top-down, with the wind arrows crossing him. No setup is longer than 4.4 s. |
+| M build | 10.8–25.7 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Poles, cover, fire, heat lost, wall, heat back. |
+| R roof cold | 25.7–27.9 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | |
+| S shovel | 27.9–29.7 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | (2) Textured snow in 3 layers plus 40 lumps piling on in stages. (3) He stands 3/4 front, mid-frame, throwing snow. |
+| P payoff | 29.7–34.6 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | (4) "-30° OUTSIDE" and "+10° IN BED" in the same frame from 33 s on, plus the "MINUS 30 → PLUS 10" title. |
 
 Result: 0 FAIL.
