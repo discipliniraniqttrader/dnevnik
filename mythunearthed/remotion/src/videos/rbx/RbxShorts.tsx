@@ -28,3 +28,5 @@ import { BalloonBoyStage, BBW, BB_FRAMES, BB_KEYS } from "./balloonboy";
 export const RBX_BALLOON_TOTAL = BB_FRAMES;
 const mkBB = () => new BalloonBoyStage();
 export const RbxBalloonBoyNV: React.FC = () => <RbxShell make={mkBB} words={BBW} keys={BB_KEYS} v2 nv />;
+// QA sheet: one frame every 0.5 s (frame k of this composition = frame 15k of the episode)
+export const RbxBalloonBoyQA: React.FC = () => <RbxShell make={mkBB} words={BBW} keys={BB_KEYS} v2 nv fmul={15} />;

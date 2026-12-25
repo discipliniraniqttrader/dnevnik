@@ -28,7 +28,7 @@ import { HistoryLeanToShort, HR_LEANTO_TOTAL } from "./videos/history/HistoryLea
 import { HistoryMulberryShort, HR_MULBERRY_TOTAL } from "./videos/history/HistoryMulberryShort";
 import { HistorySubmarineShort, HR_SUBMARINE_TOTAL } from "./videos/history/HistorySubmarineShort";
 import { HistoryYakhchalShort, HR_YAKHCHAL_TOTAL } from "./videos/history/HistoryYakhchalShort";
-import { RbxTinyHouse, RbxLavaFloor, RbxBoxMountain, RbxBallPit, RbxBallPitClean, RbxWishSheep, RbxWishSheepNV, RbxBalloonBoyNV, RBX_BALLOON_TOTAL, RbxWishSheepClean, RBX_WISH_TOTAL, RBX_TINY_TOTAL, RBX_LAVA_TOTAL, RBX_BOX_TOTAL, RBX_BALL_TOTAL } from "./videos/rbx/RbxShorts";
+import { RbxTinyHouse, RbxLavaFloor, RbxBoxMountain, RbxBallPit, RbxBallPitClean, RbxWishSheep, RbxWishSheepNV, RbxBalloonBoyNV, RbxBalloonBoyQA, RBX_BALLOON_TOTAL, RbxWishSheepClean, RBX_WISH_TOTAL, RBX_TINY_TOTAL, RBX_LAVA_TOTAL, RBX_BOX_TOTAL, RBX_BALL_TOTAL } from "./videos/rbx/RbxShorts";
 
 const V = { width: 1080, height: 1920, fps: 30 } as const;
 export const RemotionRoot: React.FC = () => (
@@ -70,5 +70,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="RbxWishSheepClean" component={RbxWishSheepClean} durationInFrames={RBX_WISH_TOTAL} {...V} />
     <Composition id="RbxWishSheepNV" component={RbxWishSheepNV} durationInFrames={RBX_WISH_TOTAL} {...V} />
     <Composition id="RbxBalloonBoyNV" component={RbxBalloonBoyNV} durationInFrames={RBX_BALLOON_TOTAL} {...V} />
+    <Composition id="RbxBalloonBoyQA" component={RbxBalloonBoyQA} durationInFrames={Math.ceil(RBX_BALLOON_TOTAL / 15)} {...V} />
   </>
 );

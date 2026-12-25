@@ -27,9 +27,9 @@ export const chunks = (W: Word[]) => {
   return out;
 };
 
-type P = { make: () => RbxStage; words: Word[]; keys: string[]; capTop?: number; v2?: boolean; nv?: boolean; children?: React.ReactNode };
-export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, v2 = false, nv = false, children }) => {
-  const f = useCurrentFrame(); const { width, height } = useVideoConfig();
+type P = { make: () => RbxStage; words: Word[]; keys: string[]; capTop?: number; v2?: boolean; nv?: boolean; fmul?: number; children?: React.ReactNode };
+export const RbxShell: React.FC<P> = ({ make, words, keys, capTop = 0.64, v2 = false, nv = false, fmul = 1, children }) => {
+  const f = useCurrentFrame() * fmul; const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null);
   const [h0] = useState(() => delayRender("RbxShell init"));
   const st = useRef<{ r: THREE.WebGLRenderer; s: RbxStage; cam: THREE.PerspectiveCamera } | null>(null);

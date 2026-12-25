@@ -7,6 +7,7 @@ import words from "../../../data/rbx_balloon_boy_words.json";
 import { sents } from "../history/buildkit";
 import { Word } from "../history/hrkit";
 import { BallPitStage } from "./ballpit";
+import { ShotSolver, Spec, Subj, ShotQA } from "./camsolve";
 import { avatar2, PLAYER2, SKIN, pose, setFace, P, GOLD, box, mk, shot, Av, Pose, Expr, E, cl, lerp, hash, V3, Cam } from "./rbxkit";
 
 export const BBW = words.words as Word[];
@@ -14,13 +15,14 @@ export const BB_FRAMES = Math.ceil(words.duration * 30);
 const { s, sw } = sents(BBW, BB_FRAMES);
 export const BB_KEYS = ["charm", "stars", "crowns", "golden", "sheep", "balloon", "string", "clouds", "saw", "scratch", "balloon", "yanked", "back", "trials", "castle", "rex", "crown", "s", "crystal", "f", "hold", "laughed", "show", "bulldozer", "pulled", "move", "did", "sky", "silent", "understood", "holding", "pulled", "split", "down", "two"];
 
-const HOMEP: V3 = [-2, 0, 46], DAD0: V3 = [1.6, 0, 47.4], STAGE: V3 = [0, 0, 12], CRYS: V3 = [0, 2.5, 11.4], REXP: V3 = [-2.6, 0.6, 12.6], THEOS: V3 = [2.0, 0.6, 12.6];
+const HOMEP: V3 = [-2, 0, 46], DAD0: V3 = [1.6, 0, 47.4], STAGE: V3 = [0, 0, 12], CRYS: V3 = [0, 3.7, 11.4], REXP: V3 = [-2.6, 0.6, 12.6], THEOS: V3 = [2.0, 0.6, 12.6];
 const DOZ0: V3 = [-11, 0, 9];
 
 export class BalloonBoyStage extends BallPitStage {
   W = { stars: s(1), crowns: s(2), luck: s(3), me: s(4), born: s(5), wrist: s(6), above: s(7), dad: s(8), saw: s(9), boy: s(10), yank: s(11), nobody: s(12), back: s(13), backW: sw(13, "back"),
     trials: s(14), rank: s(15), rex: s(16), crown: s(17), srank: s(18), stood: s(19), then: s(20), hand: s(21), frank: s(22), hold: s(23), laugh: s(24), show: s(25), hook: s(26), away: s(27),
     pull: s(28), still: s(29), did: s(30), sky: s(31), silent: s(32), under: s(33), never: s(34), some: s(35), ipull: s(36), ipullW: sw(36, "pulled"), split: s(37), down: s(38), two: s(39), end: BB_FRAMES };
+  specs: Spec[] = []; solved = false; qa: ShotQA[] = [];
   bal!: THREE.Mesh; rex: Av; dad: Av; str!: THREE.Mesh; rope!: THREE.Mesh; saw = new THREE.Group(); knot!: THREE.Mesh; charms: THREE.Object3D[] = []; bigCrown = new THREE.Group(); rexCrown = new THREE.Group();
   crys!: THREE.Mesh; beam!: THREE.Mesh; giant = new THREE.Group(); platform = new THREE.Group(); hookW = new THREE.Vector3();
   constructor() {
@@ -57,55 +59,65 @@ export class BalloonBoyStage extends BallPitStage {
       for (const [x, z] of [[-0.6, 1], [0.6, 1], [-0.6, -1], [0.6, -1]]) mk(box(0.4, 1.3, 0.4), w, [x, 0.65, z], this.giant); mk(box(1.0, 1.1, 1.1), w, [0, 3.0, 1.75], this.giant);
       for (const x of [-0.3, 0.3]) mk(box(0.18, 0.2, 0.05), P("#fff6c0", 0.3, 0.8), [x, 3.15, 2.31], this.giant); void dk;
       this.giant.scale.setScalar(14); this.giant.rotation.y = Math.PI * 0.85; R.add(T2(this.giant)); }
-    // ---- shots ----
-    const sh = (t: number, c: V3, d: number, el: number, az: number, fov = 56, push = 0.9, daz = 0) => shot(t, c, d, el, az, fov, Math.min(push, 0.85), daz || (hash(t) > 0.5 ? 6 : -6));
-    const H = HOMEP;
-    this.cams = [
-      sh(0, [H[0], 6, H[2] - 2], 30, 22, 90, 58, 0.85, 10),                // the street, kids with charms over their heads
-      sh(W.stars, [H[0] - 4, 5.4, H[2] - 1], 7, 6, 80, 46),                // a star kid
-      sh(W.crowns, [H[0] + 3.5, 5.4, H[2] - 2.5], 7, 6, 100, 46),          // a crown kid
-      sh(W.luck, [H[0] - 1, 5.6, H[2] - 4.5], 6.5, 8, 90, 44),             // a tiny golden sheep
-      sh(W.me, [H[0], 4.6, H[2]], 6, 6, 90, 44),                           // but me?
-      sh(W.born, [H[0], 6, H[2]], 13, 6, 95, 52),                          // a balloon (the string goes up)
-      sh(W.wrist, [H[0] + 0.9, 3.4, H[2] + 0.3], 6.5, 18, 80, 44),         // tied to my wrist
-      sh(W.above, [H[0], 30, H[2]], 24, -55, 90, 70, 0.9),                 // up the string, into the clouds
-      sh(W.dad, [H[0] + 1, 3.6, H[2] + 0.6], 10, 10, 60, 52),              // dad saws at the string
-      sh(W.saw, [H[0] + 0.9, 4.2, H[2] + 0.4], 4.5, 6, 70, 40),            // sparks, no scratch
-      sh(W.boy, [H[0], 3.4, H[2] - 2], 16, 14, 100, 56),                   // Balloon Boy: kids point and laugh
-      sh(W.yank, [H[0] + 0.6, 3.4, H[2]], 9, 10, 75, 50),                  // a kid yanks the string
-      sh(W.nobody, [H[0], 4.6, H[2]], 6, 4, 95, 44),                       // nobody noticed one thing
-      sh(W.back, [H[0] + 0.8, 4, H[2]], 12, 12, 75, 54),                   // something yanked back: the kid flies
-      sh(W.trials, [0, 3, 14], 42, 24, 90, 58, 0.85, 10),                  // the charm trials on the square (wide)
-      sh(W.rank, [0, 3.5, 12], 16, 10, 80, 54),                            // A RANK = CASTLE JOB
-      sh(W.rex, [REXP[0], 4.4, REXP[2]], 8, 8, 95, 46),                    // Rex goes first
-      sh(W.crown, [REXP[0], 9, REXP[2]], 20, 8, 90, 58),                   // a crown the size of a car
-      sh(W.stood, [0, 3, 22], 22, 28, 270, 58, 0.9, 10),                   // the square stands up (reverse, over the stage)
-      sh(W.then, [THEOS[0], 4.2, THEOS[2]], 9, 8, 85, 48),                 // then me
-      sh(W.hand, [CRYS[0] + 0.8, 3, CRYS[2] + 0.4], 9, 10, 60, 48),         // hand on the crystal
-      sh(W.frank, [CRYS[0] + 1, 3.6, CRYS[2]], 11, 8, 80, 50),                  // F RANK, ABILITY: HOLD
-      sh(W.laugh, [0, 3, 23], 18, 26, 270, 56, 0.9, 12),                   // everybody laughs (reverse)
-      sh(W.show, [REXP[0], 4.4, REXP[2]], 6.5, 6, 75, 44),                 // Rex wants a show
-      sh(W.hook, [-4, 3.6, 11], 18, 12, 110, 56),                          // Gary hooks the string to the bulldozer
-      sh(W.away, [9, 4, 16], 7, 6, 100, 44),                               // dad looks away
-      sh(W.pull, [-6, 3, 10], 20, 10, 80, 56),                             // the bulldozer pulls
-      sh(W.still, [THEOS[0], 4, THEOS[2]], 7, 8, 100, 46),                 // the string doesn't move
-      sh(W.did, [-8, 6, 9], 22, 8, 90, 58),                                // the bulldozer does
-      sh(W.sky, [-6, 16, 8], 34, -10, 90, 62),                             // it floats up into the sky
-      sh(W.silent, [0, 3, 23], 18, 26, 270, 56),                           // silence (reverse on the crowd)
-      sh(W.under, [THEOS[0], 4.4, THEOS[2]], 6, 6, 90, 44),                // that's when I understood
-      sh(W.never, [THEOS[0], 30, THEOS[2]], 26, -50, 100, 68),             // never a balloon: up the string
-      sh(W.some, [THEOS[0], 4.4, THEOS[2]], 5, 4, 95, 42),                 // something was holding on to me
-      sh(W.ipull, [THEOS[0], 4, THEOS[2]], 9, 6, 80, 50),                  // I pulled
-      sh(W.split, [0, 40, 10], 70, -12, 90, 66, 0.9),                      // the clouds split
-      sh(W.down, [0, 50, 14], 80, 2, 90, 64, 0.9),                         // something comes down
-      sh(W.two, [0, 48, 14], 90, 4, 90, 64, 0.9),                          // PART 2
+    // parked cars on the home street would sit in front of the lens: this episode keeps that street clear
+    R.children.forEach((g) => { if (g.type === "Group" && Math.abs(Math.abs(g.position.x) - 6.8) < 0.01 && g.position.z > 30 && g.position.z < 62) g.visible = false; });
+    // ---- shots: subjects + framing; the camera is aimed, sized and checked by the shot solver on the first pose ----
+    const C = this.crowd, th = this.theo, sq = (n: number) => () => C.slice(0, n);
+    const sp = (t: number, name: string, subj: () => Subj[], fill: number, el: number, az: number, o: Partial<Spec> = {}): Spec => ({ t, name, subj, fill, el, az, fov: 50, ...o });
+    const base: Spec[] = [
+      sp(0, "street: kids with charms", () => [th, C[2], C[3]], 0.7, 10, 90),
+      sp(W.stars, "star kid", () => [C[3]], 0.55, 6, 90),
+      sp(W.crowns, "crown kid", () => [C[4]], 0.55, 6, 90),
+      sp(W.luck, "golden sheep kid", () => [C[5]], 0.55, 6, 90),
+      sp(W.me, "but me?", () => [th], 0.75, 5, 90),
+      sp(W.born, "born with a balloon (low, string up)", () => [th], 0.45, -30, 90),
+      sp(W.wrist, "string tied to wrist", () => [th], 0.75, 18, 70),
+      sp(W.above, "balloon above the clouds", () => [this.bal], 0.35, -20, 90),
+      sp(W.dad, "dad saws the string", () => [this.dad, th], 0.7, 10, 60),
+      sp(W.saw, "no scratch", () => [this.dad, th], 0.6, 14, 40),
+      sp(W.boy, "kids laugh: Balloon Boy", () => [th, ...C.slice(0, 8)], 0.6, 14, 100),
+      sp(W.yank, "kid yanks the string", () => [th, C[0]], 0.6, 14, 70),
+      sp(W.nobody, "nobody noticed", () => [th, C[0]], 0.75, 4, 95),
+      sp(W.back, "string yanks back: kid flies", () => [C[0], th], 0.6, 8, 75),
+      sp(W.trials, "charm trials on the square", () => [this.platform, this.rex], 0.5, 18, 90),
+      sp(W.rank, "A rank = castle job", () => [this.platform, this.crys, this.rex], 0.5, 30, 90),
+      sp(W.rex, "Rex goes first", () => [this.rex], 0.7, 6, 90),
+      sp(W.crown, "crown size of a car, S rank", () => [this.rex, this.bigCrown], 0.6, 4, 90),
+      sp(W.stood, "the square stands up", () => [C[3], C[2], C[4]], 0, 4, 270, { fov: 70, d: 14 }),
+      sp(W.then, "then me", () => [th], 0.7, 6, 90, { backs: true }),
+      sp(W.hand, "hand on the crystal", () => [th, this.crys], 0.65, 8, 60),
+      sp(W.frank, "F rank, ability hold", () => [th, this.crys], 0.6, 8, 75),
+      sp(W.laugh, "everybody laughs", () => [C[2], C[3]], 0, 4, 260, { fov: 66, d: 12 }),
+      sp(W.show, "Rex wants a show", () => [this.rex], 0.7, 6, 75),
+      sp(W.hook, "Gary hooks the string to the bulldozer", () => [this.gary], 0.5, 10, 100, { backs: true }),
+      sp(W.away, "dad looks away", () => [this.dad], 0.5, 6, 100, { backs: true }),
+      sp(W.pull, "the bulldozer pulls", () => [this.gary], 0.45, 10, 80),
+      sp(W.still, "the string doesn't move", () => [th], 0.7, 8, 100),
+      sp(W.did, "the bulldozer lifts", () => [this.dozer], 0.6, 8, 90),
+      sp(W.sky, "it floats into the sky", () => [this.dozer], 0.4, -15, 90),
+      sp(W.silent, "the square goes silent", () => [C[2], C[3]], 0, 4, 275, { fov: 62, d: 11 }),
+      sp(W.under, "I understood", () => [th], 0.75, 6, 90),
+      sp(W.never, "never a balloon", () => [this.bal], 0.35, -20, 100),
+      sp(W.some, "something holding on to me", () => [th], 0.8, 4, 95),
+      sp(W.ipull, "I pulled", () => [th], 0.7, 6, 80),
+      sp(W.split, "the clouds split", () => [[0, 60, -14]], 0, -12, 90, { d: 90, fov: 66 }),
+      sp(W.down, "something comes down", () => [this.giant], 0.45, 2, 90, { fov: 60 }),
+      sp(W.two, "part 2", () => [this.giant], 0.5, 4, 90, { fov: 60 }),
     ];
+    // pacing: about one cut a second (the reference cuts ~1/s); long shots are split into alternating reframes of the same subjects
+    this.specs = [];
+    base.forEach((s0, i) => { const t1 = i + 1 < base.length ? base[i + 1].t : BB_FRAMES, n = Math.max(1, Math.round((t1 - s0.t) / 32));
+      for (let k = 0; k < n; k++) { const v = k % 3; this.specs.push({ ...s0, t: Math.round(s0.t + ((t1 - s0.t) * k) / n), az: s0.az + [0, 32, -30][v], fill: s0.fill ? s0.fill * [1, 0.85, 1][v] : s0.fill, d: s0.d ? s0.d * [1, 0.85, 1.1][v] : undefined, name: s0.name + (n > 1 ? ` (${k + 1}/${n})` : "") }); } });
+    this.cams = this.specs.map((s) => shot(s.t, [0, 3, 12], 20, s.el, s.az, s.fov));
     this.shakes = [[W.backW, 0.5], [W.pull + 4, 0.4], [W.ipullW, 0.9], [W.split, 1.0], [W.down + 10, 1.2]];
     for (const a of [this.theo, this.rex, this.dad, this.gary, this.mayor, this.ivy, ...this.crowd]) { (a.u as any).expr = ""; setFace(a, "smile"); }
   }
   speaking(f: number) { const t = f / 30; return BBW.some((w) => t >= w.s && t < (w as any).e); }
 
   pose(f: number): Cam {
+    if (!this.solved) { this.solved = true; const T0 = performance.now(); const sv = new ShotSolver(this.root, new Set<THREE.Object3D>([this.str, this.rope, this.beam, this.mtn, ...this.blockClouds]));
+      this.specs.forEach((s, i) => sv.solve(i, s, i + 1 < this.specs.length ? this.specs[i + 1].t : this.end, (g) => this.pose(g), (q) => { this.cams[i] = q; }));
+      this.qa = sv.qa; console.log("BBQA_MS " + (performance.now() - T0)); console.log("BBQA " + JSON.stringify(this.qa)); }
     this.reset(); const W = this.W, t = f / 30; this.fNow = f; if (this.starS) this.starS.visible = false; this.blobs.forEach((b) => (b.visible = false));
     this.mtn.visible = true; this.mtn.scale.set(1, 1, 1); this.fly.count = 0; this.fly.visible = false; this.lastBall.visible = false; this.gem2.visible = false; this.ring.visible = false; this.xhat.visible = false; this.crown.visible = false;
     this.strainer.visible = false; this.theoItems.forEach((g) => (g.visible = false)); this.tools.forEach((g) => (g.visible = false)); this.kids.forEach((a) => (a.visible = false)); this.feeder.visible = false; this.stick.visible = false; this.gem.visible = false; this.lolli.visible = false;
@@ -117,8 +129,8 @@ export class BalloonBoyStage extends BallPitStage {
     const th = this.theo;
     if (!square) { const jerk = f >= W.yank && f < W.nobody ? 0.25 * Math.sin((f - W.yank) * 0.7) : 0; this.av(th, H, 0, "idle", t, f >= W.boy && f < W.nobody ? "sad" : f >= W.back ? "smirk" : f >= W.me ? "worried" : "smile");
       pose(th, "idle", t); th.rotation.z = jerk; th.u.rA.rotation.set(0, 0, 2.5); if (f >= W.wrist && f < W.above) th.u.rA.rotation.set(0, 0, 2.2 + 0.15 * Math.sin(t * 2)); }
-    else if (f < W.then) { this.av(th, [6, 0, 19.5], Math.PI, "idle", t, "worried"); th.u.rA.rotation.set(0, 0, 2.5); }
-    else { const u = E(f, W.then, W.hand - 2); this.av(th, [lerp(6, THEOS[0], u), lerp(0, 0.6, E(f, W.then + 10, W.hand - 6)), lerp(19.5, THEOS[2], u)], u < 1 ? Math.PI : f >= W.laugh ? 0.3 : -1.2, u < 1 ? "walk" : "idle", t, f >= W.ipull ? "grit" : f >= W.under ? "smirk" : f >= W.frank ? "sad" : "worried");
+    else if (f < W.then) { this.av(th, [13, 0, 6], Math.PI, "idle", t, "worried"); th.u.rA.rotation.set(0, 0, 2.5); }
+    else { const u = E(f, W.then, W.hand - 2); this.av(th, [lerp(13, THEOS[0], u), lerp(0, 0.6, E(f, W.then + 10, W.hand - 6)), lerp(6, THEOS[2], u)], u < 1 ? Math.PI : f >= W.laugh ? 0.3 : f >= W.frank ? 0 : -1.2, u < 1 ? "walk" : "idle", t, f >= W.ipull ? "grit" : f >= W.under ? "smirk" : f >= W.frank ? "sad" : "worried");
       th.u.rA.rotation.set(0, 0, 2.5);
       if (f >= W.hand && f < W.laugh) th.u.lA.rotation.set(-1.5, 0, -0.2);
       if (f >= W.ipull) { const k = E(f, W.ipullW - 4, W.ipullW + 4); th.u.rA.rotation.set(0, 0, 2.5 - 1.6 * k); th.u.lA.rotation.set(-2.6 + 1.5 * k, 0, 0); th.u.body.rotation.x = -0.25 * k; } }
@@ -128,23 +140,23 @@ export class BalloonBoyStage extends BallPitStage {
       (this.str.material as THREE.MeshBasicMaterial).color.set(f >= W.ipull ? (Math.floor(f / 3) % 2 ? "#ffe680" : "#ffffff") : "#ffffff"); }
     // ---- dad: saws at the string (sparks), looks away later ----
     const dd = this.dad; this.saw.visible = f >= W.dad && f < W.boy;
-    if (!square) { this.av(dd, DAD0, -1.4, f >= W.dad && f < W.boy ? "hammer" : "idle", t * 1.6, f >= W.saw && f < W.boy ? "grit" : "smile"); if (f < W.dad || f >= W.boy) dd.visible = f < W.boy;
+    if (!square) { this.av(dd, DAD0, -1.4, f >= W.dad && f < W.boy ? "hammer" : "idle", t * 1.6, f >= W.saw && f < W.boy ? "grit" : "smile"); dd.visible = f >= W.dad && f < W.boy;
       if (f >= W.dad && f < W.boy && Math.floor(f / 4) % 2) for (let i = 0; i < 6; i++) this.glowP.put([hp.x + 0.2 * Math.cos(f + i), hp.y + 1.6 + 0.4 * hash(f + i), hp.z + 0.3 * Math.sin(f * 1.3 + i)], 0.25, "#ffd060", 1); }
-    else this.av(dd, [9, 0, 16.5], f >= W.away && f < W.did ? 2.6 : -2.1, "idle", t, f >= W.did ? "shock" : f >= W.away ? "sad" : "worried");
+    else this.av(dd, [12, 0, 17], f >= W.away && f < W.did ? 2.6 : -2.1, "idle", t, f >= W.did ? "shock" : f >= W.away ? "sad" : "worried");
     // ---- Ivy (tags along), kids with charms ----
     this.ivy.visible = false;
     // ---- the crowd: on the street around Theo, later the audience on the square ----
     this.crowd.forEach((a, i) => {
-      if (!square) { if (i > 7) { a.visible = false; return; } const an = Math.PI * (0.25 + 1.5 * (i / 7)), r = 4.5 + 1.2 * (i % 2); const p: V3 = [H[0] + r * Math.cos(an), 0, H[2] - 1.5 + r * Math.sin(an) * 0.8];
-        const tease = f >= W.boy && f < W.nobody; this.av(a, p, Math.atan2(H[0] - p[0], H[2] - p[2]), tease ? (i % 2 ? "point" : "laugh") : "idle", t + i, tease ? "laugh" : (["smile", "grin", "smirk"] as Expr[])[(i + Math.floor(t / 1.8)) % 3]);
-        if (i === 0 && f >= W.yank && f < W.trials) { const lift = f >= W.backW ? Math.sin(Math.PI * cl((f - W.backW) / 22)) * 4 : 0; this.av(a, [H[0] + 1.0, lift, H[2] + 0.9], -2.4, f >= W.backW && f < W.backW + 22 ? "flail" : f < W.back ? "pickup" : "idle", (f - W.yank) / 30, f >= W.backW ? "shock" : "laugh"); } }
-      else { const row = Math.floor(i / 6), col = i % 6; const p: V3 = [-8 + col * 3.2 + (row % 2) * 1.6, 0, 21 + row * 3.2];
+      if (!square) { if (i > 7 || (i > 5 && f < W.me)) { a.visible = false; return; } const an = Math.PI * (1.12 + 0.76 * (i / 7)), r = 4.5 + 1.4 * (i % 2); const p: V3 = f < W.me ? [-8.5 + i * 3.4, 0, 39] : [H[0] + r * Math.cos(an), 0, H[2] - 1.5 + r * Math.sin(an) * 0.8];
+        const tease = f >= W.boy && f < W.nobody; this.av(a, p, tease || f >= W.me ? Math.atan2(H[0] - p[0], H[2] - p[2]) : 0, tease ? (i % 2 ? "point" : "laugh") : "idle", t + i, tease ? "laugh" : (["smile", "grin", "smirk"] as Expr[])[(i + Math.floor(t / 1.8)) % 3]);
+        if (i === 0 && f >= W.yank && f < W.trials) { const lift = f >= W.backW ? Math.sin(Math.PI * cl((f - W.backW) / 22)) * 4 : 0; this.av(a, [H[0] + 1.5, lift, H[2] - 0.3], -1.75, f >= W.backW && f < W.backW + 22 ? "flail" : f < W.back ? "pickup" : "idle", (f - W.yank) / 30, f >= W.backW ? "shock" : "laugh"); } }
+      else { const row = Math.floor(i / 6), col = i % 6; const p: V3 = [-8 + col * 3.2 + (row % 2) * 1.6, 0, 27 + row * 3.0];
         const ps: Pose = f >= W.stood && f < W.then ? "cheer" : f >= W.laugh && f < W.show ? (i % 2 ? "point" : "laugh") : f >= W.silent && f < W.ipull ? "idle" : f >= W.split ? "flail" : "idle";
         this.av(a, p, Math.PI, ps, t + i, f >= W.did ? "shock" : f >= W.laugh && f < W.show ? "laugh" : f >= W.stood && f < W.then ? "grin" : "smile"); } });
     // ---- Rex + crowns ----
     const rx = this.rex; rx.visible = square; this.bigCrown.visible = false;
-    if (square) { const u = E(f, W.rank, W.rex); this.av(rx, f < W.rank ? [-5, 0, 18] : [lerp(-5, REXP[0], u), lerp(0, 0.6, E(f, W.rank + 10, W.rex - 4)), lerp(18, REXP[2], u)], f < W.rex ? Math.PI : 0.3, u > 0 && u < 1 ? "walk" : f >= W.srank && f < W.then ? "cheer" : f >= W.show && f < W.pull ? "point" : "idle", t, f >= W.did ? "shock" : f >= W.laugh && f < W.hook ? "laugh" : "smirk");
-      if (f >= W.crown && f < W.then) { const k = E(f, W.crown + 2, W.crown + 14); this.bigCrown.visible = true; this.bigCrown.position.set(REXP[0], 7.5 + 0.3 * Math.sin(t * 2), REXP[2]); this.bigCrown.scale.setScalar(0.2 + 0.8 * k + 0.12 * Math.sin(Math.PI * k)); this.bigCrown.rotation.y = t * 0.6; } }
+    if (square) { const u = E(f, W.rank, W.rex); this.av(rx, f < W.rank ? [-7, 0, 15.5] : [lerp(-7, REXP[0], u), lerp(0, 0.6, E(f, W.rank + 10, W.rex - 4)), lerp(15.5, REXP[2], u)], f < W.rex ? Math.PI : 0.3, u > 0 && u < 1 ? "walk" : f >= W.srank && f < W.then ? "cheer" : f >= W.show && f < W.pull ? "point" : "idle", t, f >= W.did ? "shock" : f >= W.laugh && f < W.hook ? "laugh" : "smirk");
+      if (f >= W.crown && f < W.stood) { const k = E(f, W.crown + 2, W.crown + 14); this.bigCrown.visible = true; this.bigCrown.position.set(REXP[0], 7.5 + 0.3 * Math.sin(t * 2), REXP[2]); this.bigCrown.scale.setScalar(0.2 + 0.8 * k + 0.12 * Math.sin(Math.PI * k)); this.bigCrown.rotation.y = t * 0.6; } }
     // ---- the crystal: blue; flashes gold for Rex, grey for Theo ----
     this.crys.visible = square; this.crys.rotation.y = t * 0.8; const cm = this.crys.material as THREE.MeshBasicMaterial;
     cm.color.set(f >= W.crown && f < W.then ? "#ffd84a" : f >= W.hand + 8 && f < W.laugh ? "#9a9aa0" : "#8ad8ff"); this.platform.visible = true;
@@ -161,7 +173,7 @@ export class BalloonBoyStage extends BallPitStage {
     if (this.rope.visible) { this.root.updateMatrixWorld(true); const a = new THREE.Vector3(2.4, 1.4, 0).applyMatrix4(dz.matrixWorld), b = new THREE.Vector3(hp.x, hp.y + 2.5 + (f >= W.did ? 4 * E(f, W.did, W.silent) : 0), hp.z);
       if (f >= W.did) b.set(hp.x, Math.min(hp.y + 26, a.y + 3), hp.z); const L = a.distanceTo(b); this.rope.position.copy(a).add(b).multiplyScalar(0.5); this.rope.lookAt(b); this.rope.scale.set(1, 1, L); }
     // ---- the mayor watches ----
-    if (square) this.av(this.mayor, [-9.5, 0, 16], -2.4, f >= W.srank && f < W.then ? "cheer" : "idle", t, f >= W.did ? "shock" : "grin"); else this.mayor.visible = false;
+    if (square) this.av(this.mayor, [-10, 0, 10], 1.2, f >= W.srank && f < W.then ? "cheer" : "idle", t, f >= W.did ? "shock" : "grin"); else this.mayor.visible = false;
     // ---- the reveal: clouds split, beam, the giant golden sheep comes down ----
     const bm = this.beam.material as THREE.MeshBasicMaterial; bm.opacity = f >= W.split ? 0.35 * E(f, W.split, W.split + 12) : 0; this.beam.visible = bm.opacity > 0.01;
     this.giant.visible = f >= W.split + 10; if (this.giant.visible) { const k = E(f, W.split + 10, W.two + 20); this.giant.position.set(0, lerp(180, 46, k), -14); this.giant.rotation.z = 0.05 * Math.sin(t); }
@@ -173,7 +185,7 @@ export class BalloonBoyStage extends BallPitStage {
     this.stk("BALLOON BOY", f, W.boy + 4, W.yank, [H[0], 9, H[2] - 2], 1.0, "#ffe01e"); this.stk("!", f, W.backW, W.trials, [H[0] + 1, 9, H[2] + 0.9], 1.0, "#ff3b3b");
     this.stk("CHARM TRIALS", f, W.trials + 4, W.rank, [0, 13, 12], 2.4, "#ffe01e"); this.stk("A RANK = CASTLE JOB", f, W.rank + 2, W.rex, [0, 7.2, 12], 0.75, "#ffffff");
     this.stk("S RANK", f, W.srank, W.then, [REXP[0], 12, REXP[2]], 1.6, "#ffd21e"); this.stk("F RANK", f, W.frank, W.hold, [CRYS[0], 5.6, CRYS[2]], 1.0, "#ff5ab0"); this.stk("ABILITY: HOLD", f, W.hold, W.laugh, [CRYS[0], 5.6, CRYS[2]], 0.6, "#ffffff");
-    this.stk("HA HA HA", f, W.laugh + 2, W.show, [0, 8, 22], 1.6, "#ffffff"); this.stk("PULL!", f, W.pull + 2, W.still, [-6, 7.5, 10], 1.4, "#ffe01e"); this.stk("PART 2", f, W.two + 4, W.end + 1, [0, 66, 14], 7, "#ffe01e");
+    this.stk("HA HA HA", f, W.laugh + 2, W.show, [0, 9.5, 27], 0.9, "#ffffff"); this.stk("PULL!", f, W.pull + 2, W.still, [-6, 7.5, 10], 1.4, "#ffe01e"); this.stk("PART 2", f, W.two + 4, W.end + 1, [0, 66, 14], 7, "#ffe01e");
     // ---- distant life ----
     this.lamps.forEach((o) => (o.visible = true)); this.piles.visible = true;
     this.walkers.forEach((a, i) => { const r = 44 + 3 * (i % 3), sp = (i % 2 ? 1 : -1) * 0.035, an = i * 0.8 + t * sp; const p: V3 = [r * Math.sin(an), 0, -36 + r * Math.cos(an)]; if (p[2] > -6) { a.visible = false; return; } this.av(a, p, an + (sp > 0 ? Math.PI / 2 : -Math.PI / 2), "walk", t + i, "smile"); });
@@ -182,11 +194,11 @@ export class BalloonBoyStage extends BallPitStage {
     // ---- camera + stable culling ----
     const cam = this.cam(f);
     { const S = this.cams; let si = 0; while (si < S.length - 1 && f >= S[si + 1].t) si++; const t1 = si + 1 < S.length ? S[si + 1].t : this.end; const tests = [this.cam(S[si].t), this.cam(Math.max(S[si].t, t1 - 1)), cam];
-      for (const x of [...this.crowd, this.dad, this.mayor, this.rex]) if (x.visible && x.parent === this.root) { const p = x.position.clone(); p.y += 3;
+      const keep = new Set(this.specs[si] ? this.specs[si].subj() : []); for (const x of [...this.crowd, this.dad, this.mayor, this.rex]) if (x.visible && x.parent === this.root && !keep.has(x)) { const p = x.position.clone(); p.y += 3;
         for (const c of tests) { const cp = new THREE.Vector3(...c.pos), lk = new THREE.Vector3(...c.look), dl = cp.distanceTo(lk), dir = lk.clone().sub(cp).normalize(), t0 = p.clone().sub(cp).dot(dir);
-          const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.85 && off < 2.6) || (this.crowd.includes(x) && p.distanceTo(cp) < 4)) { x.visible = false; break; } } } }
+          const off = p.distanceTo(cp.clone().add(dir.clone().multiplyScalar(t0))); if ((t0 > 0 && t0 < dl * 0.85 && (off < 2.6 || (this.crowd.includes(x) && off < t0 * 0.75 + 1))) || (this.crowd.includes(x) && p.distanceTo(cp) < 4)) { x.visible = false; break; } } } }
     this.blobs.forEach((b, a) => { if (!a.visible || a.position.y > 0.6) b.visible = false; });
-    { const lk = new THREE.Vector3(...cam.look); this.sun.target.position.copy(lk); this.sun.position.copy(lk).add(new THREE.Vector3(20, 60, 50).normalize().multiplyScalar(150)); this.sun.target.updateMatrixWorld(); }
+    { const lk = new THREE.Vector3(...cam.look); this.sun.target.position.copy(lk); const cv = new THREE.Vector3(...cam.pos).sub(lk).setY(0); if (cv.lengthSq() < 1e-3) cv.set(0, 0, 1); cv.normalize(); this.sun.position.copy(lk).add(new THREE.Vector3(cv.x * 0.7 + 0.35, 1.3, cv.z * 0.7).normalize().multiplyScalar(150)); /* key light from the camera side: faces are lit in every shot */ this.sun.target.updateMatrixWorld(); }
     this.finish();
     return cam;
   }
