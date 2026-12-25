@@ -12,7 +12,7 @@ import { DofPass, PO } from "./dofpass";
 export const LTW = words.words as Word[];
 export const LT_FRAMES = Math.ceil(words.duration * 30);
 const { s } = sents(LTW, LT_FRAMES);
-export const T = { bed: s(1), bedok: s(2), wind: s(3), poles: s(4), cover: s(5), open: s(6), fire: s(7), flies: s(8), wall: s(9), back: s(10), roof: s(11), shovel: s(12), traps: s(13), plus: s(14), sleep: s(15), end: LT_FRAMES };
+export const T = { bed: s(1), bedok: s(1) + 25, wind: s(2), poles: s(3), cover: s(4), open: s(5), fire: s(6), flies: s(7), wall: s(8), back: s(9), roof: s(10), shovel: s(11), traps: s(12), plus: s(13), sleep: s(14), end: LT_FRAMES };
 export const LT_FAILS = () => [T.wind + 20, T.open + 20, T.flies + 20, T.roof + 10];
 export const LT_KEYS = ["minus", "thirty", "snow", "tonight", "wake", "spruce", "branches", "bed", "heat", "wind", "poles", "fallen", "tree", "blocked", "open", "freezing",
   "fire", "warm", "half", "forest", "green", "logs", "wall", "back", "shelter", "cold", "roof", "shovel", "traps", "air", "plus", "ten", "sleep", "night"];
@@ -32,14 +32,13 @@ const sh = (t: number, pos: V3, look: V3, fov = 46, pos2?: V3, look2?: V3, fov2 
   return { t, a: PO(pos, look, fov), b: PO(p2, look2 ?? look, fov2) }; };
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
-  sh(0, [-2.9, 1.6, 1.4], [-0.75, 0.38, -0.35], 44, [-0.4, 4.2, 4.2], [0.0, 0.3, -0.35], 50),         // A1. face close-up, frost and breath -> pull wide
-  sh(T.bed, [2.4, 3.4, -4.2], [0.1, 0.3, -0.4], 50, [2.2, 3.2, -3.9], [0.1, 0.3, -0.4], 50),             // A2. bed from behind
-  sh(T.wind, [0.0, 5.8, -4.0], [0.0, 0.2, -0.4], 50, [0.0, 5.4, -3.7], [0.0, 0.2, -0.4], 50),            // A3. wind, top-down
-  sh(T.poles, [3.9, 4.6, 5.4], [-0.2, 0.4, 0.4], 50, [3.7, 4.3, 5.0], [-0.2, 0.4, 0.5], 50),             // M. master build
+  sh(0, [-2.9, 1.15, 1.6], [-0.75, 0.45, -0.35], 44, [-0.7, 1.9, 3.9], [0.0, 0.6, -0.35], 50),         // A1. face close-up, frost and breath -> pull wide
+  sh(T.bed, [3.3, 1.35, 3.0], [-0.25, 0.45, -0.4], 50, [3.0, 1.25, 2.7], [-0.25, 0.4, -0.4], 50),                 // B. one low energetic beat: bed, then wind
+  sh(T.poles, [4.6, 3.1, 5.8], [-0.3, 0.6, 0.0], 50, [4.3, 3.0, 5.4], [-0.3, 0.6, 0.1], 50),             // M. master build
   sh(T.roof, [3.5, 1.5, 2.8], [-0.3, 0.6, -0.5], 50, [3.3, 1.45, 2.65], [-0.1, 0.6, -0.5], 52),           // U. under the roof: cold hits him
-  sh(T.shovel, [6.0, 4.0, -5.6], [1.5, 0.8, -2.1], 50, [5.7, 3.8, -5.3], [1.5, 0.8, -2.1], 50),          // S. shovelling snow on
-  sh(T.traps, [3.9, 4.6, 5.4], [-0.2, 0.4, 0.2], 50),                                                     // M. warm air stays in
-  sh(T.plus, [4.2, 4.8, 5.8], [-0.2, 0.4, 0.4], 50),                                                      // P. payoff, both tags
+  sh(T.shovel, [6.0, 2.3, -5.4], [1.3, 1.0, -1.9], 50, [5.7, 2.2, -5.1], [1.3, 1.0, -1.9], 50),          // S. shovelling snow on
+  sh(T.traps, [4.6, 3.1, 5.8], [-0.3, 0.6, 0.0], 50),                                                     // M. warm air stays in
+  sh(T.plus, [4.9, 3.2, 6.2], [-0.3, 0.6, 0.1], 50),                                                      // P. payoff, both tags
   sh(T.sleep + 16, [-2.0, 2.4, 2.4], [-0.6, 0.45, -0.35], 46, [-1.9, 2.3, 2.25], [-0.6, 0.45, -0.35], 44), // C. warm smiling face
 ]);
 export const LT_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
@@ -113,7 +112,7 @@ export class LeanToStage extends HRStage {
     this.reset(); this.frameF = f; const PI = Math.PI;
     const cam = this.cam(camAt(f));
     // bed, roof, fire, wall, snow: built up beat by beat
-    this.bed.forEach((b, k) => { const u = E(f, T.bed + k * 4, T.bed + k * 4 + 8); b.visible = u > 0.01; b.scale.setScalar(Math.max(1e-3, u)); });
+    this.bed.forEach((b, k) => { const u = E(f, T.bed + k * 4, T.bed + k * 4 + 8); b.visible = u > 0.01; b.scale.setScalar(Math.max(1e-3, u)); b.rotation.z = f >= T.wind && f < T.poles ? 0.07 * Math.sin(f * 1.9 + k * 1.3) : 0; });
     this.poles.forEach((g, k) => { const t0 = T.poles + 6 + k * 6, u = E(f, t0, t0 + 8); g.visible = f >= t0; g.children[0].scale.y = Math.max(1e-3, u); g.children[1].visible = f >= T.cover + 4 + k * 5; });
     this.snowL.forEach((m, k) => { const t0 = T.shovel + 6 + (k < 3 ? k * 14 : 30 + (k - 3) * 8), u = E(f, t0, t0 + 10); m.visible = u > 0.01; if (k < 3) m.scale.z = Math.max(1e-3, u); else m.scale.set(Math.max(1e-3, u), Math.max(1e-3, u), 0.75 * Math.max(1e-3, u)); });
     const fireOn = f >= T.fire + 10 ? E(f, T.fire + 10, T.fire + 30) : 0; this.fireLogs.visible = f >= T.fire; this.ring.forEach((r) => (r.visible = f >= T.fire));
@@ -128,7 +127,7 @@ export class LeanToStage extends HRStage {
     // wind before the roof: streaks blowing across the bed
     if (f >= T.wind && f < T.cover + 20) this.puffs.column(f, { at: [-3.5, 0.5, BED[2]], t0: T.wind, k: 30, life: 30, rise: 0, spread: 1.0, size: [0.04, 0.04], col: "#ffffff", op: 0.9, seed: 61, drift: [7, 0, 0.2] });
     if (f < T.bed + 10) this.puffs.column(f, { at: [0.8, 3, -0.3], t0: 0, k: 260, life: 40, rise: -3.0, spread: 4.5, size: [0.05, 0.05], col: "#ffffff", op: 0.95, seed: 81, drift: [3.5, 0, 0.6] });
-    if (f >= T.shovel && f < T.traps) this.puffs.column(f, { at: [1.7, 1.5, -2.5], t0: T.shovel, k: 90, life: 26, rise: 2.4, spread: 0.35, size: [0.09, 0.09], col: "#ffffff", op: 1, seed: 91, drift: [-4.2, -2.2, 1.4] });
+    if (f >= T.shovel && f < T.traps) this.puffs.column(f, { at: [1.4, 1.3, -2.3], t0: T.shovel, k: 260, life: 26, rise: 4.6, spread: 0.3, size: [0.2, 0.2], col: "#e4ecff", op: 1, seed: 91, drift: [-3.0, -2.8, 1.2] }); if (f >= T.shovel + 8 && f < T.traps) this.puffs.column(f, { at: [0.4, 1.1, -0.9], t0: T.shovel + 8, k: 60, life: 18, rise: 0.8, spread: 1.4, size: [0.14, 0.14], col: "#ffffff", op: 0.9, seed: 93 });
     // frost breath while cold
     const cold = f < T.back || (f >= T.roof && f < T.traps);
     if (cold) for (let t = 0; t < f; t += f < T.bed ? 18 : 40) if (f - t < 22) this.puffs.column(f, { at: [-0.75, 0.42, BED[2] + 0.2], t0: t, t1: t + 6, k: 6, life: 22, rise: 0.25, spread: 0.15, size: [0.04, 0.2], col: "#ffffff", op: 0.6, seed: t });
@@ -150,7 +149,7 @@ export class LeanToStage extends HRStage {
     // temperature labels
     if (f < T.bed) this.labels.push({ t: "-30°", col: "#2a8aff", p: [-0.2, 0.75, BED[2] + 0.3], a: E(f, 4, 12) });
     if (f >= T.bedok && f < T.wind) this.labels.push({ t: "NO HEAT LOST TO SNOW", col: "#2a8a4a", p: [0.4, 0.35, BED[2] + 0.4], a: E(f, T.bedok, T.bedok + 8) });
-    if (f >= T.plus) { if (f < T.sleep + 16) this.labels.push({ t: "-30° OUTSIDE", col: "#2a8aff", p: [2.0, 1.1, 2.2], a: E(f, T.plus, T.plus + 8) }); if (f >= T.plus + 10 && f < T.sleep + 16) this.labels.push({ t: "+10° IN BED", col: "#ff7a1a", p: [-0.3, 0.8, BED[2]], a: E(f, T.plus + 10, T.plus + 18) }); }
+    if (f >= T.plus) { if (f < T.sleep + 16) this.labels.push({ t: "-30° OUTSIDE", col: "#2a8aff", p: [1.7, 0.35, 2.7], a: E(f, T.plus, T.plus + 8) }); if (f >= T.plus + 10 && f < T.sleep + 16) this.labels.push({ t: "+10° IN BED", col: "#ff7a1a", p: [-0.3, 0.8, BED[2]], a: E(f, T.plus + 10, T.plus + 18) }); }
     this.frost.forEach((d, i) => { d.visible = f < T.bed && i < 46 * E(f, 0, 40); }); this.trunkG.visible = f >= T.poles;
     this.spark.forEach((sp, i) => (sp.visible = hash(i * 7.3 + Math.floor(f / 5) * 1.17) > 0.55));
     this.people(f);
@@ -159,8 +158,9 @@ export class LeanToStage extends HRStage {
     return cam;
   }
 
-  lie(f: number, face: string, shiver: number) { const fig = this.act("h", HERO, [0.85, 0.3 + (f >= T.bed + 20 ? 0.08 : 0), BED[2]], 0, "stand", f * 0.3, { face, armL: -0.4, armR: -0.4 });
-    fig.rotation.z = PI2 + (f < T.bed ? 0.09 : 0.03) * shiver * Math.sin(f * 1.7); fig.updateMatrixWorld(true); return fig; }
+  lie(f: number, face: string, shiver: number) { const curl = f >= T.wind && f < T.poles; const fig = this.act("h", HERO, [0.85, 0.3 + (f >= T.bed + 20 ? 0.08 : 0), BED[2]], 0, curl ? "sit" : "stand", f * 0.3, { face, armL: curl ? -1.6 : -0.4, armR: curl ? -1.6 : -0.4 });
+    if (curl) fig.rotation.x = 0.07 * Math.sin(f * 2.3);
+    fig.rotation.z = PI2 + (f < T.bed || (f >= T.wind && f < T.poles) ? 0.09 : 0.03) * shiver * Math.sin(f * 1.7); fig.updateMatrixWorld(true); return fig; }
 
   people(f: number) {
     const PI = Math.PI;
