@@ -108,7 +108,7 @@ export class Trapper {
       const b = new THREE.Group(); root.add(b); this.boot.push(b); add(b, merge([[sph(0.1, 14, 10), M4([0, -0.01, 0.0], [0.95, 1.15, 1])], [sph(0.1, 14, 10), M4([0, -0.05, 0.1], [0.98, 0.72, 1.35])]]), std(BOOT)); add(b, sph(0.1, 16, 8).scale(1.08, 0.24, 1.75), std("#2a1a10"), [0, -0.095, 0.065]); add(b, ring(11, 0.09, 0.042, 1, 0.1), fur); }
   }
   /** cold 0..1 = icicles, rime, blue skin; wind = scarf direction */
-  set(P: Pose, o: { cold: number; blue?: number; f: number; scarf: V3 }) {
+  set(P: Pose, o: { cold: number; blue?: number; f: number; scarf: V3; warm?: number }) {
     const { root, pel, chest, head } = this; pel.position.set(...P.p); pel.quaternion.copy(P.q); const sq = P.squash ?? 0; pel.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5);
     chest.rotation.set(P.chest[0], P.chest[1], P.chest[2]); head.rotation.set(P.head[0], P.head[1], P.head[2], "YXZ"); root.updateMatrixWorld(true);
     const W = (t: Tgt) => { const x = v(t.v); return t.s === "w" ? x : t.s === "c" ? chest.localToWorld(x) : pel.localToWorld(x); };
@@ -128,6 +128,6 @@ export class Trapper {
     Object.entries(this.mouths).forEach(([k, m]) => { m.visible = k === F.mouth; m.scale.set(1, F.open ?? 1, 1); });
     this.ice.scale.set(1, Math.max(0.001, o.cold), 1); this.ice.visible = o.cold > 0.03; this.rime.visible = o.cold > 0.05; this.rime.scale.setScalar(0.94 + 0.08 * o.cold);
     this.skinM.color.set(SKIN).lerp(new THREE.Color("#7fa6d8"), bl * 0.75); this.noseM.color.set("#e8745a").lerp(new THREE.Color("#7c98d8"), bl * 0.7); this.lidM.color.set("#dba27a").lerp(new THREE.Color("#7497cc"), bl * 0.75);
-    this.beardM.color.set(BEARD).lerp(new THREE.Color("#b8d4ee"), Math.max(0.12 * o.cold, bl * 0.75)); this.browM.color.set(BEARD).lerp(new THREE.Color("#eaf6ff"), Math.max(0.75 * o.cold, bl));
+    this.beardM.color.set(BEARD).lerp(new THREE.Color("#a8683a"), o.warm ?? 0).lerp(new THREE.Color("#b8d4ee"), Math.max(0.12 * o.cold, bl * 0.75)); this.browM.color.set(BEARD).lerp(new THREE.Color("#eaf6ff"), Math.max(0.75 * o.cold, bl));
   }
 }

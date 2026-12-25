@@ -93,6 +93,7 @@ export class HeroPost {
           col = mix(col, vec3(0.62, 0.82, 1.05) * (0.62 + 0.28 * cr), clamp(fr * (0.5 + 0.4 * cr), 0.0, 0.88));
           float l = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(col, l * vec3(0.62, 0.86, 1.22), cold * 0.6);
           col *= 1.0 - 0.42 * smoothstep(0.35, 0.95, length((vU - vec2(0.5, 0.55)) * vec2(0.95, 1.05)) * 1.35);
+          col *= mix(vec3(1.0), vec3(0.60, 0.68, 0.86), 0.85 * smoothstep(0.46, 0.24, vU.y));   // deeper foreground, so the captions read
           col += flash; gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11))), gl_FragColor.rgb, 1.14);
