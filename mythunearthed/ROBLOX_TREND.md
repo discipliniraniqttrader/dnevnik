@@ -186,3 +186,10 @@ Measured with the same tools:
 ## Voice note for next time
 - PJ's voice (ElevenLabs) is too slow for this format.
 - The target "In this town" voice is high-pitched, fast and energetic, at about 4.5+ words per second, like the laSenu Kokoro setup. Pick or tune for that before animating, because all timing hangs off the voice.
+
+## Approved recipe (25.12.2026, rbx_night_shadow; the owner: "the voice is 1 to 1")
+- **Voice, use it for every Blox Stories short:** ElevenLabs "PJ - Casual Young Storyteller", pitched up about 4 semitones and sped up to about 4.1 words/s. This replaces the note that PJ is too slow: the raw take is, the processed one is right. Never send out or schedule a cut without a voice.
+- Credit line in the description: `Voice: ElevenLabs (elevenlabs.io)`.
+- **Assembly:** `remotion/tools/rbx/shadow_assemble.py VOICE.mp3 OUT.mp4` aligns the words, tightens pauses (about 4.35 words/s in the final cut), retimes the finished picture sentence by sentence and remixes the sound. About 2 minutes, no new render. Then +4 dB with a limiter: about -14.5 LUFS.
+- **Story:** each power is named, explained and shown in action; one clear rule; the hero wins with that rule; twist; "PART 2?".
+- **Picture:** a new place or angle for each sentence, giant creatures, no covered faces, big top tag and small captions.
