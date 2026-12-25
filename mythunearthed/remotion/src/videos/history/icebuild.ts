@@ -30,7 +30,7 @@ const sh = (t: number, pos: V3, look: V3, fov = 46, pos2?: V3, look2?: V3, fov2 
 let SHOTS: Shot[] | null = null;
 export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(0, [1.3, 1.7, -3.4], [0, 0.6, 0], 46, [1.1, 1.3, -2.8], [0, 0.3, 0], 46),   // 1. walking on the ice, falls through
-  sh(T.nails, [0.45, 0.75, -1.5], [0, 0.15, 0], 40),                              // 2. the two nails on the cord
+  sh(T.nails, [0.8, 1.0, -2.2], [0, 0.3, 0], 42),                              // 2. the two nails on the cord
   sh(T.grab, [1.5, 1.1, -2.5], [0, 0.1, -0.5], 46),                               // 3. grabs the edge
   sh(T.breaks, [1.0, 0.8, -2.1], [0, 0.05, -0.6], 42),                            // 4. it breaks off
   sh(T.kick, [2.7, 1.0, -0.6], [0, 0.2, -0.4], 46),                               // 5. kicks up

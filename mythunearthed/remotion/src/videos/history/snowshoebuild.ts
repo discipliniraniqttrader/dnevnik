@@ -38,17 +38,17 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.wade, [1.5, 1.6, -3.2], [0.0, 0.8, -0.2], 46),                                         // 3. wading
   sh(T.sink, [1.4, 1.9, -3.8], [0.0, 0.9, -0.6], 46),                                          // 4. sinking
   sh(T.crust, [1.8, 1.3, -4.2], [0.0, 0.6, -1.4], 46),                                         // 5. on the crust
-  sh(T.breaks, [1.6, 1.9, -4.8], [0.0, 0.8, -1.5], 46),                                        // 6. it breaks
+  sh(T.breaks, [2.4, 1.5, -4.6], [0.0, 0.9, -1.4], 48),                                        // 6. it breaks
   sh(T.bend, [WORK[0] + 1.6, 2.0, WORK[2] + 2.6], [WORK[0], 0.5, WORK[2] - 0.3], 46),              // 7. bend two branches into loops
   sh(T.lace, [WORK[0] + 0.3, 2.0, WORK[2] + 1.0], [WORK[0], 0.0, WORK[2]], 42),        // 8. lace with rawhide (close, from above)
-  sh(T.strap, [WORK[0] + 1.2, 1.1, WORK[2] + 2.6], [WORK[0], 0.6, WORK[2] - 0.2], 46),             // 9. strapped under the boots
-  sh(T.spread, [WORK[0] + 2.2, 0.7, WORK[2] + 0.8], [WORK[0], 0.3, WORK[2] - 0.2], 44),       // 10. the weight spreads (low, at the snow)
+  sh(T.strap, [WORK[0] + 1.6, 1.4, WORK[2] + 3.4], [WORK[0], 0.8, WORK[2] - 0.2], 48),             // 9. strapped under the boots
+  sh(T.spread, [WORK[0] + 2.6, 1.3, WORK[2] + 2.0], [WORK[0], 0.7, WORK[2] - 0.2], 48),       // 10. the weight spreads (low, at the snow)
   sh(T.top, [1.6, 1.2, -2.8], [0.1, 0.5, 0.2], 46),                                           // 11. he stays on top
   sh(T.chest, [-1.2, 1.6, -1.6], [3.4, 0.8, MZ], 46),                                          // 12. the moose sinks to its chest
   sh(T.tires, [6.6, 1.8, -1.4], [3.4, 0.9, MZ], 44),                                          // 13. it tires
   sh(T.dont, [-0.8, 2.1, 0.6], [2.2, 0.9, MZ + 0.8], 46),                                     // 14. you don't
   sh(T.evening, [-2.2, 2.1, 6.4], [-0.2, 0.8, 0.6], 46),                                       // 15. dragging home the meat
-  sh(T.eats, [1.8, 1.5, 7.8], [0.0, 0.8, 4.0], 46, [2.1, 1.7, 8.4], [0.0, 0.8, 4.0], 46),     // 16. the family eats
+  sh(T.eats, [1.8, 2.2, 8.2], [0.0, 0.9, 4.0], 46, [2.2, 2.6, 9.0], [0.0, 0.9, 4.0], 48),     // 16. the family eats
 ]);
 export const SS_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
 const camAt = (f: number): O => { const S = shots(); let i = 0; while (i < S.length - 1 && f >= S[i + 1].t) i++;
