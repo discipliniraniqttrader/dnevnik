@@ -47,7 +47,7 @@ export const shots = (): Shot[] => SHOTS ?? (SHOTS = [
   sh(T.chest, [-1.2, 1.6, -1.6], [3.4, 0.8, MZ], 46),                                          // 12. the moose sinks to its chest
   sh(T.tires, [6.6, 1.8, -1.4], [3.4, 0.9, MZ], 44),                                          // 13. it tires
   sh(T.dont, [-0.8, 2.1, 0.6], [2.2, 0.9, MZ + 0.8], 46),                                     // 14. you don't
-  sh(T.evening, [-2.2, 2.1, 6.4], [-0.2, 0.8, 0.6], 46),                                       // 15. dragging home the meat
+  sh(T.evening, [5.6, 2.6, 2.4], [-0.6, 0.7, 0.8], 50),                                       // 15. dragging home the meat
   sh(T.eats, [1.8, 2.2, 8.2], [0.0, 0.9, 4.0], 46, [2.2, 2.6, 9.0], [0.0, 0.9, 4.0], 48),     // 16. the family eats
 ]);
 export const SS_CUTS = () => shots().map((x) => x.t).filter((t) => t > 0);
