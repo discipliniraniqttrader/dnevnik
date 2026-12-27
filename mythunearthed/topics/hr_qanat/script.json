@@ -26,5 +26,14 @@
  ],
  "pinned_comment": "The craters are real: you can see lines of qanat shafts on satellite maps of Iran. Which ancient invention should we dig up next?",
  "facts": "See topics/hr_qanat/script.txt, section FACTS.",
- "ref": "structure of DhagfnUoaoq (curious promise, fix -> new problem chain); own topic, wording and pictures"
+ "ref": "structure of DhagfnUoaoq (curious promise, fix -> new problem chain); own topic, wording and pictures",
+ "beats": {
+  "0": 0.15,
+  "5": 0.15,
+  "7": 0.1,
+  "11": 0.2,
+  "14": 0.15,
+  "17": 0.25,
+  "20": 0.15
+ }
 }

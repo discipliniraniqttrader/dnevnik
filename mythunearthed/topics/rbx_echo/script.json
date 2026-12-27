@@ -89,5 +89,18 @@
   "shorts"
  ],
  "pinned_comment": "If you were born with one sound, what would it be? Mine would be a microwave beep.",
- "made_for_kids": false
+ "made_for_kids": false,
+ "beats": {
+  "0": 0.1,
+  "5": 0.12,
+  "15": 0.15,
+  "16": 0.3,
+  "18": 0.15,
+  "21": 0.25,
+  "30": 0.1,
+  "33": 0.8,
+  "36": 0.1,
+  "40": 0.15,
+  "41": 0.3
+ }
 }

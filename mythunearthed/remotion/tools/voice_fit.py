@@ -18,8 +18,16 @@ while i < len(x):
     cap = .26 if np.min(np.abs(ends - i / sr)) < .3 else .13; L = (j - i) / sr
     if L > cap and j < len(x): a = i + int(cap * .55 * sr); b = j - int(cap * .45 * sr); keep[a:b] = False; cut += (b - a) / sr
     i = j
-pos = np.cumsum(keep) / sr; at = lambda t: float(pos[min(len(pos) - 1, max(0, int(t * sr)))]); lead = .1; y = x[keep]; last = np.where(np.abs(y) > thr)[0][-1] + int(.08 * sr); y = y[:last]
-words = [dict(w=w["w"], s=round(at(w["s"]) + lead, 3), e=round(max(at(w["e"]), at(w["s"]) + .06) + lead, 3), sent=ids[w["sent"]] if ids else w["sent"]) for w in W]; dur = np.ceil((lead + len(y) / sr + tail) * 30) / 30
+pos = np.cumsum(keep) / sr; at = lambda t: float(pos[min(len(pos) - 1, max(0, int(t * sr)))]); lead = .1; y = x[keep]; 
+B = {int(k): t for k, t in J.get("beats", {}).items()}   # story beats: extra silence after chosen sentences
+last = np.where(np.abs(y) > thr)[0][-1] + int(.08 * sr); y = y[:last]
+
+sid = lambda q: ids[q] if ids else q; out = []; p0 = 0; off = {}; add = 0.0
+for q in range(n):   # insert the beats right before the next sentence
+    off[q] = add; nx = next((w for w in W if w["sent"] == q + 1), None)
+    if nx and sid(q) in B: c = int((at(nx["s"]) - .05) * sr); out += [y[p0:c], np.zeros(int(B[sid(q)] * sr))]; p0 = c; add += B[sid(q)]
+y = np.concatenate(out + [y[p0:]])
+words = [dict(w=w["w"], s=round(at(w["s"]) + lead + off[w["sent"]], 3), e=round(max(at(w["e"]), at(w["s"]) + .06) + lead + off[w["sent"]], 3), sent=ids[w["sent"]] if ids else w["sent"]) for w in W]; dur = np.ceil((lead + len(y) / sr + tail) * 30) / 30
 o = np.concatenate([np.zeros(int(lead * sr)), y]); o = np.pad(o, (0, max(0, int(dur * sr) - len(o)))); sf.write(f"{R}/data/{slug}_voice.wav", o / np.abs(o).max() * .9, sr); json.dump(dict(duration=round(dur, 3), words=words), open(f"{R}/data/{slug}_words.json", "w"))
 print(slug, "duration", round(dur, 2), "silence cut", round(cut, 2), "words/s", round(len(words) / dur, 2)); S = {}
 for w in words: S.setdefault(w["sent"], w["s"])
