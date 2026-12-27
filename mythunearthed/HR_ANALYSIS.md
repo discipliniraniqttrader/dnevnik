@@ -99,3 +99,17 @@ Engaged % = engaged views / views, the closest proxy we have for "stayed to watc
 - hr_fire_fungus: "How Vikings Lit a Fire With Only a Mushroom #shorts"
 
 The narration is unchanged; it is already recorded. Thumbnails keep the threat lines, as a test of a How-title with a threat thumbnail.
+
+## Study: two reels from the owner (seen 27.12.2026)
+**DhagfnUoaoq, "What If You Built a Circle of Stones on the Beach?" (342,987 likes, 444 comments, 62.4 s, about 3.5 words/s).** Views not available.
+- Opens with a promise, not a threat: do one simple thing and you already own a fish farm. The result is on screen in the first 3 s, from the air.
+- Problem chain: each fix causes the next problem (gaps, wave, stagnant water, heat, effort). Six fixes. Real names (kuapa wall, makaha gate).
+- About a new view every 2 s in our 30-frame sheets: drone, hands, cutaway, underwater, storm, wide. Something always moves (water, fish, people).
+- Ends on the whole system working by itself, seen from far away.
+- **Against hr_lean_to:** we already had the problem chain, so the chain alone is not enough. What we lacked: a curious promise, many places, large scale, a visible transformation, a real name to remember. This is a reading of two clips, not proof; our YouTube retention for lean-to is still missing.
+- Weak in the reel: the ending is a dry sentence, and it never says that such ponds are real and centuries old. Our "one idea better": end on the real place that still works.
+- Next script on this pattern: topics/hr_qanat/script.txt (draft).
+
+**DfY-8rETTPs, a marketer's nine tips (138,508 likes, 52.4 s, talking head).** Opinions, no data shown.
+- Use: the hook raises a question and the last line answers it; remake a proven format with our own topic; each clip needs entertainment, education or emotion; when a clip works, make a changed version later.
+- Do not use as is: "trial reels" is an Instagram feature; the "three weak clips lower the next audience" claim is unproven; near-identical re-uploads risk YouTube's reused/repetitious content rules, so a second version must be a really new clip.
