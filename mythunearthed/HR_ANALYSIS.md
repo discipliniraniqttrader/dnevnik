@@ -106,10 +106,24 @@ The narration is unchanged; it is already recorded. Thumbnails keep the threat l
 - Problem chain: each fix causes the next problem (gaps, wave, stagnant water, heat, effort). Six fixes. Real names (kuapa wall, makaha gate).
 - About a new view every 2 s in our 30-frame sheets: drone, hands, cutaway, underwater, storm, wide. Something always moves (water, fish, people).
 - Ends on the whole system working by itself, seen from far away.
-- **Against hr_lean_to:** we already had the problem chain, so the chain alone is not enough. What we lacked: a curious promise, many places, large scale, a visible transformation, a real name to remember. This is a reading of two clips, not proof; our YouTube retention for lean-to is still missing.
+- **Against hr_lean_to:** we already had the problem chain, so the chain alone is not enough. What we lacked: a curious promise, many places, large scale, a visible transformation, a real name to remember. This is a reading of two clips, not proof. Our own numbers are in the next section.
 - Weak in the reel: the ending is a dry sentence, and it never says that such ponds are real and centuries old. Our "one idea better": end on the real place that still works.
 - Next script on this pattern: topics/hr_qanat/script.txt (draft).
 
 **DfY-8rETTPs, a marketer's nine tips (138,508 likes, 52.4 s, talking head).** Opinions, no data shown.
 - Use: the hook raises a question and the last line answers it; remake a proven format with our own topic; each clip needs entertainment, education or emotion; when a clip works, make a changed version later.
 - Do not use as is: "trial reels" is an Instagram feature; the "three weak clips lower the next audience" claim is unproven; near-identical re-uploads risk YouTube's reused/repetitious content rules, so a second version must be a really new clip.
+
+## Who stays to watch (YouTube Studio, read 27.12.2026)
+| Clip | Views | Stayed to watch | Average viewed |
+|---|---|---|---|
+| How 4 Romans Lifted... (crane) | 14,513 | 79.8% | 84% |
+| Castle | 6,107 | 64.0% | 78% |
+| Toilets | 4,275 | 61.3% | - |
+| hr_lean_to | 2,000 | 40.0% | 78% |
+| Blox: ball pit | 1,300 | 61.2% | 76% |
+| Blox: night shadow | 1,200 | 56.4% | 70% |
+
+- lean-to: 6 of 10 people swipe at once, those who stay watch almost all of it. The weak part is the first frame and first line, not the middle.
+- The crane clip opens in bright daylight with several people and one huge object. lean-to opens dark, with one man lying down. This is our reading of six clips, not proof.
+- Rule for new clips: bright first frame, the big result already moving, people reacting, a curious promise in the first line. hr_qanat is built this way.
