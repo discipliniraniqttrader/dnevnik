@@ -193,3 +193,11 @@ Measured with the same tools:
 - **Assembly:** `remotion/tools/rbx/shadow_assemble.py VOICE.mp3 OUT.mp4` aligns the words, tightens pauses (about 4.35 words/s in the final cut), retimes the finished picture sentence by sentence and remixes the sound. About 2 minutes, no new render. Then +4 dB with a limiter: about -14.5 LUFS.
 - **Story:** each power is named, explained and shown in action; one clear rule; the hero wins with that rule; twist; "PART 2?".
 - **Picture:** a new place or angle for each sentence, giant creatures, no covered faces, big top tag and small captions.
+
+## Winner study: reel DhZaC0tq2p4 (Instagram, 937,898 likes, 3,913 comments, 124.5 s; seen 27.12.2026)
+Beats (transcript timings): rule 0-4 s; two funny family examples 4-9 s; hero and "useless" power at 9 s; jokes about the damage; an insult planted at 18 s; villain at 21 s with one visible effect (the world loses color); the villain dismisses the hero at 30 s; a personal loss at 36 s (the loud little sister goes silent); a failed attack reveals a REAL fact at 42-48 s (white is all colors together, black absorbs all); the hero wins with that fact; a complete ending and a last-line joke. No "part 2".
+- 3.4 words/s against our 4.35 in rbx_night_shadow. Hero at 9 s against our 14 s.
+- Cuts measured at 0.96/s, the same as ours, so our cut rate is NOT the problem. (The copy is heavily compressed, treat the count as approximate.)
+- What rbx_night_shadow lacks: humor, someone the hero loves, a real fact, a full ending.
+- Take the structure and the pacing. Story, characters, wording and assets are always our own.
+- First script built on it: topics/rbx_echo/script.txt (draft, not approved, no voice yet).
