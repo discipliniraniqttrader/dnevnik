@@ -2,7 +2,7 @@ DRAFT, not approved, no voice yet. Title: How Do You Build a Bridge When You Can
 
 How do you build a bridge when you can't stop the river?
 Drop a stone pillar in, and the water just takes it.
-You could dam the whole river. But this one is eight hundred meters wide.
+You could dam the whole river. But this bridge has to be more than a kilometer long.
 So the Romans didn't stop the river. They made a hole in it.
 First they hammer wooden stakes into the riverbed, in a ring. But the water pours through the gaps.
 So they build a second ring, and pack clay between the two. Now it's tight.
@@ -12,7 +12,7 @@ But the mud is soft, and a stone pillar would sink. So they hammer in wooden pil
 Then they stack stone, and fill it with concrete made from volcanic ash. It sets hard, even under water.
 They pull the ring out. The river comes back. And the pillar doesn't move.
 One down. Nineteen to go.
-Twenty pillars, and more than a kilometer of bridge, in about two years.
+Twenty pillars in the middle of a river, in about two years.
 This is Trajan's Bridge on the Danube, between Serbia and Romania. It was finished in the year 105.
 And nineteen hundred years later, you can still see what's left of its pillars.
 
@@ -22,4 +22,4 @@ FACTS
 - Checked (Wikipedia "Trajan's Bridge", Structurae): 1,135 m, 20 masonry piers, timber arches, built 103-105, designer Apollodorus of Damascus, a wooden caisson for each pier, pozzolana cement, ruins of piers still visible.
 - Checked (Vitruvius, On Architecture 5.12): double-walled cofferdam of stakes, clay packed between, water screws to empty it, piles where the ground is soft. Vitruvius describes harbour walls; using it for these piers is the usual reading, say so in the description.
 - Do NOT say "longest arch bridge": Constantine's Bridge was probably longer.
-- To check before the voice: the river's width at the site (800 m from memory, no source opened yet).
+- Do NOT give the river's width: sources disagree (800 m and 1,200 m).
