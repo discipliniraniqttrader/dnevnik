@@ -5,7 +5,7 @@ import { Face, M4, Tgt, Tube, ik, merge, qE, v } from "../hero/rig";
 
 const std = (c: string, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
 const sph = (r = 1, a = 18, b = 14) => new THREE.SphereGeometry(r, a, b);
-export type Look = { robe: string; pants: string; skin: string; wrap: string; sash: string; beard?: string; scarf?: boolean; k?: number };
+export type Look = { robe: string; pants: string; skin: string; wrap: string; sash: string; beard?: string; scarf?: boolean; k?: number; crop?: string; helm?: string };
 export type WP = { p: V3; ry?: number; lean?: number; twist?: number; cr?: number; head?: [number, number]; L: Tgt; R: Tgt; walk?: number; wide?: number; fz?: [number, number]; face: Face };
 export const ch = (x: number, y: number, z: number): Tgt => ({ s: "c", v: [x, y, z] }), wo = (p: V3): Tgt => ({ s: "w", v: p });
 
@@ -29,6 +29,8 @@ export class Worker {
       add(head, merge([[sph(0.05, 12, 8), M4([-0.05, -0.083, 0.232], [1.35, 0.5, 0.6], [0, 0, 0.3])], [sph(0.05, 12, 8), M4([0.05, -0.083, 0.232], [1.35, 0.5, 0.6], [0, 0, -0.3])]]), hair, [0, 0, 0], 0.6); }
     const wrap = std(o.wrap);
     if (o.scarf) { const h = new THREE.SphereGeometry(0.3, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.63); h.rotateX(-Math.PI / 2 + 0.02); add(head, h, new THREE.MeshStandardMaterial({ color: o.wrap, side: THREE.DoubleSide }), [0, 0.01, -0.03]); add(head, new THREE.TorusGeometry(0.265, 0.035, 10, 32), wrap, [0, 0.01, 0.1]); add(chest, new THREE.TorusGeometry(0.16, 0.07, 10, 24).rotateX(Math.PI / 2 - 0.15), wrap, [0, 0.4, 0]); }
+    else if (o.crop || o.helm) { const h = std(o.crop ?? "#3a2216", 1); add(head, merge([[new THREE.SphereGeometry(0.268, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), M4([0, 0.035, -0.022], [1, 1.02, 1], [-0.32, 0, 0])], ...Array.from({ length: 7 }, (_, i) => [sph(0.052, 8, 6), M4([-0.15 + 0.05 * i, 0.19 + 0.012 * (i % 2), 0.185 - 0.9 * (0.05 * (i - 3)) ** 2], [1, 0.8, 0.6])] as [THREE.BufferGeometry, THREE.Matrix4])]), h);
+      if (o.helm) { const m = new THREE.MeshStandardMaterial({ color: o.helm, roughness: 0.35, metalness: 0.4 }); add(head, new THREE.SphereGeometry(0.3, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), m, [0, 0.07, -0.01]); add(head, new THREE.CylinderGeometry(0.31, 0.345, 0.05, 26), m, [0, 0.08, -0.01]); for (const s of [-1, 1]) add(head, new THREE.BoxGeometry(0.03, 0.2, 0.13), m, [s * 0.262, -0.05, 0.06]); add(head, new THREE.TorusGeometry(0.33, 0.05, 8, 18, Math.PI * 0.95).rotateY(Math.PI / 2).rotateX(0.1), std("#d8322a"), [0, 0.09, -0.01]); } }
     else { add(head, merge([0, 1, 2, 3].map((i) => [new THREE.TorusGeometry(0.215 - 0.028 * i, 0.066 - 0.005 * i, 10, 28), M4([0.012 * (i % 2 ? 1 : -1), 0.135 + 0.06 * i, -0.02], [1, 1, 1], [Math.PI / 2 + (i % 2 ? 0.16 : -0.1), 0.1 * (i % 2 ? 1 : -1), 0])] as [THREE.BufferGeometry, THREE.Matrix4])), wrap); add(head, sph(0.17, 18, 12).scale(1, 0.7, 1), wrap, [0, 0.27, -0.02]); add(head, new THREE.CapsuleGeometry(0.045, 0.24, 4, 10), wrap, [-0.17, -0.05, -0.17]); }
     const ink = new THREE.MeshBasicMaterial({ color: "#3a0c0c" }), teeth = std("#fffaf0", 0.4), mg = (n: string) => { const g = new THREE.Group(); g.position.set(0, o.beard ? -0.14 : -0.12, o.beard ? 0.222 : 0.222); head.add(g); this.mouths[n] = g; return g; };
     add(mg("o"), sph(0.044, 16, 12).scale(1, 1.25, 0.35), ink).castShadow = false;
