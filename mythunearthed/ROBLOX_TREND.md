@@ -201,3 +201,12 @@ Beats (transcript timings): rule 0-4 s; two funny family examples 4-9 s; hero an
 - What rbx_night_shadow lacks: humor, someone the hero loves, a real fact, a full ending.
 - Take the structure and the pacing. Story, characters, wording and assets are always our own.
 - First script built on it: topics/rbx_echo/script.txt (draft, not approved, no voice yet).
+
+## Winners of the last months (HERALD, 27.12.2026; table: research_winners/winners_rbx.csv)
+Watched in full: HwSX4fLgFJQ (11.06M views, channel median 149k, 144 s), AYQRwR8ghkY (136k on a 552-subscriber channel, 89 s), AhvwsbRtYjg (473k, median 1,850, 38 s).
+- **The giant (11M):** the rule is the first sentence ("it only moves in the dark") and the giant fills frame one. Then a tender habit (dad flashes the lighthouse three times: I love you) turns out to be what brings the giant closer. The child finds it from a clue (three steps, stop), breaks the town's rule, and the last line turns it around (three steps further away). 3.5 words/s.
+- **The password:** one rule, a stranger who looks like dad, small wrong details one by one (mushrooms, the dog's name), a phone message as proof. 3.7 words/s.
+- **The locker:** two people, one tight place, dialogue, 4.4 words/s. School romance; not our kind of story.
+- **Length is not the problem.** 144 s got 11M. What we lacked was one clear rule, one danger you see at once, and a riddle the viewer can solve with the hero. This is a reading of three clips, not proof.
+- The most liked comment under the giant (10,000 likes) argues with the story ("find someone to turn the light on"). A small debatable detail brings comments.
+- Next script on this model: topics/rbx_last_line/script.txt.

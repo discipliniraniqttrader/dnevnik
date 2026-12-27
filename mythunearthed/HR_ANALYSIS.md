@@ -127,3 +127,12 @@ The narration is unchanged; it is already recorded. Thumbnails keep the threat l
 - lean-to: 6 of 10 people swipe at once, those who stay watch almost all of it. The weak part is the first frame and first line, not the middle.
 - The crane clip opens in bright daylight with several people and one huge object. lean-to opens dark, with one man lying down. This is our reading of six clips, not proof.
 - Rule for new clips: bright first frame, the big result already moving, people reacting, a curious promise in the first line. hr_qanat is built this way.
+
+## Winners of the last months (HERALD, 27.12.2026; table: research_winners/winners_hr.csv)
+Watched in full: tew8CkDDPVk (dome of Florence, 650k views, channel with 1,170 subscribers and a median of 2,800, 90 s).
+- Opens with "How do you build X without Y?" while the wrong way collapses on screen in the first 3 s.
+- Then: how big it is, the obvious solution and why it fails, one man's idea shown as a small model on a table, each step close up, the famous real building only in the last 10 s.
+- Slow read (about 2.2 words/s) and still a winner: the pictures always build something. People and machines are small, the building is the hero.
+- OverDone 3D (3,270 subscribers): three clips of 35-68 s with 1.1M to 2.0M views, "How You Invented the Bunk Bed", "How a Chicken Coop Becomes a Secret Hideout". Second person, an everyday problem, very short. Not watched yet, only the table.
+- The two weaker files (lezq-9CCiUE with 12k views, uno9mpck3EY with 41k) are not models to copy: a high ratio on few views.
+- Next script on this model: topics/hr_river_pier/script.txt.
