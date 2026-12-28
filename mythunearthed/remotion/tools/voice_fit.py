@@ -7,10 +7,13 @@ J = json.load(open(f"{Z}/topics/{slug}/script.json")); text = " ".join(J["senten
 f = ["silenceremove=start_periods=1:start_threshold=-45dB"] + ([f"rubberband=tempo={tempo}:pitch={2 ** (semi / 12):.5f}"] if tempo != 1 or semi else [])
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-af", ",".join(f), "-ac", "1", "-ar", str(sr), f"{tmp}/v.wav"], check=True); open(f"{tmp}/t.txt", "w").write(text)
 subprocess.run([sys.executable, f"{R}/tools/hr/fwalign.py", f"{tmp}/v.wav", f"{tmp}/t.txt", f"{tmp}/w.json"], check=True)
-W = json.load(open(f"{tmp}/w.json"))["words"]; x, _ = sf.read(f"{tmp}/v.wav"); n = W[-1]["sent"] + 1; assert ids is None or len(ids) == n, (n, len(ids))
+W = json.load(open(f"{tmp}/w.json"))["words"]; x, _ = sf.read(f"{tmp}/v.wav"); stops = [w["e"] for i, w in enumerate(W) if i + 1 == len(W) or W[i + 1]["sent"] != w["sent"]]
+if ids and len(ids) != W[-1]["sent"] + 1:   # one script line may hold several sentences: number the words by line
+    L = [q for q, s in enumerate(J["sentences"]) for _ in s.split()]; assert len(L) == len(W), (len(L), len(W)); [w.update(sent=q) for w, q in zip(W, L)]
+n = W[-1]["sent"] + 1; assert ids is None or len(ids) == n, (n, len(ids))
 env = np.convolve(np.abs(x), np.ones(960) / 960, "same"); thr = .02 * np.abs(x).max(); quiet = env < thr
 # every silence longer than the cap is cut down to the cap: longer after a sentence than inside one
-ends = np.array([w["e"] for i, w in enumerate(W) if i + 1 == len(W) or W[i + 1]["sent"] != w["sent"]]); keep = np.ones(len(x), bool); i = 0; cut = 0
+ends = np.array(stops); keep = np.ones(len(x), bool); i = 0; cut = 0
 while i < len(x):
     if not quiet[i]: i += 1; continue
     j = i
