@@ -35,3 +35,4 @@ o = np.concatenate([np.zeros(int(lead * sr)), y]); o = np.pad(o, (0, max(0, int(
 print(slug, "duration", round(dur, 2), "silence cut", round(cut, 2), "words/s", round(len(words) / dur, 2)); S = {}
 for w in words: S.setdefault(w["sent"], w["s"])
 print({k: round(v, 1) for k, v in S.items()})
+import sys as _s; _s.path.insert(0, f"{R}/tools"); from onset import snap; snap(slug)
