@@ -1,10 +1,9 @@
 {
  "channel": "History Reloaded",
- "title": "How Do You Build a Bridge When You Can't Stop the River? #shorts",
+ "title": "How Do You Build a Bridge When the River Rips Out Every Pillar? #shorts",
  "draft": true,
  "sentences": [
-  "How do you build a bridge when you can't stop the river?",
-  "Drop a stone pillar in, and the water just takes it.",
+  "How do you build a bridge when the river rips out every pillar?",
   "You could dam the whole river.",
   "But this bridge has to be more than a kilometer long.",
   "So the Romans didn't stop the river.",
@@ -27,12 +26,13 @@
   "Nineteen to go.",
   "Twenty pillars in the middle of a river, in about two years.",
   "This is Trajan's Bridge on the Danube, between Serbia and Romania.",
-  "It was finished in the year 105.",
-  "And nineteen hundred years later, you can still see what's left of its pillars."
+  "And in the end, it wasn't the river that took it down.",
+  "It was a Roman emperor.",
+  "Hadrian was afraid his enemies would march across it, so he tore off the top.",
+  "But the pillars stayed, and you can still see what's left of them today."
  ],
  "sentence_ids": [
   0,
-  1,
   2,
   3,
   4,
@@ -56,14 +56,16 @@
   22,
   23,
   24,
-  25
+  25,
+  26,
+  27
  ],
- "narration": "How do you build a bridge when you can't stop the river? Drop a stone pillar in, and the water just takes it. You could dam the whole river. But this bridge has to be more than a kilometer long. So the Romans didn't stop the river. They made a hole in it. First they hammer wooden stakes into the riverbed, in a ring. But the water pours through the gaps. So they build a second ring, and pack clay between the two. Now it's tight. But the inside is still full of river. So they turn a giant wooden screw, and every turn lifts the water out. Now men are standing on the bottom of the river, and their feet are dry. But the mud is soft, and a stone pillar would sink. So they hammer in wooden piles until they won't go any deeper. Then they stack stone, and fill it with concrete made from volcanic ash. It sets hard, even under water. They pull the ring out. The river comes back. And the pillar doesn't move. One down. Nineteen to go. Twenty pillars in the middle of a river, in about two years. This is Trajan's Bridge on the Danube, between Serbia and Romania. It was finished in the year 105. And nineteen hundred years later, you can still see what's left of its pillars.",
+ "narration": "How do you build a bridge when the river rips out every pillar? You could dam the whole river. But this bridge has to be more than a kilometer long. So the Romans didn't stop the river. They made a hole in it. First they hammer wooden stakes into the riverbed, in a ring. But the water pours through the gaps. So they build a second ring, and pack clay between the two. Now it's tight. But the inside is still full of river. So they turn a giant wooden screw, and every turn lifts the water out. Now men are standing on the bottom of the river, and their feet are dry. But the mud is soft, and a stone pillar would sink. So they hammer in wooden piles until they won't go any deeper. Then they stack stone, and fill it with concrete made from volcanic ash. It sets hard, even under water. They pull the ring out. The river comes back. And the pillar doesn't move. One down. Nineteen to go. Twenty pillars in the middle of a river, in about two years. This is Trajan's Bridge on the Danube, between Serbia and Romania. And in the end, it wasn't the river that took it down. It was a Roman emperor. Hadrian was afraid his enemies would march across it, so he tore off the top. But the pillars stayed, and you can still see what's left of them today.",
  "thumb": [
   "A HOLE",
   "IN A RIVER?"
  ],
- "description": "You can't build in a river that never stops, so Roman engineers made a dry hole in it: two rings of stakes with clay packed between them, a water screw to empty the middle, wooden piles driven into the mud, then stone and volcanic-ash concrete that hardens even under water.\nTrajan's Bridge crossed the Danube between today's Serbia and Romania. It was built around 103-105 AD by Apollodorus of Damascus: about 1,135 meters long, with 20 masonry piers and timber arches.\n\nThe double-walled, clay-packed enclosure is described by Vitruvius (On Architecture 5.12) for harbor works; the exact steps used at this bridge are our reconstruction.\nSources: Vitruvius, De Architectura 5.12; Structurae; Wikipedia, Trajan's Bridge.\nVoice: ElevenLabs (elevenlabs.io)\n#history #engineering #rome #bridge #shorts",
+ "description": "You can't build in a river that never stops, so Roman engineers made a dry hole in it: two rings of stakes with clay packed between them, a water screw to empty the middle, wooden piles driven into the mud, then stone and volcanic-ash concrete that hardens even under water.\nTrajan's Bridge crossed the Danube between today's Serbia and Romania. It was built around 103-105 AD by Apollodorus of Damascus: about 1,135 meters long, with 20 masonry piers and timber arches.\n\nThe double-walled, clay-packed enclosure is described by Vitruvius (On Architecture 5.12) for harbor works; the exact steps used at this bridge are our reconstruction.\nCassius Dio (Roman History 68.13) says Hadrian removed the wooden top because he feared enemies could cross it; the stone piers stayed. Remains of the piers can still be seen near Kladovo and Drobeta-Turnu Severin.\nSources: Cassius Dio 68.13; Vitruvius, De Architectura 5.12; Structurae; Wikipedia, Trajan's Bridge.\nVoice: ElevenLabs (elevenlabs.io)\n#history #engineering #rome #bridge #shorts",
  "tags": [
   "trajans bridge",
   "roman engineering",

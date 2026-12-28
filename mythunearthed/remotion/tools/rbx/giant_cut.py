@@ -10,4 +10,4 @@ def timing(slug, S, rate):
         for w in s.split(): d = raw(w) * f; W.append(dict(w=w, s=round(T, 3), e=round(T + d - .03, 3), sent=k)); T += d + (.1 if w.endswith(",") else 0)
         T += .16
     json.dump(dict(duration=round(T + .9, 2), placeholder=True, words=W), open(f"{Z}/remotion/data/{slug}_words.json", "w")); print(slug, n, "words", round(T + .9, 1), "s")
-timing("rbx_last_line", o, 3.75); q = json.load(open(f"{Z}/topics/hr_river_pier/script.json"))["sentences"]; timing("hr_river_pier", dict(enumerate(q)), 3.45)
+if __name__ == "__main__": timing("rbx_last_line", o, 3.75)
