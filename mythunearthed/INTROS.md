@@ -110,3 +110,16 @@
 - **След развръзката хората си тръгват.** Ехото решава историята на 42-рата сек и продължава още 12: от 45 на 31 (18,5 в самия край). qanat: „It's called a qanat“ + Гонабад −7.
 
 **Проверка на новите два:** `hr_bell_rock` е по модела на моста (въпрос, после беда → решение). `rbx_silent_bell` няма правила на света, звънецът идва на 13-ата сек, обратът е на 36-ата, а след обяснението му остават две изречения. Гледаме дали 13-ата сек не е късно.
+
+## 29.12 – the whole clip is the hook, not only the first sentence
+Topic, look, shots, sound and text decide together. Checks before a clip is started:
+1. **Topic**: a thing the viewer has in or on their own body, home or day, sees often and never asked about. Not "In this town", not "How to do X": the viewer already knows what is coming and swipes.
+2. **Frame 0 is the thing itself**, large, alone, strange. No scenery, no hero introducing it. With the sound off it must already raise "what is that?".
+3. **Seconds 0-2**: movement, one sound, one pointer (ring, arrow). The first sentence is about the thing on the screen, not about the story.
+4. **A new kind of picture every 2-3 s**: view through the eye, face, cut-away, inside, microscope, dark, warning. Not the same characters in the same place.
+5. **Process in steps** (one, two, three), one climax, one thing worth knowing for the viewer.
+6. **30-36 s**, and the last frame is frame 0, so it plays again unnoticed.
+7. If a clip only holds because of 500 effects, the topic is wrong. Change the topic.
+
+First clip of this format: `body_floaters` (the "little worm" in the eye). Next: earwax conveyor belt, wrinkled fingers.
+Cold opens rebuilt by the same rules: `hr_bell_rock` (men standing in the open sea), `rbx_silent_bell` (line-up of four suspects, looping end).
