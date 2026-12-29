@@ -9,7 +9,7 @@ def rd(f): return list(csv.reader(open(B+f,encoding='utf-8-sig')))[1:]
 for f in ('hr_retention_curves.csv','hr_new4_retention.csv'):
     for r in rd(f):
         if len(r)>3 and r[3]: C.setdefault(r[1][:34],[]).append((float(r[2]),float(r[3])))
-for f,n in (('hr_crane_retention.csv','CRANE (early)'),('retention_hr_lean_to.csv','lean_to'),('retention_rbx_night_shadow.csv','RBX night_shadow')):
+for f,n in (('hr_crane_retention.csv','CRANE (early)'),('retention_hr_lean_to.csv','lean_to'),('retention_rbx_night_shadow.csv','RBX night_shadow'),('retention_hr_qanat_2026-12-29.csv','HR qanat'),('retention_rbx_echo_2026-12-29.csv','RBX echo')):
     C[n]=[(float(r[0]),float(r[1])) for r in rd(f)]
 def at(c,t):
     p=c[0]
