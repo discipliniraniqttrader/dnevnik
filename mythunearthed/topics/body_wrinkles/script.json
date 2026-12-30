@@ -1,0 +1,56 @@
+{
+ "channel": "History Reloaded",
+ "title": "Water Doesn't Do This to Your Fingers #shorts",
+ "draft": true,
+ "sentences": [
+  "Water doesn't wrinkle your fingers. You do.",
+  "Doctors noticed it in people with a damaged nerve in the hand.",
+  "Those fingers stayed smooth, no matter how long they soaked.",
+  "Because after about five minutes, water slips into your sweat pores, and your nerves sound the alarm.",
+  "They squeeze the tiny blood vessels in your fingertips.",
+  "So the inside of your finger shrinks. But the skin on top doesn't. And it folds.",
+  "Why would your body do that? Look at a tire.",
+  "The grooves push the water away, so you can grip.",
+  "And here's the strange part.",
+  "When scientists soaked the same fingers twice, the wrinkles came back in the same pattern.",
+  "So take a photo in the bath tonight. And another one tomorrow."
+ ],
+ "sentence_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "narration": "Water doesn't wrinkle your fingers. You do. Doctors noticed it in people with a damaged nerve in the hand. Those fingers stayed smooth, no matter how long they soaked. Because after about five minutes, water slips into your sweat pores, and your nerves sound the alarm. They squeeze the tiny blood vessels in your fingertips. So the inside of your finger shrinks. But the skin on top doesn't. And it folds. Why would your body do that? Look at a tire. The grooves push the water away, so you can grip. And here's the strange part. When scientists soaked the same fingers twice, the wrinkles came back in the same pattern. So take a photo in the bath tonight. And another one tomorrow.",
+ "thumb": [
+  "NOT",
+  "WATER?"
+ ],
+ "description": "Your fingertips don't wrinkle because the skin soaks up water. Your nervous system does it: it narrows the blood vessels under the skin, the fingertip shrinks a little, and the skin folds.\n\nWhat is solid: with certain nerve damage the fingers stay smooth, and doctors use this as a test. What is still debated: whether the wrinkles evolved for grip (studies disagree). The \"same pattern\" result comes from a small 2025 study at Binghamton University.\n\nSources: Wilder-Smith & Chow 2003; Kareklas et al. 2013; Haseleu et al. 2014; Laytin & German 2025. General information, not medical advice.\nOriginal animation. Voice: ElevenLabs (elevenlabs.io)\n#body #science #fingers #shorts",
+ "tags": [
+  "wrinkled fingers",
+  "human body",
+  "science",
+  "why fingers wrinkle in water",
+  "body facts",
+  "how it works",
+  "animation"
+ ],
+ "pinned_comment": "Do the two-photo test and tell me: same wrinkles or not?",
+ "beats": {
+  "0": "frame 0: one giant wrinkled fingertip rises out of the water, drops run in the grooves; on YOU DO a nerve lights up under the skin",
+  "1-2": "two hands in a bowl, clock hands spin; one hand wrinkles, one finger stays smooth",
+  "3": "dive into a sweat pore, water runs down the spiral duct, nerve flashes",
+  "4-5": "cutaway of the fingertip: vessels tighten, pad shrinks, skin buckles into folds",
+  "6-7": "fingertip rolls over a wet road like a tire, water shoots out of the grooves; a wet soap bar slips, then holds",
+  "8-9": "two photos slide over each other, the lines match",
+  "10": "phone photo of the finger; last frame = frame 0"
+ }
+}

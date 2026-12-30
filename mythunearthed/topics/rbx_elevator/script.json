@@ -1,0 +1,62 @@
+{
+ "channel": "Blox Stories",
+ "title": "There Are 5 of Us in This Elevator. The Counter Says 4 #shorts",
+ "draft": true,
+ "sentences": [
+  "There are five of us in this elevator. But the counter says four.",
+  "The baker. The teacher. Grandma. My twin brother. And me.",
+  "Then the lights went out, and we stopped between two floors.",
+  "\"One of us isn't real,\" said Grandma.",
+  "The baker poked the teacher. Real. The teacher poked him back. Real.",
+  "My brother reached out to me. And I reached out to him.",
+  "Our hands touched. His was cold as glass.",
+  "Then the doors opened.",
+  "The baker ran out. Three. The teacher ran out. Two.",
+  "Grandma backed her wheelchair out, watching the doors in the mirror. That's what it's for. One.",
+  "My brother walked out. Zero.",
+  "But I was still inside.",
+  "So I looked down at my shirt. The seven was backwards.",
+  "I don't have a brother.",
+  "And then four new people walked in."
+ ],
+ "sentence_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "narration": "There are five of us in this elevator. But the counter says four. The baker. The teacher. Grandma. My twin brother. And me. Then the lights went out, and we stopped between two floors. \"One of us isn't real,\" said Grandma. The baker poked the teacher. Real. The teacher poked him back. Real. My brother reached out to me. And I reached out to him. Our hands touched. His was cold as glass. Then the doors opened. The baker ran out. Three. The teacher ran out. Two. Grandma backed her wheelchair out, watching the doors in the mirror. That's what it's for. One. My brother walked out. Zero. But I was still inside. So I looked down at my shirt. The seven was backwards. I don't have a brother. And then four new people walked in.",
+ "thumb": [
+  "5 PEOPLE",
+  "COUNTER: 4"
+ ],
+ "description": "Five of us in one elevator, and the counter only sees four. Did you catch the clue before the end?\n\nThe real part: many elevators have a mirror on the back wall so that people in wheelchairs can see the doors behind them when there is no room to turn around.\n\nOriginal story and animation. Not affiliated with any game.\nVoice: ElevenLabs (elevenlabs.io)\n#mystery #story #animation #shorts",
+ "tags": [
+  "mystery",
+  "riddle",
+  "story",
+  "animation",
+  "elevator",
+  "can you solve it",
+  "short story"
+ ],
+ "pinned_comment": "Watch the shirts again. When did you notice?",
+ "beats": {
+  "0": "frame 0: five in a tight lift, red display 4 above them; the twins stand face to face at the edge of the back wall",
+  "fair clues": "shirt 7 is mirrored on the narrator from frame 0; watch on the other wrist; the twins always move together; a thin frame runs around the narrator; the only mirror is behind the brother",
+  "9": "the real use of the mirror is shown and named before the twist",
+  "13": "camera pulls back: the narrator stands inside the mirror frame",
+  "14": "doors open, four new people; last frame = frame 0 set-up"
+ }
+}
