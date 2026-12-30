@@ -8,7 +8,7 @@ f = ["silenceremove=start_periods=1:start_threshold=-45dB"] + ([f"rubberband=tem
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-af", ",".join(f), "-ac", "1", "-ar", str(sr), f"{tmp}/v.wav"], check=True); open(f"{tmp}/t.txt", "w").write(text)
 subprocess.run([sys.executable, f"{R}/tools/hr/fwalign.py", f"{tmp}/v.wav", f"{tmp}/t.txt", f"{tmp}/w.json"], check=True)
 W = json.load(open(f"{tmp}/w.json"))["words"]; x, _ = sf.read(f"{tmp}/v.wav"); stops = [w["e"] for i, w in enumerate(W) if i + 1 == len(W) or W[i + 1]["sent"] != w["sent"]]
-if ids and len(ids) != W[-1]["sent"] + 1:   # one script line may hold several sentences: number the words by line
+if "sentences" in J:   # number the words by script line, always: a line may hold two sentences, and the aligner may join two, so equal counts prove nothing
     L = [q for q, s in enumerate(J["sentences"]) for _ in s.split()]; assert len(L) == len(W), (len(L), len(W)); [w.update(sent=q) for w, q in zip(W, L)]
 n = W[-1]["sent"] + 1; assert ids is None or len(ids) == n, (n, len(ids))
 env = np.convolve(np.abs(x), np.ones(960) / 960, "same"); thr = .02 * np.abs(x).max(); quiet = env < thr

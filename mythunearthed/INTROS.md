@@ -140,3 +140,9 @@ Cold opens rebuilt by the same rules: `hr_bell_rock` (men standing in the open s
 
 ## 31.12: Petar picks the idea first
 "искам да ме питаш да избера между твои идеи за клип преди да ги пуснеш". Order from now on: ideas (3-4 per channel) → Petar picks → script → frames → voice → Petar sees the finished clip → upload.
+
+## 31.12: the lighthouse opening was weak (Petar), and the pictures ran one line ahead
+- **Weak because:** one calm shot for 2.9 s, a smiling man waving, a tiny crowd, no danger. The trouble (a missing boat) came only at 12.3 s.
+- **Now:** frame 0 has a wall of water behind three men who hack at the sea; it hits at 1 s. Then from above: 32 men and no land. The slow line "So they jump..." is out, so the trouble comes at 9.3 s.
+- **Rule:** in the first second something must be about to happen TO the people on screen, not only look odd.
+- **Bug:** voice_fit.py numbered lines by the aligner's sentences and only checked the count. Two errors cancelled out (one line with two sentences, one pair joined at a quote), so lines 1-15 were off by one. It now always numbers by script line. After every voice fit, look at one frame per line WITH its caption.

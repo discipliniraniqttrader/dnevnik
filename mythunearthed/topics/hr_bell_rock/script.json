@@ -80,5 +80,9 @@
   "9": 0.25,
   "11": 0.2,
   "14": 0.35
- }
+ },
+ "cut_after_voice": [
+  3
+ ],
+ "cut_note": "The voice still holds line 3 (So they jump...). Run voice_fit.py, then cut_sent.py hr_bell_rock 3."
 }
