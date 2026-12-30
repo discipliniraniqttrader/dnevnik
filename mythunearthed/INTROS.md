@@ -123,3 +123,20 @@ Topic, look, shots, sound and text decide together. Checks before a clip is star
 
 First clip of this format: `body_floaters` (the "little worm" in the eye). Next: earwax conveyor belt, wrinkled fingers.
 Cold opens rebuilt by the same rules: `hr_bell_rock` (men standing in the open sea), `rbx_silent_bell` (line-up of four suspects, looping end).
+
+## 31.12 (00:25 Sofia): what stops the clips now (data/analytics/new_clips_2026-12-30.csv)
+| Clip | Hours live | Views | Stayed | Watched | Likes | Shares |
+|---|---|---|---|---|---|---|
+| rbx_silent_bell | 4.4 | 1,406 | **70.8%** (best on Blox) | 75% | 8 (0.6%) | 0 |
+| body_floaters | 6.4 | 1,700, still growing | 62.4% | 80% | 21 (1.2%) | **4** |
+| hr_river_pier | 51 | 2,216 | 64.9% | **98%** | 51 (2.3%) | 0 |
+| crane (reference) | old | 14,513 | 79.8% | 84% | 406 (2.8%) | 8 |
+
+- Every clip gets one batch of about 1,200 views in its first hour. All five Blox clips ended at 1,240-1,420, with 54% or 71% stayed alike.
+- Length and middle are no longer the problem: the bridge still has 100% at 0:30 and stopped at 2,200 anyway.
+- Working hypothesis (one breakout only, not proof): to get past the first batch a clip needs few swipes AND a reaction (likes, shares) at the same time. The thief had the first without the second, the bridge the second half without the first. Only the crane had both.
+- Both channels have no regular viewers (99% new, 54 and 9 subscribers).
+- Compare clips at the same age. The two new ones were read after 4-6 hours.
+
+## 31.12: Petar picks the idea first
+"искам да ме питаш да избера между твои идеи за клип преди да ги пуснеш". Order from now on: ideas (3-4 per channel) → Petar picks → script → frames → voice → Petar sees the finished clip → upload.

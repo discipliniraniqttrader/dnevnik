@@ -1,0 +1,6 @@
+clip,channel,id,read_at_sofia,hours_live,views,engaged,stayed_pct,avg_view_s,length_s,avg_pct,likes,shares,subs,notes
+rbx_silent_bell,Blox Stories,oGSAPyFwSk4,2026-12-31 00:21,4.4,1406,787,70.8,32,42.6,75,8,0,0,"almost all views in the first hour (~1200), ~190 in the second, then ~0"
+rbx_burned_food,Blox Stories,pQUV204ExYw,2026-12-31 00:22,52.4,1418,758,66.5,45,61.5,73,23,0,3,"67.6% still watching at 0:30; 97% new viewers; top country US 31%"
+rbx_echo,Blox Stories,BQ17wUPocH0,2026-12-31 00:23,76.4,1266,649,54.0,34,55,61,20,0,5,"98% new viewers"
+body_floaters,History Reloaded,cSfe4kOSaME,2026-12-31 00:25,6.4,1700,897,62.4,23,28.4,80,21,4,1,"230 views in the last hour, second wave running; the only recent clip with shares"
+hr_river_pier,History Reloaded,cRQE_OsYJas,2026-12-31 00:25,51.4,2216,1100,64.9,62,63.1,98,51,0,1,"100.1% still watching at 0:30; curve t%:pct 0:149 5:118 10:107 15:99 20:95 25:91 30:89 40:87 51:84 61:82 71:79 76:78 81:72 86:68 91:65 96:64 100:57"
