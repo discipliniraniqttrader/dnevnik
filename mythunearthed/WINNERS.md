@@ -61,3 +61,10 @@ Picture: one object on an empty dark background, something changes every ~0.25 s
 - Stayed in feed: crane 79.8%, silent bell 70.9, bomb and dam 69.2, eye floaters 67.0. All "You only have X" clips 40-48%: dead format.
 - Views: crane 14.5k, castle wall 6.1k, castle toilet 4.3k, bomb and dam 3.2k. Two of the top three are CASTLE clips, so castle topics fit this channel.
 - Every clip gets a first burst of ~1.2k in hour one; the stayed % of that burst decides the rest.
+
+## 31.12, evening check: "hiding from an army" keeps growing
+- Haystack: "Hiding from Soldiers in a Haystack" 18M in 4 weeks, a copy "How to hide from soldiers inside a haystack" 1.4M in 7 days, others 113k and 33k.
+- "Hiding From an Army Inside a Fake Horse" 2.4M in 2 days, "Soldier Hid Inside a Fake Tree" 984k in 4 days, "Under a Snowy Tree" 829k in 1 day.
+- Well 11M, river 10M, chimney 895k (3 to 4 weeks old). Weak: couch 1.4k, wine barrel 1.3k, stone well copy 2.9k.
+- The winners only show a survival trick (reed, hatch, bread). Ours add an enemy who reacts to every step.
+- Made: hr_snowman, hr_haystack. Candidates next: fake horse, fake tree.
