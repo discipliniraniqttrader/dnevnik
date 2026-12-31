@@ -1,0 +1,7 @@
+read_at_sofia,clip,video_id,channel,published_sofia,length_s,views_list,views_card,engaged_views,stayed_pct,swiped_pct,avg_view_duration,avg_pct_viewed,likes,shares,comments,subs_gained,shorts_feed_share_pct,search_share_pct,retention_curve
+2026-12-31 00:25,body_floaters,cSfe4kOSaME,History Reloaded,2026-12-30 18:00,28.4,1521,1.7k,897,62.4,37.6,0:23,80,21,4,1,1,96,2,not ready
+2026-12-31 00:21,rbx_silent_bell,oGSAPyFwSk4,Blox Stories,2026-12-30 20:00,42.6,1406,1.4k,787,70.8,29.2,0:32,75,8,0,1,0,97.9,1.7,not ready
+2026-12-31 00:26,hr_river_pier,cRQE_OsYJas,History Reloaded,2026-12-28 21:00,64,2216,2.2k,1100,64.9,35.1,1:02,98,51,0,1,1,95,,ready (see retention csv)
+2026-12-31 00:26,hr_qanat,Fgk_R3Zbeo4,History Reloaded,2026-12-27 21:00,66,1287,1.2k,689,62.2,37.8,0:46,70,33,0,1,2,96,1,ready (30s mark 71.0%)
+2026-12-31 00:22,rbx_burned_food,pQUV204ExYw,Blox Stories,2026-12-28 20:00,62,1418,1.4k,758,66.5,33.5,0:45,73,23,0,1,3,97,1,ready (see retention csv)
+2026-12-31 00:23,rbx_echo,BQ17wUPocH0,Blox Stories,2026-12-27 20:00,56,1266,1.2k,649,54.0,46.0,0:34,61,20,0,1,5,95,3,ready

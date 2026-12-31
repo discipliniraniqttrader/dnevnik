@@ -1,0 +1,21 @@
+note,Read from the 48-hour bar cards at about 00:25 on 31.12, Sofia time. Values are estimated from bar heights (about 9-13 views per pixel). A bar under 0.5 px means fewer than about 6 views. Channel cards include all videos.
+card,hour_start_sofia,hours_after_publish,est_views
+rbx_silent_bell (Blox channel card),2026-12-30 20:00,0,13
+rbx_silent_bell (Blox channel card),2026-12-30 21:00,1,1190
+rbx_silent_bell (Blox channel card),2026-12-30 22:00,2,190
+rbx_silent_bell (Blox channel card),2026-12-30 23:00,3,<6
+rbx_silent_bell (Blox channel card),2026-12-31 00:00,4,<6 (partial hour)
+body_floaters (HR channel card),2026-12-30 18:00,0,62
+body_floaters (HR channel card),2026-12-30 19:00,1,1170
+body_floaters (HR channel card),2026-12-30 20:00,2,160
+body_floaters (HR channel card),2026-12-30 21:00,3,75
+body_floaters (HR channel card),2026-12-30 22:00,4,37
+body_floaters (HR channel card),2026-12-30 23:00,5,137
+body_floaters (HR channel card),2026-12-31 00:00,6,99 (partial; video card showed 230 in the last 60 min)
+hr_river_pier (video card),2026-12-28 21:00..2026-12-29 00:00,0-3,outside the 48h window
+hr_river_pier (video card),2026-12-29 01:00,4,810
+hr_river_pier (video card),2026-12-29 02:00..12:00,5-15,"70,60,70,50,43,77,60,52,70,112,52"
+hr_river_pier (video card),2026-12-29 13:00 onward,16+,under 20 per hour
+hr_qanat,first 24h,-,outside the 48h window (no data)
+rbx_burned_food,first 24h,-,mostly outside the 48h window (no data)
+rbx_echo,first 24h,-,outside the 48h window (no data)
