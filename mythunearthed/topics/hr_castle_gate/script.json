@@ -4,26 +4,24 @@
  "draft": true,
  "sentences": [
   "Raiders are running at your castle, and your gate takes a full minute to close.",
-  "They need ten seconds.",
   "So you hang a gate above the door, and cut the rope.",
   "Shut in one second.",
   "So they burn it.",
   "You cover the wood in iron.",
-  "Now it won't burn, but you can't see what they're doing back there.",
-  "They're building a ram.",
-  "So you cut the gate full of holes, and shoot right through it.",
+  "Now it won't burn, but you can't see them building a ram.",
+  "So you cut it full of holes, and shoot right through.",
   "They smash it anyway.",
-  "So you build a second gate behind the first, and leave both wide open.",
+  "So you build a second gate behind the first, and leave both open.",
   "They all run in.",
   "You drop the back one. Then the front one.",
-  "Now they're in a cage, and you're standing on the roof of it.",
+  "Now they're in a cage, and you're standing on the roof.",
   "Nobody touches your castle again.",
   "Then your farmer brings the hay, like every week.",
-  "He stops his long cart right under both gates.",
+  "He stops his long cart under both gates.",
   "You cut the ropes.",
-  "The gates land on the cart, and they can't close.",
+  "But the gates land on the cart.",
   "And the hay stands up.",
-  "That's how the story says Linlithgow Castle fell, in 1313.",
+  "The story says Linlithgow Castle fell like this, in 1313.",
   "So next time, check the hay."
  ],
  "sentence_ids": [
@@ -46,8 +44,6 @@
   16,
   17,
   18,
-  19,
-  20,
-  21
+  19
  ]
 }
