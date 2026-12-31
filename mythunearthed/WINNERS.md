@@ -32,3 +32,10 @@ Source: public YouTube channel pages read on 31.12 (data/analytics/youtube_chann
 2. When a clip goes over 5k, the next three clips are the same idea, better.
 3. Own objects, own gags, own characters. We take the structure, never a script or a scene.
 4. Honest limit: small channels in this format also have clips at 1.2k. The format raises the odds, it does not promise views.
+
+## 31.12: more complex topics (search pages, views rounded by YouTube)
+- Petar: the checkout divider is too simple, the idea has to be more complex. Paused.
+- Chains of defences with an enemy who beats every step do well: castle 3M (oddtilt), drawbridge 975k and 603k (two channels, both 3 days old), a hideout from soldiers 4.1M, tunnel under a wooden horse 712k (AchambhaFilms).
+- The topic alone does not carry a clip: the same wooden horse story has 1-3k on most small channels, and the same drawbridge 1-2k. The winners' stills show solid detailed 3D and one readable action at frame 0.
+- "How you invented the portcullis / castle gate": no strong clip found with that title; nearest is "How to Build a Stronger Castle Gate" 86k. The hay cart story alone: about ten clips, none above 2k, so it is our twist, not our title.
+- Next clip: topics/hr_castle_gate. Linlithgow 1313 is tradition (Historic Environment Scotland), so the script says "the story says".
