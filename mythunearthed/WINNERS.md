@@ -39,3 +39,9 @@ Source: public YouTube channel pages read on 31.12 (data/analytics/youtube_chann
 - The topic alone does not carry a clip: the same wooden horse story has 1-3k on most small channels, and the same drawbridge 1-2k. The winners' stills show solid detailed 3D and one readable action at frame 0.
 - "How you invented the portcullis / castle gate": no strong clip found with that title; nearest is "How to Build a Stronger Castle Gate" 86k. The hay cart story alone: about ten clips, none above 2k, so it is our twist, not our title.
 - Next clip: topics/hr_castle_gate. Linlithgow 1313 is tradition (Historic Environment Scotland), so the script says "the story says".
+
+## 31.12 (evening): the strongest live pattern, "hiding from an army"
+- Views in days, from small channels: "How a Well Hides You From a Whole Army" 11M (4 weeks), "How Two Guys Hide From an Army in One Cow" 4.4M (2 days), "Inside a Giant Snake" 2.9M, "Inside a Fake Horse" 2.4M (2 days), "Inside a Fake Cow" 2M (4 days), Roman toilet 2.2M, snowy tree 759k (1 day), beaver's house 199k (11 hours).
+- The same channel had 2k median before: the pattern makes the number, not the channel. Weak copies stay at 1-5k.
+- What they share: a cutaway hiding place with one person inside, soldiers next to it in the same picture from frame 0, and a chain in which every answer creates the next, more absurd problem. Look can be simple; the action must be readable.
+- Ours: "Hiding From an Army Inside a Fake Sheep" (wool, pillow, feathers, king, egg, already boiled, royal sheep, the king wants a second one = the loop). True fact inside: the Kearton brothers' stuffed sheep, 1901.
