@@ -45,3 +45,19 @@ Source: public YouTube channel pages read on 31.12 (data/analytics/youtube_chann
 - The same channel had 2k median before: the pattern makes the number, not the channel. Weak copies stay at 1-5k.
 - What they share: a cutaway hiding place with one person inside, soldiers next to it in the same picture from frame 0, and a chain in which every answer creates the next, more absurd problem. Look can be simple; the action must be readable.
 - Ours: "Hiding From an Army Inside a Fake Sheep" (wool, pillow, feathers, king, egg, already boiled, royal sheep, the king wants a second one = the loop). True fact inside: the Kearton brothers' stuffed sheep, 1901.
+
+## 31.12: reel DhlMcI9h_U1 (how one creator went from 60K to 300K followers with animated explainers)
+Their claims, not our data. Checklist to run on every script before drawing:
+1. A question people have about something they already own or know well.
+2. Find the answer and check it twice.
+3. First line = the strangest part. The reason comes later, never in the opening.
+4. Read it to somebody; cut the place where they look away.
+5. One voice, one take, no long pauses.
+6. Every sentence moves something on screen. If nothing moves, the sentence goes.
+7. Watch once with the sound off. If the story is not clear, back to step 3.
+Picture: one object on an empty dark background, something changes every ~0.25 s, and each change is caused by the word being spoken.
+
+## Our own December data (Studio, 31.12)
+- Stayed in feed: crane 79.8%, silent bell 70.9, bomb and dam 69.2, eye floaters 67.0. All "You only have X" clips 40-48%: dead format.
+- Views: crane 14.5k, castle wall 6.1k, castle toilet 4.3k, bomb and dam 3.2k. Two of the top three are CASTLE clips, so castle topics fit this channel.
+- Every clip gets a first burst of ~1.2k in hour one; the stayed % of that burst decides the rest.
