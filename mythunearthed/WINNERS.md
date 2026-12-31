@@ -1,0 +1,34 @@
+# What the algorithm really pushes (31.12.2026)
+Source: public YouTube channel pages read on 31.12 (data/analytics/youtube_channels_2026-12-31.csv) and our own Studio tables. The clips themselves could not be played from here; we saw titles, views and 4 stills per clip. Reasons below are our reading, the numbers are not.
+
+## Typical clip (median of the last 20), not the lucky one
+| Channel | What it makes | Typical views |
+|---|---|---|
+| PolyWhat3D | How You Invented the <home object> | 442k |
+| OverDone 3D (joined 28.11.2026, 17 clips, 10.4M views) | someone annoys you, so you build | 132k, weakest 26k |
+| Hidden Mechanic | How You Invented / how it works, small objects | 80k |
+| AvgMathProblems (788 subs) | how you invented | 12.5k |
+| CogByCog3D, overmanvids, therealnonex (under 250 subs) | you invented, often machines | 1.4k to 1.9k, single hits to 143k |
+| Built Different | how did they build it (our niche) | 6k, one hit of 997k |
+| MindSpark | "He did X to save Y" engineering | 1.35k |
+| History Reloaded | | 1.4k |
+
+- Our niche has the same ceiling for others. The production was never the only problem.
+- 1.2k to 1.4k is a floor we share with other small channels: most likely the test audience.
+
+## They repeat what worked
+- OddlyBlox: first giant clip 11M. 13 of the 18 clips since then have GIANT in the title. Median 40k before, 261k after.
+- PolyWhat3D remade the umbrella: 27k, then 38k, then 810k. Same idea, better clip, "How You Invented".
+- We: the crane made 14.5k, then we changed format at least five times (lock/screw, "you only have", survival, what if, body).
+
+## The pattern in the stills
+- Frame 0 already shows the everyday problem happening to "you". Second person. One annoying person.
+- One place, one hero in the same clothes, one object that gets better. Bright, plain, close.
+- One big caption word in the middle. No second title on top.
+- Best topics have a person who bothers you: car wash 2.9M, shower curtain 2.0M, bunk bed 1.6M and 1.9M, urinal divider 1.5M. Weaker: soap holder 52k, office chair 50k, leaf blower 46k.
+
+## Rule from now on
+1. One format, ten clips, no new format before that. Judge by the median, not by one clip.
+2. When a clip goes over 5k, the next three clips are the same idea, better.
+3. Own objects, own gags, own characters. We take the structure, never a script or a scene.
+4. Honest limit: small channels in this format also have clips at 1.2k. The format raises the odds, it does not promise views.
