@@ -68,3 +68,33 @@ Picture: one object on an empty dark background, something changes every ~0.25 s
 - Well 11M, river 10M, chimney 895k (3 to 4 weeks old). Weak: couch 1.4k, wine barrel 1.3k, stone well copy 2.9k.
 - The winners only show a survival trick (reed, hatch, bread). Ours add an enemy who reacts to every step.
 - Made: hr_snowman, hr_haystack. Candidates next: fake horse, fake tree.
+
+## 2.01.2027, 13:55: our first real winners (Studio)
+| Clip | Hours live | Views | Stayed | Avg time | Subs | Likes |
+|---|---|---|---|---|---|---|
+| Fake sheep (hiding) | 21 | 27.3k | 77.6% | 40 of 42 s | +21 | 231 |
+| Castle toilet (chain of inventions) | 17 | 18.7k | 73.2% | 34 of 39 s (88%) | +1 | 184 |
+| Eye floaters | 3 days | 4.4k | 67.9% | 87% | +2 | 31 |
+| Bridge | 5 days | 2.2k | 64.8% | 97% | +1 | 51 |
+| Qanat | 6 days | 1.2k | 62.2% | 69% | +2 | 33 |
+| Trappers | 8 days | 2.2k | 39.9% | 77% | +2 | 19 |
+| Vikings | 9 days | 891 | 45.4% | 63% | 0 | 18 |
+
+- Stayed % explains the views better than watch time: the bridge was watched to the end (97%) and still got 2.2k. First goal is over 73% stayed.
+- Old curves: the big loss is in the first 10 s (50 to 75 points), then almost flat. No curves yet for the sheep and the toilet.
+- Hiding brings subscribers (+21), the toilet does not (+1). Hiding is the main series, castles second.
+- Zero shares and zero viewer comments on both. That is the gap to work on.
+- Views slowed to 324 and 226 in the last hour at the time of reading. A second wave is not certain.
+- 37% of the sheep's watch time is on TV.
+- Two clips are a small sample: snowman, gate, haystack and horse are the real test.
+
+### Changes for the next clips
+1. First sentence = threat + hiding place, a soldier close to the hero in frame 0.
+2. Something new every 2 to 3 s in the first 10 s.
+3. An ending people argue about or send to a friend, plus one simple question in our comment.
+4. No crowded hiding places. Crowded on 2.01: cow, tree, chess machine (about ten copies, best 37k), scarecrow (best 24k), statue (84k in a day, new copies).
+5. Free on 2.01 in search: giant cheese, fake bear (best old one 31k).
+
+### Ideas shown to Petar on 2.01
+- Fake bear: the army enlists you, promotes you, and then orders you to lead the search for yourself. Fact: Wojtek, a bear the Polish army enlisted in the Second World War, ended as a corporal (Smithsonian, Wikipedia).
+- Giant cheese: the hungry army eats its way towards you. Fact: Andrew Jackson's 1,400 lb cheese, 22 February 1837, gone in about two hours (National Archives blog, WHHA; the Philadelphia Inquirer says several days, so say "the story says").
